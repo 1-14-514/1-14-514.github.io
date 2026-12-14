@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="摄影测量综合演示 02：共线条件方程。包含三维共线演示、逐步推导、证明、水平与倾斜像片关系、线性化、单像空间后方交会应用。可拖动视角。">
+<title>摄影测量 · 02 共线条件方程</title>
+<style>:root{--panel-w: clamp(392px, 30.5vw, 478px);--bg:#040912;--ink:#e9f2ff;--muted:#91a6c2;--faint:#647691;--line:rgba(148,190,255,.14);--cyan:#38bdf8;--gold:#fbbf24;--red:#fb7185;--green:#34d399;--blue:#60a5fa;--violet:#a78bfa;--orange:#fb923c;--serif:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;--sans:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input{font-family:inherit}button{color:inherit}#app{position:fixed;inset:0;isolation:isolate}#stage{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;z-index:0}#stage.grabbing{cursor:grabbing}.vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 92% at 42% 42%,transparent 47%,rgba(2,6,13,.5) 100%),linear-gradient(180deg,rgba(2,6,13,.2),transparent 22%,transparent 78%,rgba(2,6,13,.3))}.scene-ui{position:absolute;inset:0 calc(var(--panel-w) + 28px) 0 0;pointer-events:none;z-index:5}.hero{position:absolute;top:24px;left:30px;max-width:660px}.eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc}.eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.2s ease-in-out infinite}@keyframes pulse{0%,to{opacity:1;transform:scale(1)}50%{opacity:.42;transform:scale(.78)}}.hero h1{margin:8px 0 5px;font-size:clamp(27px,2.6vw,40px);font-weight:700;line-height:1.04;letter-spacing:-.035em;background:linear-gradient(180deg,#fff 12%,#a8c8e8 95%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{margin:0;font-size:12px;line-height:1.55;color:var(--muted);letter-spacing:.015em}.hero p b{color:#cfe4fb;font-weight:600}.scene-left{position:absolute;top:148px;left:30px;display:grid;gap:10px;max-width:356px}.legend{display:grid;gap:7px;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,190,255,.1);background:#050c1857;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}.legend-row{display:flex;align-items:center;gap:9px;font-size:10.5px;color:#a7bcd6;white-space:nowrap;transition:opacity .2s}.legend-row.dimmed{opacity:.32}.legend-row em{font-style:normal;color:var(--faint);font-size:9.3px}.swatch{width:27px;height:2px;border-radius:2px;flex:0 0 auto}.swatch.xyz{background:linear-gradient(90deg,#fb7185 0 33%,#34d399 33% 66%,#60a5fa 66%)}.swatch.dash{height:0;border-top:1.5px dashed rgba(180,210,240,.72)}.swatch.ray{height:3px;background:linear-gradient(90deg,#38bdf8,#fbbf24);box-shadow:0 0 8px #7dd3fca6}.swatch.plane{height:3px;background:linear-gradient(90deg,#38bdf8d9,#a78bfad9)}.swatch.hplane{height:3px;background:linear-gradient(90deg,#fbbf24e6,#fb923cb3)}.toggles{display:flex;gap:6px;flex-wrap:wrap}.toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.12);background:#050c186b;color:var(--muted);font-size:10px;cursor:pointer;user-select:none;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all .18s}.toggle:hover{color:var(--ink);border-color:#94beff4d}.toggle input{width:12px;height:12px;margin:0;accent-color:var(--cyan)}.caption{position:absolute;left:30px;bottom:24px;width:min(600px,58%);padding:13px 15px 12px;border-radius:14px;border:1px solid rgba(148,190,255,.14);background:linear-gradient(180deg,#070f1cd6,#050b16bd);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px #0000005c}.cap-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:0 0 auto}.live-dot.paused{background:var(--faint);box-shadow:none}.live-dot.manual{background:var(--gold);box-shadow:0 0 8px var(--gold)}.cap-title{font-size:11px;font-weight:700;letter-spacing:.04em;color:#e6f2ff}.cap-state{margin-left:auto;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}.caption p{margin:0;font-size:11px;line-height:1.68;color:var(--muted)}.caption p b{color:#d9ebff;font-weight:600}.cap-vals{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border-radius:6px;background:#ffffff0a;border:1px solid rgba(148,190,255,.1);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}.chip b{font-weight:600;color:#dbeafe}.chip.gold b{color:#fde68a}.chip.green b{color:#a7f3d0}.chip.red b{color:#fecdd3}.viewbar{position:absolute;right:28px;bottom:24px;display:flex;align-items:center;gap:3px;padding:5px;border-radius:10px;border:1px solid rgba(148,190,255,.12);background:#050c188f;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto}.viewbar button{border:0;background:transparent;color:var(--muted);font-size:10px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:all .16s;white-space:nowrap}.viewbar button:hover{color:#fff;background:#ffffff12}.viewbar .sep{width:1px;height:14px;background:var(--line);margin:0 2px}.viewhint{position:absolute;right:30px;bottom:66px;font-size:9.5px;color:var(--faint);letter-spacing:.02em;text-align:right;line-height:1.5}.scene-badge{position:absolute;left:30px;top:106px;display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:99px;border:1px solid rgba(56,189,248,.22);background:#38bdf812;color:#a5e3ff;font-size:9.5px;font-weight:600;letter-spacing:.06em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.scene-badge .b-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan)}.panel{position:absolute;top:14px;right:14px;bottom:14px;width:var(--panel-w);display:flex;flex-direction:column;overflow:hidden;z-index:10;border-radius:20px;border:1px solid rgba(125,211,252,.16);background:linear-gradient(180deg,#0a1424f0,#060d19e9);box-shadow:0 30px 80px #0009,inset 0 1px #ffffff0e;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}.panel:before{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(56,189,248,.55),transparent)}.panel-head{padding:17px 18px 11px;display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.kicker{font-size:9.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}.panel-title{margin-top:3px;font-size:18px;font-weight:700;letter-spacing:-.015em}.panel-sub{margin-top:4px;font-size:10.5px;line-height:1.5;color:var(--muted)}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:99px;border:1px solid var(--line);background:#ffffff09;color:var(--muted);font-size:9.5px;white-space:nowrap;flex:0 0 auto}.status .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}.status.paused .dot{background:var(--gold);box-shadow:0 0 8px var(--gold)}.status.manual .dot{background:var(--faint);box-shadow:none}.tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--line);flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{position:relative;flex:1 0 auto;padding:9px 6px 10px;border:0;background:none;border-radius:8px 8px 0 0;color:var(--faint);font-size:10.6px;font-weight:600;cursor:pointer;transition:color .18s,background .18s;white-space:nowrap}.tab:hover{color:var(--ink);background:#ffffff08}.tab.active{color:#fff}.tab.active:after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),#818cf8);box-shadow:0 0 12px #38bdf8b3}.tab .tab-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-left:4px;vertical-align:2px;box-shadow:0 0 6px var(--gold)}.tab .tab-dot.live{background:var(--green);box-shadow:0 0 6px var(--green)}.tab-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 16px 26px;scrollbar-width:thin;scrollbar-color:rgba(125,211,252,.24) transparent}.tab-body::-webkit-scrollbar{width:7px}.tab-body::-webkit-scrollbar-thumb{background:#7dd3fc33;border-radius:99px}.tab-body::-webkit-scrollbar-track{background:transparent}.tab-panel[hidden]{display:none}.section{margin-bottom:20px}.section:last-child{margin-bottom:0}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}.section-head h2{margin:0;font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}.hint{font-size:10px;color:var(--faint)}.live-tag{font-size:8.5px;font-weight:700;letter-spacing:.1em;color:var(--green);border:1px solid rgba(52,211,153,.28);background:#34d39914;padding:2px 5px;border-radius:4px}.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mode{--c:var(--cyan);position:relative;display:grid;grid-template-columns:27px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:9px;row-gap:1px;padding:9px 10px;border-radius:12px;border:1px solid rgba(148,190,255,.12);background:#ffffff06;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}.mode:hover{transform:translateY(-1px);border-color:#94beff4d;background:#ffffff0b}.mode .mi{grid-row:1 / span 2;width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#ffffff0d;color:var(--c);font-family:var(--serif);font-size:15px;line-height:1;border:1px solid rgba(255,255,255,.045)}.mode .mn{font-size:11.5px;font-weight:700;letter-spacing:.01em}.mode .ms{font-size:9px;color:var(--faint);letter-spacing:.02em;white-space:nowrap}.mode.active{border-color:var(--c);background:linear-gradient(180deg,#ffffff0f,#ffffff05);box-shadow:0 0 22px -10px var(--c),inset 0 0 28px -24px var(--c)}.mode.active .mn{color:#fff}.mode-wide{grid-column:1 / -1}.photo-switch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:7px 8px 7px 10px;border-radius:10px;border:1px solid rgba(148,190,255,.12);background:#ffffff06}.photo-switch .ps-label{display:grid;gap:1px;min-width:0}.photo-switch .ps-label b{font-size:9.5px;font-weight:700;color:#dbe9fb;letter-spacing:.04em}.photo-switch .ps-label small{font-size:8.4px;color:var(--faint)}.seg{display:inline-flex;padding:2px;border-radius:8px;background:#0000003d;border:1px solid rgba(148,190,255,.12);flex:0 0 auto}.seg-btn{border:0;background:transparent;color:var(--faint);font-size:9.6px;font-weight:600;padding:5px 9px;border-radius:6px;cursor:pointer;transition:all .18s;white-space:nowrap}.seg-btn:hover{color:var(--ink)}.seg-btn.active{color:#08111f;background:linear-gradient(180deg,#fde68a,#fbbf24);box-shadow:0 0 12px -7px #fbbf24}.seg-btn.active[data-photo=tilted]{color:#e0f5ff;background:linear-gradient(180deg,#38bdf8e6,#38bdf88c);box-shadow:0 0 12px -7px #38bdf8}.transport{display:flex;gap:7px;margin-top:10px;align-items:center}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#ffffff08;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}.btn:hover{background:#fff1;border-color:#94beff4d}.btn.primary{flex:1;color:#e0f5ff;border-color:#38bdf86b;background:linear-gradient(180deg,#38bdf838,#38bdf817)}.btn.primary:hover{background:linear-gradient(180deg,#38bdf852,#38bdf821)}.btn.gold{color:#fff7d6;border-color:#fbbf2457;background:linear-gradient(180deg,#fbbf242b,#fbbf240f)}.btn.speed{width:52px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:10.5px}.btn.small{padding:7px 9px;font-size:10px;border-radius:8px}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}.slider{padding:5px 0 1px;min-width:0}.slider-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:3px}.slabel{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#dbe9fb;white-space:nowrap}.slabel .dot{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);flex:0 0 auto}.slabel .ax{font-size:8.5px;font-weight:500;color:var(--faint);letter-spacing:.02em}.sval{font-size:10.5px;color:#e8f4ff;font-variant-numeric:tabular-nums;white-space:nowrap}.sval small{font-size:8.5px;color:var(--faint);margin-left:1px}.range{--c:#38bdf8;--p:50%;display:block;width:100%;height:16px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}.range::-webkit-slider-runnable-track{height:3px;border-radius:99px;background:linear-gradient(to right,var(--c) 0 var(--p),rgba(255,255,255,.09) var(--p) 100%)}.range::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4.5px;border-radius:50%;background:#08111f;border:2.5px solid var(--c);box-shadow:0 0 9px var(--c);transition:transform .15s}.range:hover::-webkit-slider-thumb{transform:scale(1.16)}.range::-moz-range-track{height:3px;border-radius:99px;background:#ffffff17}.range::-moz-range-progress{height:3px;border-radius:99px;background:var(--c)}.range::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#08111f;border:2.5px solid var(--c)}.range:focus-visible{outline:1px solid var(--c);outline-offset:3px;border-radius:99px}.f-row{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(148,190,255,.13)}.f-badge{font-size:8.5px;font-weight:600;padding:2px 5px;border-radius:4px;margin-left:2px;color:var(--gold);background:#fbbf241a;border:1px solid rgba(251,191,36,.22)}.note{margin:10px 0 0;font-size:9.9px;line-height:1.65;color:var(--faint)}.note b{color:#bcd3ea;font-weight:600}.jump-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(56,189,248,.16);background:#38bdf80b;color:#a5d8f8;font-size:10.5px;cursor:pointer;transition:all .18s;margin-top:2px}.jump-btn:hover{background:#38bdf814;border-color:#38bdf84d}.jump-btn .arrow{font-size:11px;color:var(--cyan)}.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}.data-grid>div{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;border:1px solid rgba(148,190,255,.08);background:#ffffff06;font-size:9.5px;color:var(--faint)}.data-grid b{font-weight:600;color:#dbeafe;font-variant-numeric:tabular-nums;text-align:right}.data-grid .wide{grid-column:1 / -1}.eq-block{padding:10px 12px;border-radius:11px;border:1px solid rgba(148,190,255,.1);background:linear-gradient(180deg,#060e1b94,#040a1457);margin-bottom:9px}.eq-block:last-child{margin-bottom:0}.eq-label{font-size:9.5px;color:var(--faint);letter-spacing:.04em;margin-bottom:5px;line-height:1.45}.eq-label b{color:#bcd3ea;font-weight:600}.eq{display:block;text-align:center;font-family:var(--serif);font-size:15px;line-height:1.5;color:#e7f3ff;padding:5px 1px;font-variant-numeric:tabular-nums}.eq.left{text-align:left}.eq-sm{font-size:11.8px;line-height:1.55}.eq-xs{font-size:10.2px;line-height:1.6;color:#b9cde3;font-family:var(--serif)}.eq-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding-bottom:3px}.eq-scroll::-webkit-scrollbar{height:5px}.eq-scroll::-webkit-scrollbar-thumb{background:#7dd3fc2e;border-radius:99px}.op{color:#7dd3fc;font-size:1.05em;padding:0 1px}.op.red{color:var(--red)}.op.gold{color:var(--gold)}.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.86em;line-height:1.02;margin:0 2px;font-variant-numeric:tabular-nums}.frac .num{padding:0 5px 2px;border-bottom:1px solid rgba(190,220,255,.5);white-space:nowrap}.frac .den{padding:2px 5px 0;white-space:nowrap}.mat{display:inline-flex;align-items:stretch;gap:2px;vertical-align:middle;margin:0 2px}.mat .br{width:6px;border:1.3px solid rgba(190,220,255,.5);flex:0 0 auto}.mat .br.l{border-right:0;border-radius:3px 0 0 3px}.mat .br.r{border-left:0;border-radius:0 3px 3px 0}.mat .grid{display:grid;gap:2px 8px;padding:3px 5px;font-size:.82em;line-height:1.35;text-align:center}.mat .grid.c1{grid-template-columns:1fr}.mat .grid.c2{grid-template-columns:repeat(2,auto)}.mat .grid.c3{grid-template-columns:repeat(3,auto)}.mat .grid.c6{grid-template-columns:repeat(6,auto);gap:2px 7px}.mat .grid>span{white-space:nowrap}.sub{font-size:.72em;vertical-align:-.25em}.sup{font-size:.72em;vertical-align:.35em}.dv{color:#fda4af}.hl{color:#fde68a}.hl-c{color:#7dd3fc}.hl-g{color:#6ee7b7}.dim{color:var(--faint)}.tag-eq{display:inline-block;font-family:var(--sans);font-size:8.5px;font-weight:600;padding:1px 5px;border-radius:4px;background:#38bdf817;border:1px solid rgba(56,189,248,.18);color:#7dd3fc;vertical-align:2px;margin-left:4px}.callout{padding:8px 10px;border-radius:9px;border:1px solid rgba(251,191,36,.14);background:#fbbf240b;font-size:9.9px;line-height:1.6;color:#cbbf9f;margin-top:8px}.callout b{color:#fde68a;font-weight:600}.callout.blue{border-color:#38bdf824;background:#38bdf80b;color:#a9c7de}.callout.blue b{color:#bae6fd}.callout.green{border-color:#34d39929;background:#34d3990d;color:#a7c9bd}.callout.green b{color:#a7f3d0}.callout.red{border-color:#fb718529;background:#fb71850d;color:#c9b4ba}.callout.red b{color:#fecdd3}.derive-steps{display:grid;gap:6px}.derive-step{--c:#34d399;display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;border:1px solid rgba(148,190,255,.1);background:#ffffff06;text-align:left;cursor:pointer;transition:all .18s}.derive-step:hover{border-color:#94beff47;background:#ffffff0a}.derive-step.active{border-color:var(--c);background:linear-gradient(90deg,#ffffff0d,#ffffff04);box-shadow:0 0 20px -12px var(--c)}.derive-step.done .ds-no{background:#34d3991a;color:var(--green);border-color:#34d39947}.derive-step .ds-no{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;border:1px solid rgba(148,190,255,.14);background:#ffffff0a;font-size:9px;font-weight:700;color:var(--c)}.derive-step .ds-main{display:grid;gap:1px;min-width:0}.derive-step .ds-main b{font-size:10.5px;font-weight:700;color:#e8f4ff}.derive-step .ds-main small{font-size:8.5px;line-height:1.35;color:var(--faint)}.derive-step .ds-mat{font-family:var(--serif);font-size:10.5px;color:var(--c);white-space:nowrap}.derive-transport{display:flex;gap:6px;margin-top:8px}.derive-transport .btn{font-size:10px;padding:8px}.derive-transport .btn.primary{flex:1;font-size:10.5px}.derive-reset{width:32px;flex:0 0 auto;padding-left:0;padding-right:0;color:var(--muted)}.derive-progress{height:3px;border-radius:99px;background:#ffffff12;overflow:hidden;margin-top:8px}.derive-progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#34d399,#fb7185,#60a5fa);transition:width .12s linear}.derive-body{margin-top:8px}.derive-card{padding:11px 12px;border-radius:11px;border:1px solid rgba(148,190,255,.1);background:#040a1457;animation:fadeIn .26s ease}@keyframes fadeIn{0%{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}.derive-card h3{margin:0 0 6px;font-size:12px;font-weight:700;color:#edf6ff}.derive-card p{margin:0;font-size:10.2px;line-height:1.68;color:var(--muted)}.derive-card p b{color:#d8e9fb;font-weight:600}.derive-card .eq-block{margin-top:8px;margin-bottom:0}.step-cum{display:grid;gap:4px;margin-top:8px;padding:7px 9px;border-radius:8px;border:1px dashed rgba(148,190,255,.13);background:#ffffff05;font-size:9.5px;color:var(--faint);line-height:1.55}.step-cum b{color:#cfe4fb;font-family:var(--serif);font-weight:500}.theorem{padding:11px 12px;border-radius:11px;border:1px solid rgba(167,139,250,.2);background:linear-gradient(180deg,#a78bfa13,#a78bfa07);margin-bottom:10px}.theorem .th-label{font-size:8.5px;font-weight:700;letter-spacing:.14em;color:#c4b5fd;text-transform:uppercase;margin-bottom:4px}.theorem p{margin:0;font-size:10.4px;line-height:1.7;color:#c9c3e4}.theorem p b{color:#ede9fe;font-weight:600}.proof-list{display:grid;gap:7px}.proof-step{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:9px 10px;border-radius:9px;border:1px solid rgba(148,190,255,.09);background:#ffffff05}.proof-step .pn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(167,139,250,.28);background:#a78bfa1a;color:#c4b5fd;font-size:9px;font-weight:700}.proof-step .pc{min-width:0}.proof-step h4{margin:0 0 3px;font-size:10.8px;font-weight:700;color:#e8f4ff}.proof-step p{margin:0;font-size:9.9px;line-height:1.62;color:var(--muted)}.proof-step p b{color:#d8e9fb;font-weight:600}.proof-step .eq{margin-top:5px;padding:2px 0}.proof-verdict{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;margin-top:9px;border:1px solid rgba(52,211,153,.2);background:#34d3990e;font-size:10px;color:#a7c9bd;line-height:1.5}.proof-verdict .vcheck{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:#34d39924;border:1px solid rgba(52,211,153,.3);color:var(--green);font-size:10px}.proof-verdict b{color:#d1fae5;font-weight:600}.geom-box{padding:10px 11px;border-radius:10px;border:1px solid rgba(251,191,36,.22);background:linear-gradient(180deg,#fbbf2417,#fbbf2406);margin:8px 0 2px}.geom-title{font-size:8.8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fde68a;margin-bottom:5px}.geom-box .eq{font-size:11.5px;color:#fff7d6;line-height:1.55}.geom-box p{margin:5px 0 0;font-size:9.4px;line-height:1.62;color:#cbbf9f}.geom-box p b{color:#fde68a;font-weight:600}.ratio-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}.ratio-item{padding:5px 6px;border-radius:6px;border:1px solid rgba(251,191,36,.14);background:#00000024;font-size:8.6px;color:#d8c690;line-height:1.35}.ratio-item b{display:block;font-family:var(--serif);font-size:11px;color:#fff7d6;margin-top:2px;font-variant-numeric:tabular-nums}.ratio-ok{display:flex;align-items:center;gap:6px;margin-top:7px;padding:5px 7px;border-radius:6px;border:1px solid rgba(52,211,153,.2);background:#34d3990f;font-size:8.8px;color:#a7c9bd}.ratio-ok .v{color:var(--green)}.compare-canvas-wrap{padding:7px 7px 4px;border-radius:10px;border:1px solid rgba(148,190,255,.1);background:#040a146b;margin-top:8px}.compare-canvas-wrap canvas{display:block;width:100%;height:200px}.similar-wrap{padding:7px 7px 4px;border-radius:10px;border:1px solid rgba(148,190,255,.1);background:#040a146b;margin-top:8px}.similar-wrap canvas{display:block;width:100%;height:220px}.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.compare-card{padding:9px 10px;border-radius:10px;border:1px solid rgba(148,190,255,.1);background:#ffffff06}.compare-card .cc-head{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;letter-spacing:.05em;color:var(--faint);margin-bottom:5px}.compare-card .cc-head .dot{width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}.compare-card .cc-val{font-family:var(--serif);font-size:14px;color:#e8f4ff;font-variant-numeric:tabular-nums;line-height:1.4}.compare-card .cc-sub{font-size:8.8px;color:var(--faint);margin-top:3px;line-height:1.45}.tilt-readout{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.tilt-readout>div{display:flex;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:6px;background:#ffffff06;border:1px solid rgba(148,190,255,.08);font-size:9.2px;color:var(--faint)}.tilt-readout b{color:#dbeafe;font-weight:600;font-variant-numeric:tabular-nums}.chart-wrap{padding:7px 7px 4px;border-radius:10px;border:1px solid rgba(148,190,255,.1);background:#040a146b;margin-top:8px}.chart-wrap canvas{display:block;width:100%;height:132px}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;padding:2px 4px 4px;font-size:8.6px;color:var(--faint)}.chart-legend span{display:inline-flex;align-items:center;gap:4px}.chart-legend i{width:12px;height:2px;border-radius:2px;display:inline-block}.lin-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.lin-cell{padding:6px 8px;border-radius:7px;border:1px solid rgba(148,190,255,.09);background:#ffffff06;font-size:9.2px;color:var(--faint);line-height:1.5}.lin-cell b{display:block;font-size:12px;color:#dbeafe;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}.lin-cell.good b{color:#a7f3d0}.lin-cell.bad b{color:#fecdd3}.res-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.res-status{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.res-status>div{padding:7px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.09);background:#ffffff06;font-size:9px;color:var(--faint)}.res-status b{display:block;font-size:13px;color:#dbeafe;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}.res-status .ok{color:#a7f3d0}.res-table{width:100%;border-collapse:collapse;font-size:9.2px;font-variant-numeric:tabular-nums}.res-table th{text-align:right;padding:4px 3px;font-weight:600;color:var(--faint);border-bottom:1px solid rgba(148,190,255,.1);font-size:8.4px;letter-spacing:.03em}.res-table th:first-child,.res-table td:first-child{text-align:left}.res-table td{padding:4px 3px;text-align:right;color:#c9dcf0;border-bottom:1px solid rgba(148,190,255,.055)}.res-table tr:last-child td{border-bottom:0}.res-table .gcp{color:#fde68a}.res-table .resid{color:#fca5a5}.res-table .small{font-size:8.4px;color:var(--faint)}.res-table-wrap{max-height:210px;overflow:auto;scrollbar-width:thin;border-radius:8px;border:1px solid rgba(148,190,255,.08);padding:0 6px}.res-table-wrap::-webkit-scrollbar{width:5px}.res-table-wrap::-webkit-scrollbar-thumb{background:#7dd3fc2e;border-radius:99px}.res-params{display:grid;gap:5px;margin-top:8px}.res-param{display:grid;grid-template-columns:48px 1fr 1fr 58px;gap:6px;align-items:baseline;padding:5px 7px;border-radius:6px;background:#ffffff06;border:1px solid rgba(148,190,255,.07);font-size:9px;color:var(--faint)}.res-param b{font-family:var(--serif);font-weight:600;color:#dbeafe;font-size:10.5px}.res-param .est{color:#7dd3fc;font-variant-numeric:tabular-nums;text-align:right}.res-param .tru{color:#fde68a;font-variant-numeric:tabular-nums;text-align:right}.res-param .dif{font-variant-numeric:tabular-nums;text-align:right;color:#a7f3d0}.res-param .dif.bad{color:#fecdd3}.log{margin-top:6px;padding:6px 8px;border-radius:7px;border:1px dashed rgba(148,190,255,.12);background:#00000024;font-family:var(--mono);font-size:8.4px;line-height:1.55;color:#8fb3d6;max-height:92px;overflow:auto;white-space:pre-wrap}.app-cards{display:grid;gap:7px}.app-card{padding:9px 10px;border-radius:9px;border:1px solid rgba(148,190,255,.09);background:#ffffff05}.app-card h4{margin:0 0 3px;font-size:10.6px;font-weight:700;color:#e8f4ff;display:flex;align-items:center;gap:6px}.app-card h4 .tag{font-size:7.8px;font-weight:600;color:#7dd3fc;border:1px solid rgba(56,189,248,.2);background:#38bdf812;border-radius:4px;padding:1px 4px}.app-card p{margin:0;font-size:9.7px;line-height:1.62;color:var(--muted)}.app-card p b{color:#d8e9fb;font-weight:600}.app-card .eq{text-align:left;font-size:11px;padding:4px 0 0}.verified{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border-radius:12px;border:1px solid rgba(52,211,153,.18);background:#34d3990e;margin-bottom:14px}.verified .check{flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#34d39924;color:var(--green);font-size:10px;border:1px solid rgba(52,211,153,.3)}.verified p{margin:0;font-size:10px;line-height:1.6;color:#a7c9bd}.verified b{color:#d1fae5;font-weight:600}.concl{display:grid;gap:9px}.concl-card{position:relative;padding:11px 12px 11px 45px;border-radius:13px;border:1px solid rgba(148,190,255,.1);background:#ffffff06}.concl-card .no{position:absolute;left:11px;top:11px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--c);background:#ffffff0a;border:1px solid rgba(148,190,255,.14)}.concl-card h3{margin:0 0 3px;font-size:11.8px;font-weight:700;color:#edf6ff}.concl-card p{margin:0;font-size:10.3px;line-height:1.62;color:var(--muted)}.concl-card p b{color:#d8e9fb;font-weight:600}.concl-card .inline{display:inline-block;margin-top:4px;font-family:var(--serif);font-size:11px;color:#bfe3ff}.warn-list{display:grid;gap:7px;margin-top:2px}.warn{display:grid;grid-template-columns:14px 1fr;gap:7px;padding:8px 9px;border-radius:9px;background:#fb71850b;border:1px solid rgba(251,113,133,.12);font-size:10px;line-height:1.55;color:#c9b4ba}.warn .ic{color:#fb7185;font-size:10px;line-height:1.5}.warn b{color:#ffd6dd;font-weight:600}.refs{display:grid;gap:5px}.refs a{display:flex;gap:6px;align-items:flex-start;padding:7px 8px;border-radius:8px;color:#bae6fd;text-decoration:none;font-size:10.2px;line-height:1.5;border:1px solid transparent;transition:all .16s}.refs a:hover{background:#38bdf80e;border-color:#38bdf824}.refs a .n{color:var(--faint);font-family:var(--mono);font-size:9px;flex:0 0 auto}.refs a .src{color:var(--faint);font-size:9px;display:block;margin-top:1px}.footnote{margin-top:12px;font-size:9.5px;line-height:1.65;color:var(--faint)}.kbd{display:inline-block;padding:1px 4px;border-radius:4px;border:1px solid rgba(148,190,255,.2);background:#ffffff0a;font-family:var(--mono);font-size:8.5px;color:#c9d9ea}.test-list{display:grid;gap:5px;margin-top:8px}.test-item{display:grid;grid-template-columns:15px 1fr auto;gap:6px;align-items:baseline;padding:5px 7px;border-radius:6px;background:#ffffff06;border:1px solid rgba(148,190,255,.07);font-size:9.2px;color:var(--muted)}.test-item .tick{color:var(--green);font-size:9px}.test-item.fail .tick{color:var(--red)}.test-item b{font-weight:600;color:#dbeafe}.test-item .tv{font-family:var(--mono);font-size:8.4px;color:var(--faint);text-align:right}.summary-eq{padding:9px 10px;border-radius:9px;border:1px solid rgba(251,191,36,.18);background:#fbbf240b;margin-top:9px}.summary-eq .eq-label{color:#d8c690}.summary-eq .eq{font-size:12.5px;color:#fff7d6}.summary-eq .frac .num{border-bottom-color:#fde68a73}@media(max-width:1180px){.hero{max-width:520px}.caption{width:min(520px,54%)}.scene-left{max-width:320px}}@media(max-width:980px){:root{--panel-w:400px}.tab{font-size:10px;padding-left:4px;padding-right:4px}.caption{width:min(470px,50%)}}@media(max-width:920px){.panel{inset:auto 8px 8px;width:auto;height:50vh;border-radius:16px}.scene-ui{inset:0 0 calc(50vh + 16px) 0}.hero{top:16px;left:16px;max-width:74vw}.hero h1{font-size:24px}.hero p{font-size:10px}.scene-badge{top:92px;left:16px}.scene-left{top:120px;left:16px}.legend,.toggles{display:none}.caption{left:16px;right:96px;bottom:12px;width:auto;padding:9px 11px}.caption p,.cap-vals{display:none}.cap-top{margin-bottom:0}.viewbar{right:14px;bottom:12px}.viewhint{display:none}.panel-head{padding:13px 14px 9px}.panel-title{font-size:16px}.panel-sub{display:none}.tabs{padding:0 4px}.tab{font-size:9.8px;padding:8px 3px 9px}.tab-body{padding:12px 12px 18px}.sliders{gap:4px 10px}.mode .ms{font-size:8.5px}}@media(max-width:620px){.hero p{display:none}.hero h1{font-size:22px}.caption{right:88px}.cap-vals,.viewbar .preset{display:none}.mode-grid{grid-template-columns:1fr 1fr}.mode{padding:8px;column-gap:7px}.mode .mi{width:24px;height:24px;font-size:13px}.compare-grid{grid-template-columns:1fr}.res-status{grid-template-columns:1fr 1fr}}@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="stage" aria-label="共线条件方程三维演示，可拖动旋转视角"></canvas>
+<div class="vignette"></div>
+<div class="scene-ui">
+<header class="hero">
+<div class="eyebrow"><span class="pulse"></span> 摄影测量 · 交互演示 02</div>
+<h1>共线条件方程</h1>
+<p>摄影中心 <b>S</b> · 像点 <b>a</b> · 物点 <b>P</b> 三点共线 —— 中心投影的解析表达</p>
+</header>
+<div class="scene-badge" id="sceneBadge"><span class="b-dot"></span><span id="sceneBadgeText">共线几何</span></div>
+<div class="scene-left">
+<div class="legend">
+<div class="legend-row"><span class="swatch ray"></span>光线 S–a–P　<em>（共线）</em></div>
+<div class="legend-row" id="legTilt"><span class="swatch plane"></span>倾斜像平面　<em>（S-xyz）</em></div>
+<div class="legend-row" id="legHoriz"><span class="swatch hplane"></span>水平像平面　<em>（理想像片）</em></div>
+<div class="legend-row"><span class="swatch dash"></span>辅助坐标轴　<em>（S-XYZ）</em></div>
+</div>
+<div class="toggles">
+<label class="toggle"><input type="checkbox" id="showAux" checked> 辅助轴</label>
+<label class="toggle"><input type="checkbox" id="showGrid" checked> 地面格网</label>
+<label class="toggle"><input type="checkbox" id="showLabels" checked> 标注</label>
+<label class="toggle" id="simToggle"><input type="checkbox" id="showSimilar" checked> 相似参考线</label>
+</div>
+</div>
+<div class="caption">
+<div class="cap-top">
+<span class="live-dot" id="liveDot"></span>
+<span class="cap-title" id="capTitle">共线几何</span>
+<span class="cap-state" id="capState">播放中</span>
+</div>
+<p id="capText"></p>
+<div class="cap-vals" id="capVals"></div>
+</div>
+<div class="viewhint">拖动画面旋转视角<br>滚轮缩放 · 下方切换视图</div>
+<div class="viewbar">
+<button class="preset" data-view="iso">等轴测</button>
+<button class="preset" data-view="top">俯视</button>
+<button class="preset" data-view="front">前视</button>
+<button class="preset" data-view="side">侧视</button>
+<span class="sep"></span>
+<button id="zoomIn" aria-label="放大">＋</button>
+<button id="zoomOut" aria-label="缩小">−</button>
+</div>
+</div>
+<aside class="panel" id="panel">
+<div class="panel-head">
+<div>
+<div class="kicker">Photogrammetry Lab · 02</div>
+<div class="panel-title">共线条件方程实验台</div>
+<div class="panel-sub">拖动参数，观察 S、a、P 与像平面如何联动。</div>
+</div>
+<div class="status" id="status"><span class="dot"></span><span>播放中</span></div>
+</div>
+<nav class="tabs" role="tablist" aria-label="面板切换">
+<button class="tab active" data-tab="demo" role="tab" aria-selected="true">演示</button>
+<button class="tab" data-tab="derive" role="tab" aria-selected="false">推导</button>
+<button class="tab" data-tab="proof" role="tab" aria-selected="false">证明</button>
+<button class="tab" data-tab="tilt" role="tab" aria-selected="false">倾斜</button>
+<button class="tab" data-tab="lin" role="tab" aria-selected="false">线性化</button>
+<button class="tab" data-tab="app" role="tab" aria-selected="false">应用<span class="tab-dot live"></span></button>
+<button class="tab" data-tab="concl" role="tab" aria-selected="false">结论</button>
+</nav>
+<div class="tab-body" id="tabBody">
+<!-- ============ TAB: DEMO ============ -->
+<section class="tab-panel" data-panel="demo" role="tabpanel">
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《共线条件方程 (2).html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>演示模式</h2><span class="hint">先选姿态 · 再选模式</span></div>
+<div class="photo-switch">
+<div class="ps-label"><b>像片姿态</b><small>默认水平 · 可切倾斜</small></div>
+<div class="seg" id="photoSeg">
+<button class="seg-btn active" data-photo="horizontal">水平像片</button>
+<button class="seg-btn" data-photo="tilted">倾斜像片</button>
+</div>
+</div>
+<p class="note" style="margin-top:6px">默认<b>水平像片</b>（R=I）；切到倾斜可看姿态影响。拖动角元素会自动切换。</p>
+<div class="mode-grid">
+<button class="mode active" data-mode="ray" style="--c:#38bdf8">
+<span class="mi">↗</span><span class="mn">共线光线</span><span class="ms">S · a · P 三点共线</span>
+</button>
+<button class="mode" data-mode="attitude" style="--c:#a78bfa">
+<span class="mi">↻</span><span class="mn">姿态扫掠</span><span class="ms">φ · ω · κ 联动</span>
+</button>
+<button class="mode" data-mode="height" style="--c:#34d399">
+<span class="mi">↕</span><span class="mn">航高变化</span><span class="ms">Zs 改变比例尺</span>
+</button>
+<button class="mode" data-mode="tilt" style="--c:#fbbf24">
+<span class="mi">◫</span><span class="mn">倾斜对比</span><span class="ms">同一光线的两个交点</span>
+</button>
+<button class="mode" data-mode="resection" style="--c:#fb7185">
+<span class="mi">◎</span><span class="mn">后方交会</span><span class="ms">6 个外方位元素</span>
+</button>
+<button class="mode" data-mode="linear" style="--c:#60a5fa">
+<span class="mi">∂</span><span class="mn">线性化</span><span class="ms">一阶泰勒近似</span>
+</button>
+<button class="mode mode-wide" data-mode="geometric" style="--c:#fbbf24">
+<span class="mi">◺</span><span class="mn">相似三角形</span><span class="ms">两组直角三角形 → 共线比例 X/ΔX = Y/ΔY = Z/ΔZ = 1/λ</span>
+</button>
+</div>
+<div class="transport">
+<button class="btn primary" id="playBtn">⏸ 暂停</button>
+<button class="btn" id="resetBtn">↺ 复位</button>
+<button class="btn speed" id="speedBtn" title="切换播放速度">1.0×</button>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>外方位元素</h2><span class="hint">拖动滑块</span></div>
+<div class="sliders" id="sliders"></div>
+<div class="f-row">
+<div class="slider" style="--c:#fbbf24">
+<div class="slider-top">
+<span class="slabel"><span class="dot" style="--c:#fbbf24"></span>f<span class="ax">主距</span><span class="f-badge">内方位</span></span>
+<span class="sval"><span id="fVal">4.5</span><small>u</small></span>
+</div>
+<input class="range" id="fRange" type="range" min="3" max="7" step="0.05" value="4.5" aria-label="主距 f">
+</div>
+</div>
+<p class="note"><b>线元素</b> Xs、Ys、Zs：摄影中心 S 在物方系中的位置；<b>角元素</b> φ、ω、κ：像片姿态。演示统一使用场景单位 u（1 u 可视为 1 m）；f 是内方位元素，不属于六个外方位元素。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>物点 P</h2><span class="hint">改变目标位置</span></div>
+<div class="sliders" id="pSliders"></div>
+</div>
+<button class="jump-btn" id="jumpTilt">查看水平/倾斜像片关系<span class="arrow">→ 倾斜</span></button>
+</section>
+<!-- ============ TAB: DERIVATION ============ -->
+<section class="tab-panel" data-panel="derive" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《共线条件方程 (2).html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>推导路线</h2><span class="hint">点一步，看一步</span></div>
+<div class="derive-steps" id="deriveSteps">
+<button class="derive-step active" data-step="0" style="--c:#38bdf8">
+<span class="ds-no">01</span>
+<span class="ds-main"><b>坐标系与符号</b><small>物方、辅助、像空间；R 的方向</small></span>
+<span class="ds-mat">S-XYZ / S-xyz</span>
+</button>
+<button class="derive-step" data-step="1" style="--c:#34d399">
+<span class="ds-no">02</span>
+<span class="ds-main"><b>三角形相似 · 几何比例</b><small>竖直面 / 水平面两组直角三角形 ⇒ 坐标成比例</small></span>
+<span class="ds-mat">P−S = λR(x,y,−f)</span>
+</button>
+<button class="derive-step" data-step="2" style="--c:#a78bfa">
+<span class="ds-no">03</span>
+<span class="ds-main"><b>展开旋转矩阵</b><small>写成 a₁…c₃ 的九个方向余弦</small></span>
+<span class="ds-mat">R = [aᵢ bᵢ cᵢ]</span>
+</button>
+<button class="derive-step" data-step="3" style="--c:#fbbf24">
+<span class="ds-no">04</span>
+<span class="ds-main"><b>第三式求 λ</b><small>用 Z 分量消去比例因子</small></span>
+<span class="ds-mat">λ = −D/f</span>
+</button>
+<button class="derive-step" data-step="4" style="--c:#fb7185">
+<span class="ds-no">05</span>
+<span class="ds-main"><b>代入得 x、y</b><small>分子分母同时除以 D</small></span>
+<span class="ds-mat">x = −f N<sub>x</sub>/D</span>
+</button>
+<button class="derive-step" data-step="5" style="--c:#60a5fa">
+<span class="ds-no">06</span>
+<span class="ds-main"><b>加入主点</b><small>x−x₀、y−y₀ 的完整形式</small></span>
+<span class="ds-mat">x−x₀ = …</span>
+</button>
+<button class="derive-step" data-step="6" style="--c:#fbbf24">
+<span class="ds-no">07</span>
+<span class="ds-main"><b>反算公式</b><small>像点 + λ → 物点（前方交会）</small></span>
+<span class="ds-mat">P = S + λRu</span>
+</button>
+<button class="derive-step" data-step="7" style="--c:#34d399">
+<span class="ds-no">08</span>
+<span class="ds-main"><b>水平像片特例</b><small>R=I，变成相似三角形</small></span>
+<span class="ds-mat">x = −fΔX/ΔZ</span>
+</button>
+</div>
+<div class="derive-transport">
+<button class="btn primary" id="derivePlay">▶ 自动推导</button>
+<button class="btn" id="derivePrev">← 上一步</button>
+<button class="btn" id="deriveNext">下一步 →</button>
+<button class="btn derive-reset" id="deriveReset" title="从头开始" aria-label="从头开始">↺</button>
+</div>
+<div class="derive-progress"><i id="deriveProgress"></i></div>
+</div>
+<div class="derive-body" id="deriveBody"></div>
+<div class="section">
+<div class="section-head"><h2>一句话记住</h2></div>
+<div class="callout blue"><b>先共线，再展开，最后消 λ。</b> 共线给方向，旋转矩阵给坐标，第三式给比例因子；把 λ 代回前两式，就得到像点坐标的解析式。</div>
+</div>
+</section>
+<!-- ============ TAB: PROOF ============ -->
+<section class="tab-panel" data-panel="proof" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《共线条件方程 (2).html》 · 演示数值供交互观察</p><div class="section">
+<div class="theorem">
+<div class="th-label">Theorem · 共线条件方程</div>
+<p>设摄影中心 <b>S(Xs,Ys,Zs)</b>、像点 <b>a(x,y)</b>（已扣主点）、物点 <b>P(X,Y,Z)</b>，主距 <b>f</b>，旋转矩阵 <b>R</b> 把像空间向量变到辅助系。则 S、a、P 三点共线，当且仅当</p>
+<div class="eq eq-sm" style="margin-top:6px">
+x <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>1</sub>ΔX + b<sub>1</sub>ΔY + c<sub>1</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+<span class="dim">,</span>
+y <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>2</sub>ΔX + b<sub>2</sub>ΔY + c<sub>2</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+<p style="margin-top:6px;font-size:9.5px;color:#a9a0c9">其中 ΔX=X−X<sub>s</sub>，ΔY=Y−Y<sub>s</sub>，ΔZ=Z−Z<sub>s</sub>；R=[a<sub>1</sub> a<sub>2</sub> a<sub>3</sub>; b<sub>1</sub> b<sub>2</sub> b<sub>3</sub>; c<sub>1</sub> c<sub>2</sub> c<sub>3</sub>]。以下假设 D=a<sub>3</sub>ΔX+b<sub>3</sub>ΔY+c<sub>3</sub>ΔZ≠0（光线不与像平面平行）。</p>
+</div>
+<div class="proof-verdict" id="proofVerdict">
+<span class="vcheck">✓</span>
+<span>当前场景实时核验：<b id="proofCross">—</b>　（理想值 0）</span>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>证明 · 正向</h2><span class="hint">几何 → 方程</span></div>
+<div class="proof-list">
+<div class="proof-step">
+<span class="pn">1</span>
+<div class="pc">
+<h4>像点向量</h4>
+<p>像点 a 在像空间中的坐标为 (x, y, −f)，所以从 S 到 a 的向量在像空间中是 <b>u = (x, y, −f)</b>。</p>
+</div>
+</div>
+<div class="proof-step">
+<span class="pn">2</span>
+<div class="pc">
+<h4>旋转到辅助系</h4>
+<p>R 把像空间向量变到辅助系，因此 S→a 在辅助系中为 <b>R u</b>。中心投影要求 S、a、P 三点共线，所以存在比例因子 λ，使</p>
+<div class="eq eq-sm">P − S <span class="op">=</span> λ R u <span class="dim">=</span> λ R (x, y, −f)</div>
+</div>
+</div>
+<div class="proof-step">
+<span class="pn">3</span>
+<div class="pc">
+<h4>展开并消去 λ</h4>
+<p>把 R 写成九个方向余弦。由逆关系 u=(1/λ)R<sup>T</sup>(P−S) 的第三分量得 <b>−f = D/λ</b>，所以 <b>λ = −D/f</b>，其中 D = a<sub>3</sub>ΔX+b<sub>3</sub>ΔY+c<sub>3</sub>ΔZ。代回前两式：</p>
+<div class="eq eq-sm">x <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>1</sub>ΔX + b<sub>1</sub>ΔY + c<sub>1</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+<div class="eq eq-sm">y <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>2</sub>ΔX + b<sub>2</sub>ΔY + c<sub>2</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>证明 · 逆定理</h2><span class="hint">方程 → 几何</span></div>
+<div class="proof-list">
+<div class="proof-step">
+<span class="pn">4</span>
+<div class="pc">
+<h4>定义 λ 与 u</h4>
+<p>若 x、y 满足共线方程，令 <b>D = a<sub>3</sub>ΔX+b<sub>3</sub>ΔY+c<sub>3</sub>ΔZ</b>，<b>λ = −D/f</b>，<b>u = (x,y,−f)</b>。</p>
+</div>
+</div>
+<div class="proof-step">
+<span class="pn">5</span>
+<div class="pc">
+<h4>回代得到平行</h4>
+<p>记 <b>w = R<sup>T</sup>(P−S)</b>。由方程得 x=−f w<sub>1</sub>/w<sub>3</sub>，y=−f w<sub>2</sub>/w<sub>3</sub>；令 λ=−w<sub>3</sub>/f，则 <b>u=(x,y,−f)=(1/λ)w</b>，所以 <b>R u=(1/λ)(P−S)</b>，即 P−S 与 R u 平行。于是 S、a、P 共线；又 a 的第三分量为 −f，落在像平面上。</p>
+</div>
+</div>
+<div class="proof-step">
+<span class="pn">6</span>
+<div class="pc">
+<h4>结论</h4>
+<p><b>共线方程 ⇔ 中心投影。</b> 反过来，给定像点 (x,y)，只能确定一条光线 SP；物点 P 在光线上的具体位置还要靠第二个摄站或已知高程来确定——这正是前方交会的几何依据。</p>
+</div>
+</div>
+</div>
+<div class="callout green"><b>实时核验：</b>页面用当前 S、a、P 计算 ‖(P−S) × R u‖。它应恒为 0；你拖动滑块时，这个值会保持在数值误差量级。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>三个几何要点</h2></div>
+<div class="app-cards">
+<div class="app-card">
+<h4>① 分母 D 的几何意义</h4>
+<p>D = (R<sup>T</sup>(P−S))<sub>z</sub>，是光线方向在像空间 z 轴上的投影。D=0 表示光线平行于像平面，像点在无穷远，方程失效。</p>
+</div>
+<div class="app-card">
+<h4>② λ 的符号</h4>
+<p>λ = −D/f。本页约定像平面在 z=−f、物点在相机前方，因此 D&lt;0、λ&gt;0；若 λ&lt;0，物点在相机后方，不构成实际像点。</p>
+</div>
+<div class="app-card">
+<h4>③ 单张像片的“深度”缺失</h4>
+<p>共线方程只约束方向，不约束沿光线的距离。同一个像点对应一整条空间射线；要恢复三维位置，至少需要两张像片（前方交会）或附加高程/控制条件。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: TILT ============ -->
+<section class="tab-panel" data-panel="tilt" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《共线条件方程 (2).html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>水平像片 ↔ 倾斜像片</h2><span class="hint">同一条光线，两个交点</span></div>
+<p class="note" style="margin-top:0">水平像片是理想情况（φ=ω=κ=0，像平面水平）；倾斜像片是一般情况。对同一个物点 P，两条“像点”都在同一条光线 SP 上，只是被两个不同姿态的像平面截在不同位置。</p>
+<div class="slider" style="--c:#fbbf24;margin-top:8px">
+<div class="slider-top">
+<span class="slabel"><span class="dot" style="--c:#fbbf24"></span>α<span class="ax">单轴倾角</span></span>
+<span class="sval"><span id="tiltVal">18.0</span><small>°</small></span>
+</div>
+<input class="range" id="tiltRange" type="range" min="-45" max="45" step="0.5" value="18" aria-label="单轴倾角 α">
+</div>
+<div class="transport">
+<button class="btn primary" id="tiltPlay">▶ 扫掠倾斜角</button>
+<button class="btn" id="tiltZero">α = 0</button>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>像片正视对比</h2><span class="hint">坐标到底怎么变</span></div>
+<div class="compare-canvas-wrap">
+<canvas id="tiltCompare" aria-label="倾斜像片与水平像片的像平面正视对比"></canvas>
+</div>
+<div class="chart-legend">
+<span><i style="background:#38bdf8"></i>倾斜像片 a(x, y)</span>
+<span><i style="background:#fbbf24"></i>水平像片 aₜ(xₜ, yₜ)</span>
+</div>
+<p class="note">左右两张图都是把像平面“正视”画出来，虚线是像点向 x/y 轴的投影。空间上 a、aₜ 在同一条光线 SP 上，但落在不同姿态的像平面上，所以坐标不同；α→0 时两张像片重合，两点也重合。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>同一物点的两组像坐标</h2><span class="live-tag">LIVE</span></div>
+<div class="compare-grid">
+<div class="compare-card" style="--c:#38bdf8">
+<div class="cc-head"><span class="dot"></span>倾斜像片</div>
+<div class="cc-val" id="tiltXY">(—, —)</div>
+<div class="cc-sub">x, y（本页倾斜像片坐标）</div>
+</div>
+<div class="compare-card" style="--c:#fbbf24">
+<div class="cc-head"><span class="dot"></span>水平像片</div>
+<div class="cc-val" id="horizXY">(—, —)</div>
+<div class="cc-sub">x<sub>t</sub>, y<sub>t</sub>（理想像片坐标）</div>
+</div>
+</div>
+<div class="tilt-readout">
+<div><span>位移 |Δa|</span><b id="tiltShift">—</b></div>
+<div><span>光线长度比</span><b id="tiltRatio">—</b></div>
+</div>
+<div class="callout blue" style="margin-top:8px"><b>关键：</b>a 与 a<sub>t</sub> 都在 SP 上，所以它们满足同一个共线方向；改变的是像平面姿态，而不是光线本身。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>坐标关系</h2><span class="hint">旋转矩阵直接给出</span></div>
+<div class="eq-block">
+<div class="eq-label">倾斜像片 → 水平像片（x₀=y₀=0）</div>
+<div class="eq eq-sm">x<sub>t</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>1</sub>x + a<sub>2</sub>y − a<sub>3</sub>f</span><span class="den">c<sub>1</sub>x + c<sub>2</sub>y − c<sub>3</sub>f</span></span>
+</div>
+<div class="eq eq-sm">y<sub>t</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">b<sub>1</sub>x + b<sub>2</sub>y − b<sub>3</sub>f</span><span class="den">c<sub>1</sub>x + c<sub>2</sub>y − c<sub>3</sub>f</span></span>
+</div>
+<p class="eq-xs" style="margin:6px 0 0;text-align:center">分子是 R(x,y,−f) 的前两个分量，分母是第三个分量；再归一化到 −f。</p>
+</div>
+<div class="eq-block">
+<div class="eq-label">特例：仅绕 X 轴倾斜 α（φ=κ=0，ω=α）</div>
+<div class="eq eq-sm">x<sub>t</sub> <span class="op">=</span>
+<span class="frac"><span class="num">f x</span><span class="den">f cosα − y sinα</span></span>
+<span class="dim">,</span>
+y<sub>t</sub> <span class="op">=</span>
+<span class="frac"><span class="num">f (y cosα + f sinα)</span><span class="den">f cosα − y sinα</span></span>
+</div>
+</div>
+<div class="eq-block">
+<div class="eq-label">水平像片直接投影（R=I）</div>
+<div class="eq eq-sm">x<sub>t</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">X − X<sub>s</sub></span><span class="den">Z − Z<sub>s</sub></span></span>
+<span class="dim">,</span>
+y<sub>t</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">Y − Y<sub>s</sub></span><span class="den">Z − Z<sub>s</sub></span></span>
+</div>
+</div>
+<div class="callout"><b>注意：</b>倾斜像片与水平像片的对应关系是一个由旋转诱导的平面单应（homography），不是简单的平移或缩放；不同教材的转角系统和符号可能不同，套公式前先确认 R 的定义。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>为什么要化为水平像片</h2></div>
+<div class="app-cards">
+<div class="app-card">
+<h4>理想像片的比例尺统一</h4>
+<p>水平像片上，比例尺 1/m = f/H 只与航高有关；倾斜像片各点比例尺不同，直接量测会产生倾斜位移。</p>
+</div>
+<div class="app-card">
+<h4>像片纠正 / 正射影像</h4>
+<p>数字微分纠正正是把倾斜像片上的像点，按共线方程和 DEM 映射到水平像片或正射影像上；本页的坐标关系是其中最简单的“姿态纠正”一步。</p>
+</div>
+<div class="app-card">
+<h4>立体像对的“理想像对”</h4>
+<p>把左右像片分别纠正到水平位置，可得到理想像对，简化核线几何与立体观测；这也是解析摄影测量中常用的处理思路。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: LINEARIZATION ============ -->
+<section class="tab-panel" data-panel="lin" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《共线条件方程 (2).html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一阶泰勒展开</h2><span class="hint">非线性 → 线性</span></div>
+<p class="note" style="margin-top:0">共线方程对 φ、ω、κ、Xs、Ys、Zs 都是非线性的。把观测值 x、y 在当前近似值处展开，只保留一阶项，就得到线性误差方程；这是后方交会、光束法平差的入口。</p>
+<div class="eq-block">
+<div class="eq-label">观测方程（以 x 为例）</div>
+<div class="eq eq-sm">v<sub>x</sub> <span class="op">=</span>
+<span class="frac"><span class="num">∂x</span><span class="den">∂X<sub>s</sub></span></span>ΔX<sub>s</sub> + … +
+<span class="frac"><span class="num">∂x</span><span class="den">∂κ</span></span>Δκ − l<sub>x</sub>
+</div>
+<div class="eq eq-xs" style="margin-top:4px;text-align:center">l<sub>x</sub> = x<sub>观测</sub> − x<sup>0</sup>，l<sub>y</sub> = y<sub>观测</sub> − y<sup>0</sup>；v 为残差。</div>
+</div>
+<div class="eq-block">
+<div class="eq-label">矩阵形式与法方程</div>
+<div class="eq eq-sm">V <span class="op">=</span> A ΔX <span class="op">−</span> L</div>
+<div class="eq eq-sm">A<sup>T</sup>A ΔX <span class="op">=</span> A<sup>T</sup>L
+<span class="dim">⟹</span> ΔX <span class="op">=</span> (A<sup>T</sup>A)<sup>−1</sup>A<sup>T</sup>L</div>
+<div class="eq eq-xs" style="margin-top:4px;text-align:center">ΔX = [ΔX<sub>s</sub> ΔY<sub>s</sub> ΔZ<sub>s</sub> Δφ Δω Δκ]<sup>T</sup>；每次迭代后更新近似值，直到改正数足够小。</div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>交互实验 · 一阶近似有多准</h2><span class="live-tag">LIVE</span></div>
+<div class="slider" style="--c:#60a5fa">
+<div class="slider-top">
+<span class="slabel"><span class="dot" style="--c:#60a5fa"></span>Δφ<span class="ax">扰动角</span></span>
+<span class="sval"><span id="linVal">4.0</span><small>°</small></span>
+</div>
+<input class="range" id="linRange" type="range" min="-20" max="20" step="0.25" value="4" aria-label="扰动角 Δφ">
+</div>
+<div class="transport">
+<button class="btn primary" id="linPlay">▶ 自动扫掠</button>
+<button class="btn" id="linZero">Δφ = 0</button>
+</div>
+<div class="chart-wrap">
+<canvas id="linChart" aria-label="共线方程精确值与一阶近似的曲线对比"></canvas>
+<div class="chart-legend">
+<span><i style="background:#38bdf8"></i>精确 x(φ)</span>
+<span><i style="background:#fbbf24"></i>一阶切线</span>
+<span><i style="background:#fb7185"></i>当前扰动</span>
+</div>
+</div>
+<div class="lin-row">
+<div class="lin-cell"><span>x 精确（Δφ 后）</span><b id="linExact">—</b></div>
+<div class="lin-cell"><span>x 一阶近似</span><b id="linApprox">—</b></div>
+<div class="lin-cell"><span>近似误差 |Δx|</span><b id="linErr">—</b></div>
+<div class="lin-cell"><span>∂x/∂φ（每弧度）</span><b id="linDeriv">—</b></div>
+</div>
+<div class="callout blue" style="margin-top:8px"><b>观察：</b>Δφ 很小时，切线与曲线几乎重合；Δφ 增大后误差按二次量级增长。这就是“线性化只在一阶邻域有效”的直观含义。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>六个外方位元素的系数</h2><span class="hint">本页约定下的解析式</span></div>
+<div class="eq-block">
+<div class="eq-label">记 D = a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ，x、y 为已扣主点的像坐标</div>
+<div class="eq eq-scroll eq-sm" style="text-align:left">
+<span class="mat"><span class="br l"></span><span class="grid c6">
+<span>a<sub>11</sub></span><span>a<sub>12</sub></span><span>a<sub>13</sub></span><span>a<sub>14</sub></span><span>a<sub>15</sub></span><span>a<sub>16</sub></span>
+<span>a<sub>21</sub></span><span>a<sub>22</sub></span><span>a<sub>23</sub></span><span>a<sub>24</sub></span><span>a<sub>25</sub></span><span>a<sub>26</sub></span>
+</span><span class="br r"></span></span>
+</div>
+<div class="eq-xs" style="margin-top:6px;line-height:1.8;padding:0 4px">
+a<sub>11</sub>=(a<sub>1</sub>f+a<sub>3</sub>x)/D，a<sub>12</sub>=(b<sub>1</sub>f+b<sub>3</sub>x)/D，a<sub>13</sub>=(c<sub>1</sub>f+c<sub>3</sub>x)/D<br>
+a<sub>21</sub>=(a<sub>2</sub>f+a<sub>3</sub>y)/D，a<sub>22</sub>=(b<sub>2</sub>f+b<sub>3</sub>y)/D，a<sub>23</sub>=(c<sub>2</sub>f+c<sub>3</sub>y)/D
+</div>
+</div>
+<div class="eq-block">
+<div class="eq-label">角元素（弧度制）</div>
+<div class="eq-xs" style="line-height:1.9;padding:0 4px">
+a<sub>14</sub> = y sinω − cosω[(f + x²/f)cosκ − (xy/f)sinκ]<br>
+a<sub>15</sub> = −sinκ(f + x²/f) − (xy/f)cosκ<br>
+a<sub>16</sub> = y<br><br>
+a<sub>24</sub> = −x sinω + cosω[(f + y²/f)sinκ − (xy/f)cosκ]<br>
+a<sub>25</sub> = −cosκ(f + y²/f) − (xy/f)sinκ<br>
+a<sub>26</sub> = −x
+</div>
+</div>
+<div class="callout"><b>符号约定：</b>以上系数对应 R=R<sub>φ</sub>R<sub>ω</sub>R<sub>κ</sub>、像向量 (x,y,−f)、R 把像空间变到辅助系。若你的教材采用不同的 φ 旋向或 ω-φ-κ 顺序，系数会不同；不要跨约定直接套用。</div>
+<div class="callout green"><b>已做数值校验：</b>页面把上述解析系数与中心差分逐项比较，结果见“结论 → 自检”。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>如果物点也未知</h2><span class="hint">光束法平差</span></div>
+<div class="eq-block">
+<div class="eq-label">对物点坐标的偏导（与线元素符号相反）</div>
+<div class="eq eq-sm">∂x/∂X <span class="op">=</span> −a<sub>11</sub>，∂x/∂Y <span class="op">=</span> −a<sub>12</sub>，∂x/∂Z <span class="op">=</span> −a<sub>13</sub></div>
+<div class="eq eq-sm">∂y/∂X <span class="op">=</span> −a<sub>21</sub>，∂y/∂Y <span class="op">=</span> −a<sub>22</sub>，∂y/∂Z <span class="op">=</span> −a<sub>23</sub></div>
+</div>
+<div class="callout blue"><b>光束法平差：</b>把每一条光线（每张像片上的每个像点）都列一组共线方程，同时解求所有像片的外方位元素和所有连接点的物方坐标。它是解析空中三角测量的基础模型。</div>
+</div>
+</section>
+<!-- ============ TAB: APPLICATION ============ -->
+<section class="tab-panel" data-panel="app" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《共线条件方程 (2).html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>典型应用 · 单像空间后方交会</h2><span class="hint">6 个未知数</span></div>
+<p class="note" style="margin-top:0">已知若干地面控制点的物方坐标 (X,Y,Z) 和对应像点 (x,y)，反求该像片的 6 个外方位元素。每个控制点给 2 个方程；至少 3 个不共线点，实际用 4 个以上以平差。本演示固定 f=4.5 u，用 7 个控制点、阻尼高斯-牛顿迭代；勾选噪声时 σ=0.015 u。</p>
+<div class="res-top">
+<button class="btn primary" id="resRun">▶ 开始交会</button>
+<button class="btn" id="resStep">单步</button>
+<button class="btn" id="resReset">↺ 重置</button>
+<label class="toggle"><input type="checkbox" id="resNoise"> 加观测噪声</label>
+</div>
+<div class="res-status">
+<div>迭代次数<b id="resIter">0</b></div>
+<div>最大残差<b id="resMax">—</b></div>
+<div>状态<b id="resState" class="ok">待运行</b></div>
+<div>单位权中误差<b id="resSigma">—</b></div>
+</div>
+<div class="chart-wrap">
+<canvas id="resChart" aria-label="后方交会残差收敛曲线"></canvas>
+<div class="chart-legend">
+<span><i style="background:#38bdf8"></i>最大 |v|</span>
+<span><i style="background:#fbbf24"></i>RMS</span>
+</div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>外方位元素</h2><span class="hint">估计 vs 真值</span></div>
+<div class="res-params" id="resParams"></div>
+<div class="log" id="resLog">等待开始…</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>控制点与残差</h2><span class="hint">场景单位 u</span></div>
+<div class="res-table-wrap">
+<table class="res-table" id="resTable">
+<thead><tr><th>点</th><th>X</th><th>Y</th><th>Z</th><th>x<sub>obs</sub></th><th>y<sub>obs</sub></th><th>|v|</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>其他典型应用</h2><span class="hint">同一组方程</span></div>
+<div class="app-cards">
+<div class="app-card">
+<h4>双像 / 多像前方交会 <span class="tag">双片</span></h4>
+<p>两张像片的外方位元素已知，由同名像点分别作光线，两条光线的交点就是物点。共线方程的反算形式为 <b>P = S + λR(x,y,−f)</b>；多片时用最小二乘求交。</p>
+</div>
+<div class="app-card">
+<h4>光束法空中三角测量 <span class="tag">区域网</span></h4>
+<p>以每张像片的一束光线为平差单元，同时解求像片外方位元素与加密点坐标；共线方程是误差方程的函数模型，法方程通常具有稀疏带状结构。</p>
+</div>
+<div class="app-card">
+<h4>数字微分纠正 / 正射影像 <span class="tag">DOM</span></h4>
+<p>逐像元利用 DEM 得到地面点高程，再用共线方程反算其在原始像片上的位置，重采样后得到正射影像；本质是把中心投影纠正为正射投影。</p>
+</div>
+<div class="app-card">
+<h4>单张像片测图 / 像底点 <span class="tag">单像</span></h4>
+<p>已知外方位元素和地面高程，可由像点反算地面点；对铅垂线 ΔX=ΔY=0，像底点坐标为 <b>x<sub>n</sub>=−f c<sub>1</sub>/c<sub>3</sub>，y<sub>n</sub>=−f c<sub>2</sub>/c<sub>3</sub></b>。</p>
+</div>
+<div class="app-card">
+<h4>近景摄影测量 / 相机检校 <span class="tag">非地形</span></h4>
+<p>共线方程加上畸变模型，可同时解求内方位元素、外方位元素和畸变参数；文物、工业测量、生物医学等非地形领域都以此为基础。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: CONCLUSIONS ============ -->
+<section class="tab-panel" data-panel="concl" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《共线条件方程 (2).html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>重要结论</h2><span class="hint">考前也适用</span></div>
+<div class="concl">
+<div class="concl-card" style="--c:#38bdf8">
+<div class="no">01</div>
+<h3>本质是三点共线</h3>
+<p>S、a、P 三点共线是中心投影的几何本质；共线方程只是把它写成物方坐标与像方坐标的解析关系。</p>
+<span class="inline">S, a, P collinear ⇔ 共线条件方程</span>
+</div>
+<div class="concl-card" style="--c:#34d399">
+<div class="no">02</div>
+<h3>两个方程，消去一个 λ</h3>
+<p>向量式 P−S=λR(x,y,−f) 有三个分量，但 λ 是中间变量；消去 λ 后只剩 x、y 两个方程。分母 D 是像空间 z 分量，D=0 时无有限像点。</p>
+</div>
+<div class="concl-card" style="--c:#fbbf24">
+<div class="no">03</div>
+<h3>水平像片是特例</h3>
+<p>φ=ω=κ=0 时 R=I，共线方程退化为相似三角形：x=−fΔX/ΔZ，y=−fΔY/ΔZ。倾斜像片与水平像片的对应点在同一条光线 SP 上，坐标由旋转诱导的单应联系。</p>
+</div>
+<div class="concl-card" style="--c:#a78bfa">
+<div class="no">04</div>
+<h3>线性化只在一阶邻域有效</h3>
+<p>泰勒展开保留一阶项，得到 V=AΔX−L；初值离真值太远时线性近似失效，需要迭代、阻尼或更好的初值。角元素改正数通常以弧度计。</p>
+</div>
+<div class="concl-card" style="--c:#fb7185">
+<div class="no">05</div>
+<h3>后方交会：3 点起步，4 点更稳</h3>
+<p>每个控制点 2 个方程，6 个外方位元素至少需要 3 个不共线点；实际用 4 个以上分布良好的点做最小二乘，并检查残差与法方程条件数。</p>
+<span class="inline">2n ≥ 6　(n ≥ 3)</span>
+</div>
+<div class="concl-card" style="--c:#60a5fa">
+<div class="no">06</div>
+<h3>一切解析摄影测量的地基</h3>
+<p>后方交会、前方交会、光束法平差、DOM 纠正、单张像片测图都以共线方程为基础；区别只在“哪些量已知、哪些量待求”。</p>
+</div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>公式速查</h2><span class="hint">本页约定</span></div>
+<div class="summary-eq">
+<div class="eq-label">共线条件方程（x₀=y₀=0 时）</div>
+<div class="eq eq-sm">x <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>1</sub>ΔX + b<sub>1</sub>ΔY + c<sub>1</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+<div class="eq eq-sm">y <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>2</sub>ΔX + b<sub>2</sub>ΔY + c<sub>2</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+<div class="eq eq-xs" style="margin-top:5px">ΔX=X−X<sub>s</sub>，ΔY=Y−Y<sub>s</sub>，ΔZ=Z−Z<sub>s</sub>；R=R<sub>φ</sub>R<sub>ω</sub>R<sub>κ</sub>，R 把像空间变到辅助系。</div>
+</div>
+<div class="summary-eq">
+<div class="eq-label">几何形式（参考图）</div>
+<div class="eq eq-sm">X / (X<sub>A</sub>−X<sub>s</sub>) <span class="op">=</span> Y / (Y<sub>A</sub>−Y<sub>s</sub>) <span class="op">=</span> Z / (Z<sub>A</sub>−Z<sub>s</sub>) <span class="op">=</span> 1/λ</div>
+<div class="eq eq-xs" style="margin-top:4px">X、Y、Z 是像点 a 在辅助系中的坐标，即 R(x,y,−f) 的三个分量；本页物点 P 对应参考图中的 A。</div>
+</div>
+<div class="summary-eq">
+<div class="eq-label">水平像片</div>
+<div class="eq eq-sm">x<sub>t</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">X − X<sub>s</sub></span><span class="den">Z − Z<sub>s</sub></span></span>
+<span class="dim">,</span>
+y<sub>t</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">Y − Y<sub>s</sub></span><span class="den">Z − Z<sub>s</sub></span></span>
+</div>
+</div>
+<div class="summary-eq">
+<div class="eq-label">线性化误差方程</div>
+<div class="eq eq-sm">V <span class="op">=</span> A ΔX <span class="op">−</span> L
+<span class="dim">,</span>
+A<sup>T</sup>A ΔX <span class="op">=</span> A<sup>T</sup>L</div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>六个易错点</h2></div>
+<div class="warn-list">
+<div class="warn"><span class="ic">▲</span><span><b>R 的方向：</b>本页 R 把像空间 (x,y,−f) 变到辅助系；反算像坐标要用 R<sup>T</sup>。共线方程分子中的 a<sub>1</sub>、b<sub>1</sub>、c<sub>1</sub> 是 R<sup>T</sup> 的第一行，也是 R 的第一列。</span></div>
+<div class="warn"><span class="ic">▲</span><span><b>分母不能为 0：</b>D=a<sub>3</sub>ΔX+b<sub>3</sub>ΔY+c<sub>3</sub>ΔZ。D=0 时光线平行于像平面，像点在无穷远，共线方程失效。</span></div>
+<div class="warn"><span class="ic">▲</span><span><b>λ 的符号：</b>λ=−D/f。本页约定下，物点在相机前方时 D&lt;0、λ&gt;0；若算得 λ&lt;0，检查点是否在相机后方或 R 的方向是否反了。</span></div>
+<div class="warn"><span class="ic">▲</span><span><b>主点别忘了：</b>像点坐标通常是相对主点的 x−x₀、y−y₀；直接把像素坐标代入会引入系统偏移。</span></div>
+<div class="warn"><span class="ic">▲</span><span><b>角元素用弧度：</b>线性化系数中的 φ、ω、κ 是弧度；滑块显示度，计算时务必换算。</span></div>
+<div class="warn"><span class="ic">▲</span><span><b>初值不能太离谱：</b>线性化只在一阶邻域有效；后方交会初值偏差过大时可能发散。工程上常用 POS/GNSS 初值、阻尼最小二乘或分层求解。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>页面自检</h2><span class="live-tag">LIVE</span></div>
+<p class="note" style="margin-top:0">每次打开页面，自动用随机点检查关键公式；全部通过才显示绿色。你也可以在控制台查看详细误差。</p>
+<div class="test-list" id="selfTestList"></div>
+</div>
+<div class="section">
+<div class="section-head"><h2>操作提示</h2></div>
+<div class="footnote" style="margin-top:0">
+拖动画面旋转视角，滚轮缩放；右侧“演示”页拖动滑块可手动设置参数。<br>
+键盘：<span class="kbd">Space</span> 播放/暂停　<span class="kbd">1</span>–<span class="kbd">7</span> 切换标签　<span class="kbd">0</span> 复位　<span class="kbd">V</span> 切换视图。
+</div>
+</div>
+</section>
+</div>
+</aside>
+</div>
+<script>(function(){"use strict";const u=(t,e=document)=>e.querySelector(t),yt=(t,e=document)=>Array.from(e.querySelectorAll(t)),A=Math.PI/180,ot=180/Math.PI,q=(t,e,s)=>Math.min(s,Math.max(e,t)),Dt=(t,e,s)=>t+(e-t)*s,aa=t=>t*t*(3-2*t),me=(t,e=2)=>Number.isFinite(t)?(t>=0?" ":"")+t.toFixed(e):"—",P=(t,e=2)=>Number.isFinite(t)?t.toFixed(e):"—",mt=t=>Number.isFinite(t)?Math.abs(t)<1e-8?"0":t.toExponential(2):"—",na=(t,e=2)=>`(${me(t[0],e)}, ${me(t[1],e)}, ${me(t[2],e)})`,V=(t,e)=>[t[0]+e[0],t[1]+e[1],t[2]+e[2]],B=(t,e)=>[t[0]-e[0],t[1]-e[1],t[2]-e[2]],ve=(t,e)=>[t[0]*e,t[1]*e,t[2]*e],ke=(t,e)=>t[0]*e[0]+t[1]*e[1]+t[2]*e[2],ae=(t,e)=>[t[1]*e[2]-t[2]*e[1],t[2]*e[0]-t[0]*e[2],t[0]*e[1]-t[1]*e[0]],tt=t=>Math.hypot(t[0],t[1],t[2]),Pe=t=>{const e=tt(t)||1;return[t[0]/e,t[1]/e,t[2]/e]},_=(t,e,s)=>[Dt(t[0],e[0],s),Dt(t[1],e[1],s),Dt(t[2],e[2],s)];function Me(t){return function(){t|=0,t=t+1831565813|0;let e=Math.imul(t^t>>>15,1|t);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296}}function Oe(t){let e=0,s=0;for(;e===0;)e=t();for(;s===0;)s=t();return Math.sqrt(-2*Math.log(e))*Math.cos(2*Math.PI*s)}const je={phi:8*A,omega:-6*A,kappa:12*A},ne={Xs:0,Ys:0,Zs:12,phi:0,omega:0,kappa:0,f:4.5,Px:5.5,Py:3.5,Pz:.6,tiltAlpha:18*A,linDelta:4*A},f={...ne},ia={...ne},vt={...ne};let Ut={...je},U="horizontal",L="ray",Zt="ray",$s="demo",et=!0,qt=0,zt=1,Se=1;const Ue=[.6,1,1.5];let nt=!1,it=!1,ie=0,le=0,I=0,$t=!1,It=null;const _e=6.8,Je=5.2,ct=_e/2,dt=Je/2,R=()=>[f.Px,f.Py,f.Pz],la=()=>[f.Xs,f.Ys,f.Zs];function O(t,e,s){const n=Math.cos(t),a=Math.sin(t),i=Math.cos(e),l=Math.sin(e),r=Math.cos(s),c=Math.sin(s);return[[n*r-a*l*c,-n*c-a*l*r,-a*i],[i*c,i*r,-l],[a*r+n*l*c,-a*c+n*l*r,n*i]]}function st(t,e){return[t[0][0]*e[0]+t[0][1]*e[1]+t[0][2]*e[2],t[1][0]*e[0]+t[1][1]*e[1]+t[1][2]*e[2],t[2][0]*e[0]+t[2][1]*e[1]+t[2][2]*e[2]]}function Cs(t,e){return[t[0][0]*e[0]+t[1][0]*e[1]+t[2][0]*e[2],t[0][1]*e[0]+t[1][1]*e[1]+t[2][1]*e[2],t[0][2]*e[0]+t[1][2]*e[1]+t[2][2]*e[2]]}function Ls(t){return t[0][0]*(t[1][1]*t[2][2]-t[1][2]*t[2][1])-t[0][1]*(t[1][0]*t[2][2]-t[1][2]*t[2][0])+t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0])}function z(t,e,s,n){const a=B(t,e),i=Cs(s,a);return Math.abs(i[2])<1e-10?null:{x:-n*i[0]/i[2],y:-n*i[1]/i[2],u:i,D:i[2],lambda:-i[2]/n,d:a}}function ft(t,e,s,n,a){return V(t,st(e,[n,a,-s]))}function Wt(t,e,s){const n=B(t,e);return Math.abs(n[2])<1e-10?null:{x:-s*n[0]/n[2],y:-s*n[1]/n[2]}}function oe(t,e,s,n){return[t[0]+s,t[1]+n,t[2]-e]}function Nt(t,e,s,n,a,i,l,r){const c=t[0][0],b=t[0][1],g=t[0][2],x=t[1][0],y=t[1][1],k=t[1][2],w=t[2][0],$=t[2][1],M=t[2][2],p=Math.sin(i),h=Math.cos(i),m=Math.sin(l),v=Math.cos(l),T=e*e,C=s*s,E=e*s,G=[(c*n+g*e)/r,(x*n+k*e)/r,(w*n+M*e)/r,s*p-h*((n+T/n)*v-E/n*m),-m*(n+T/n)-E/n*v,s],N=[(b*n+g*s)/r,(y*n+k*s)/r,($*n+M*s)/r,-e*p+h*((n+C/n)*m-E/n*v),-v*(n+C/n)-E/n*m,-e];return{x:G,y:N}}function Mt(){return{s:[f.Xs,f.Ys,f.Zs],phi:f.phi,omega:f.omega,kappa:f.kappa,f:f.f,R:O(f.phi,f.omega,f.kappa)}}function _t(){return{s:[f.Xs,f.Ys,f.Zs],phi:0,omega:f.tiltAlpha,kappa:0,f:f.f,R:O(0,f.tiltAlpha,0)}}const d={f:4.5,truePose:{Xs:0,Ys:0,Zs:12,phi:6*A,omega:-4*A,kappa:15*A},initPose:{Xs:1,Ys:-.8,Zs:13,phi:3*A,omega:-2*A,kappa:8*A},gcp:[{id:"G1",X:-5,Y:-4,Z:0},{id:"G2",X:5,Y:-3,Z:0},{id:"G3",X:4,Y:5,Z:0},{id:"G4",X:-4,Y:4,Z:0},{id:"G5",X:-6,Y:2,Z:0},{id:"G6",X:2,Y:-6,Z:0},{id:"G7",X:0,Y:0,Z:0}],obs:[],history:[],index:0,timer:null,noise:!1,running:!1};function Ct(t){return[t.Xs,t.Ys,t.Zs,t.phi,t.omega,t.kappa]}function oa(t){return{Xs:t[0],Ys:t[1],Zs:t[2],phi:t[3],omega:t[4],kappa:t[5]}}function Ke(t,e){const s=O(t[3],t[4],t[5]),n=[t[0],t[1],t[2]],a=z([e.X,e.Y,e.Z],n,s,d.f);return a?{...a,R:s,s:n}:null}function re(t){const e=Me(20261018),s=Ct(d.truePose),n=[];for(const a of d.gcp){const i=Ke(s,a),l=t?.015*Oe(e):0,r=t?.015*Oe(e):0;n.push({id:a.id,x:i.x+l,y:i.y+r})}return n}function Qe(t,e){const s=[],n=[];let a=0,i=0;for(let l=0;l<d.gcp.length;l++){const r=d.gcp[l],c=Ke(t,r);if(!c)return null;const b=e[l].x-c.x,g=e[l].y-c.y,x=Nt(c.R,c.x,c.y,d.f,t[3],t[4],t[5],c.D);s.push(x.x,x.y),n.push(b,g),a+=b*b+g*g,i=Math.max(i,Math.hypot(b,g))}return{rows:s,l:n,cost:a,maxv:i,rms:Math.sqrt(a/(2*d.gcp.length))}}function As(t,e){const s=e.length,n=t.map((a,i)=>a.slice().concat([e[i]]));for(let a=0;a<s;a++){let i=a;for(let r=a+1;r<s;r++)Math.abs(n[r][a])>Math.abs(n[i][a])&&(i=r);if(Math.abs(n[i][a])<1e-14)return null;if(i!==a){const r=n[i];n[i]=n[a],n[a]=r}const l=n[a][a];for(let r=a;r<=s;r++)n[a][r]/=l;for(let r=0;r<s;r++){if(r===a)continue;const c=n[r][a];if(c)for(let b=a;b<=s;b++)n[r][b]-=c*n[a][b]}}return n.map(a=>a[s])}function we(t,e,s=30){let n=t.slice(),a=Qe(n,e);if(!a)return[];const i=[{p:n.slice(),cost:a.cost,maxv:a.maxv,rms:a.rms,iter:0,dp:0}];let l=1e-4;for(let r=1;r<=s;r++){const b=Array.from({length:6},()=>new Array(6).fill(0)),g=new Array(6).fill(0);for(let M=0;M<a.rows.length;M++){const p=a.rows[M],h=a.l[M];for(let m=0;m<6;m++){g[m]+=p[m]*h;for(let v=0;v<6;v++)b[m][v]+=p[m]*p[v]}}let x=null,y=!1,k=null,w=1;for(let M=0;M<8;M++){const p=b.map((m,v)=>m.slice());for(let m=0;m<6;m++)p[m][m]=p[m][m]*(1+l)+1e-12;if(x=As(p,g),!x){l*=10;continue}let h=1;for(let m=0;m<14;m++){const v=n.map((C,E)=>C+h*x[E]),T=Qe(v,e);if(T&&T.cost<a.cost){k=T,n=v,w=h,y=!0;break}h*=.5}if(y)break;l*=10}if(!y)break;a=k,l=Math.max(1e-9,l/3);const $=Math.hypot(...x);if(i.push({p:n.slice(),cost:a.cost,maxv:a.maxv,rms:a.rms,iter:r,dp:$,step:w}),$<1e-10||a.maxv<1e-8)break}return i}function Te(t=!0){d.timer&&(clearInterval(d.timer),d.timer=null),d.running=!1,d.history=[],d.index=0,d.obs=re(d.noise);const e=u("#resRun");e&&(e.disabled=!1),Bt()}function Xs(){const t=[],e=Me(1234567),s=()=>{const p=[(e()-.5)*8,(e()-.5)*8,8+e()*6],h=(e()-.5)*40*A,m=(e()-.5)*30*A,v=(e()-.5)*60*A,T=3.5+e()*2.5,C=[p[0]+(e()-.5)*10,p[1]+(e()-.5)*10,e()*3];return{s:p,phi:h,om:m,ka:v,f:T,p:[C[0],C[1],Math.min(C[2],p[2]-2)]}};let n=0,a=0;for(let p=0;p<40;p++){const h=s(),m=O(h.phi,h.om,h.ka);for(let v=0;v<3;v++)for(let T=0;T<3;T++){let C=0;for(let E=0;E<3;E++)C+=m[E][v]*m[E][T];n=Math.max(n,Math.abs(C-(v===T?1:0)))}a=Math.max(a,Math.abs(Ls(m)-1))}t.push({name:"R 正交性 / det R = 1",pass:n<1e-12&&a<1e-12,val:`orth ${n.toExponential(1)} · det ${a.toExponential(1)}`});let i=0,l=0,r=0,c=0;for(let p=0;p<30;p++){const h=s(),m=O(h.phi,h.om,h.ka),v=z(h.p,h.s,m,h.f);if(!v)continue;const T=[v.x,v.y,-h.f],C=ae(B(h.p,h.s),st(m,T));i=Math.max(i,tt(C)/Math.max(1e-9,tt(B(h.p,h.s))*tt(T)));const E=V(h.s,st(m,ve(T,v.lambda)));l=Math.max(l,tt(B(E,h.p)));const G=Wt(h.p,h.s,h.f),N=m[0],j=m[1],Y=m[2],H=Y[0]*v.x+Y[1]*v.y-Y[2]*h.f,xt=-h.f*(N[0]*v.x+N[1]*v.y-N[2]*h.f)/H,F=-h.f*(j[0]*v.x+j[1]*v.y-j[2]*h.f)/H;r=Math.max(r,Math.hypot(xt-G.x,F-G.y));const J=Nt(m,v.x,v.y,h.f,h.phi,h.om,h.ka,v.D),K=[h.s[0],h.s[1],h.s[2],h.phi,h.om,h.ka];for(let Q=0;Q<6;Q++){const X=Q<3?1e-6:1e-7,gt=K.slice(),Yt=K.slice();gt[Q]+=X,Yt[Q]-=X;const ee=z(h.p,gt.slice(0,3),O(gt[3],gt[4],gt[5]),h.f),se=z(h.p,Yt.slice(0,3),O(Yt[3],Yt[4],Yt[5]),h.f);if(!ee||!se)continue;const ge=(ee.x-se.x)/(2*X),ye=(ee.y-se.y)/(2*X);c=Math.max(c,Math.abs(ge-J.x[Q])/(1+Math.abs(ge)),Math.abs(ye-J.y[Q])/(1+Math.abs(ye)))}}t.push({name:"共线向量 ‖(P−S)×Ru‖",pass:i<1e-10,val:i.toExponential(2)}),t.push({name:"反算恢复 P = S + λRu",pass:l<1e-8,val:l.toExponential(2)}),t.push({name:"倾斜 → 水平坐标关系",pass:r<1e-8,val:r.toExponential(2)}),t.push({name:"线性化系数 vs 数值微分",pass:c<1e-5,val:c.toExponential(2)});const b=re(!1),g=we(Ct(d.initPose),b,40),x=g.length?g[g.length-1]:null,y=Ct(d.truePose);let k=1/0,w=1/0;x&&(k=Math.hypot(x.p[0]-y[0],x.p[1]-y[1],x.p[2]-y[2]),w=Math.max(Math.abs(x.p[3]-y[3]),Math.abs(x.p[4]-y[4]),Math.abs(x.p[5]-y[5]))),t.push({name:"后方交会收敛到真值",pass:k<1e-4&&w<1e-5,val:`ΔS ${k.toExponential(1)} · Δ角 ${w.toExponential(1)}`});let $=0;for(let p=0;p<12;p++){const h=s(),m=O(h.phi,h.om,h.ka),v=[h.s[0],h.s[1],h.s[2]-10],T=z(v,h.s,m,h.f);if(!T)continue;const C=-h.f*m[2][0]/m[2][2],E=-h.f*m[2][1]/m[2][2];$=Math.max($,Math.hypot(T.x-C,T.y-E))}t.push({name:"像底点公式 xₙ = −f c₁/c₃",pass:$<1e-9,val:$.toExponential(2)});const M=u("#selfTestList");return M&&(M.innerHTML=t.map(p=>`
+<div class="test-item ${p.pass?"":"fail"}">
+<span class="tick">${p.pass?"✓":"✕"}</span>
+<span><b>${p.name}</b></span>
+<span class="tv">${p.val}</span>
+</div>`).join("")),t}const lt=u("#stage"),o=lt.getContext("2d",{alpha:!1}),Ys=u("#panel");let Et=0,Lt=0,Jt=1,ut={x:0,y:0,w:0,h:0},ce=0,de=0,$e=1;const Es=42*A;let ts=null;const S={yaw:-128*A,pitch:23*A,dist:36,tYaw:-128*A,tPitch:23*A,tDist:36,target:[.6,.4,6.4],tTarget:[.6,.4,6.4]},Ds=()=>window.innerWidth<=920;function es(){Et=window.innerWidth,Lt=window.innerHeight,Jt=Math.min(window.devicePixelRatio||1,2),lt.width=Math.round(Et*Jt),lt.height=Math.round(Lt*Jt),lt.style.width=Et+"px",lt.style.height=Lt+"px",o.setTransform(Jt,0,0,Jt,0,0);const t=Ys.getBoundingClientRect(),e=Ds();e?ut={x:0,y:0,w:Et,h:Math.max(250,t.top-8)}:ut={x:0,y:0,w:Math.max(360,t.left-14),h:Lt};const s=e?0:q((680-ut.w)*.5,0,90);ce=ut.x+ut.w*.5+s,de=ut.y+ut.h/2+(e?2:8),$e=ut.h*.5/Math.tan(Es/2),e!==ts&&(ts=e,S.tDist=e?34:36,S.dist=S.tDist),Rt(),Xe(),Ye(),xs()}function ss(){const t=Math.cos(S.pitch),e=Math.sin(S.pitch),s=Math.cos(S.yaw),n=Math.sin(S.yaw),a=[S.target[0]+S.dist*t*s,S.target[1]+S.dist*t*n,S.target[2]+S.dist*e],i=Pe(B(S.target,a));let l=ae(i,[0,0,1]);tt(l)<1e-5&&(l=[-Math.sin(S.yaw),Math.cos(S.yaw),0]),l=Pe(l);const r=ae(l,i);return{eye:a,forward:i,right:l,up:r}}let Kt=ss();function W(t){const e=B(t,Kt.eye),s=ke(e,Kt.forward);if(s<.06)return null;const n=ke(e,Kt.right),a=ke(e,Kt.up);return{x:ce+$e*n/s,y:de-$e*a/s,z:s}}function ra(t,e){const s=W(t),n=W(e);return!s||!n?0:Math.hypot(s.x-n.x,s.y-n.y)}const at='"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif',ca='"Cambria Math","STIX Two Math","Times New Roman",serif';function Zs(t,e,s,n,a={}){const{size:i=12,weight:l=600,align:r="center",baseline:c="middle",halo:b=!0,font:g=at,alpha:x=1}=a;o.save(),o.globalAlpha=x,o.font=`${l} ${i}px ${g}`,o.textAlign=r,o.textBaseline=c,b&&(o.lineWidth=Math.max(3,i*.34),o.strokeStyle="rgba(3,8,16,.92)",o.lineJoin="round",o.strokeText(t,e,s)),o.fillStyle=n,o.fillText(t,e,s),o.restore()}function fe(t,e,s,n,a={}){const i=a.size||10,l=a.weight||600,r=a.font||at,c=a.alpha==null?1:a.alpha;o.save(),o.globalAlpha=c,o.font=`${l} ${i}px ${r}`;const b=o.measureText(t).width,g=6,x=3.5,y=b+g*2,k=i+x*2,w=4,$=e-g,M=s-k/2;o.beginPath(),o.moveTo($+w,M),o.lineTo($+y-w,M),o.quadraticCurveTo($+y,M,$+y,M+w),o.lineTo($+y,M+k-w),o.quadraticCurveTo($+y,M+k,$+y-w,M+k),o.lineTo($+w,M+k),o.quadraticCurveTo($,M+k,$,M+k-w),o.lineTo($,M+w),o.quadraticCurveTo($,M,$+w,M),o.closePath(),o.fillStyle=a.bg||"rgba(4,11,22,.8)",o.fill(),o.strokeStyle=a.border||"rgba(125,211,252,.18)",o.lineWidth=.8,o.stroke(),o.fillStyle=n,o.textAlign="left",o.textBaseline="middle",o.fillText(t,e,s),o.restore()}function Z(t,e,s,n=1.5,a=null,i=1){const l=W(t),r=W(e);!l||!r||(o.save(),o.globalAlpha=i,o.strokeStyle=s,o.lineWidth=n,o.lineCap="round",a&&o.setLineDash(a),o.beginPath(),o.moveTo(l.x,l.y),o.lineTo(r.x,r.y),o.stroke(),o.restore())}function ue(t,{fill:e=null,stroke:s=null,width:n=1.2,dash:a=null,alpha:i=1,close:l=!0}={}){const r=t.map(W);r.some(c=>!c)||(o.save(),o.globalAlpha=i,o.beginPath(),r.forEach((c,b)=>b?o.lineTo(c.x,c.y):o.moveTo(c.x,c.y)),l&&o.closePath(),e&&(o.fillStyle=e,o.fill()),s&&(o.strokeStyle=s,o.lineWidth=n,o.lineJoin="round",a&&o.setLineDash(a),o.stroke()),o.restore())}function pt(t,e,s,n,a={}){const i=V(t,ve(Pe(e),s)),l=W(t),r=W(i);if(!l||!r)return;o.save(),o.globalAlpha=a.alpha==null?1:a.alpha,o.strokeStyle=n,o.fillStyle=n,o.lineWidth=a.width||1.5,o.lineCap="round",a.dash&&o.setLineDash(a.dash),o.beginPath(),o.moveTo(l.x,l.y),o.lineTo(r.x,r.y),o.stroke();const c=Math.atan2(r.y-l.y,r.x-l.x),b=a.head||7;o.setLineDash([]),o.beginPath(),o.moveTo(r.x,r.y),o.lineTo(r.x-b*Math.cos(c-.42),r.y-b*Math.sin(c-.42)),o.lineTo(r.x-b*Math.cos(c+.42),r.y-b*Math.sin(c+.42)),o.closePath(),o.fill(),o.restore()}function kt(t,e,s=4,n={}){const a=W(t);if(a){if(o.save(),n.glow!==!1&&(o.shadowColor=e,o.shadowBlur=n.blur==null?12:n.blur),o.fillStyle=e,o.beginPath(),o.arc(a.x,a.y,s,0,Math.PI*2),o.fill(),o.shadowBlur=0,n.ring&&(o.strokeStyle=n.ringColor||e,o.lineWidth=1.1,o.beginPath(),o.arc(a.x,a.y,s+(n.ringPad||5),0,Math.PI*2),o.stroke()),n.cross){const i=n.cross;o.strokeStyle=n.crossColor||"#eaf7ff",o.lineWidth=1,o.beginPath(),o.moveTo(a.x-i,a.y),o.lineTo(a.x+i,a.y),o.moveTo(a.x,a.y-i),o.lineTo(a.x,a.y+i),o.stroke()}o.restore()}}function Ce(t,e,s,n=1.2,a=null,i=1){const l=W(t);l&&(o.save(),o.globalAlpha=i,o.strokeStyle=s,o.lineWidth=n,a&&o.setLineDash(a),o.beginPath(),o.arc(l.x,l.y,e,0,Math.PI*2),o.stroke(),o.restore())}function D(t,e,s,n={}){const a=W(t);if(!a)return;const i=n.dx==null?12:n.dx,l=n.dy==null?-14:n.dy;n.tag?fe(e,a.x+i,a.y+l,s,n):Zs(e,a.x+i,a.y+l,s,n)}function Ft(t,e,s,n=1,a=[4,4],i=1){Z(t,e,s,n,a,i)}const qs=(()=>{const t=Me(7788);return Array.from({length:34},()=>({x:t(),y:t(),r:.6+t()*1.5,a:.03+t()*.08}))})();function zs(){const t=o.createLinearGradient(0,0,0,Lt);t.addColorStop(0,"#071426"),t.addColorStop(.46,"#050c18"),t.addColorStop(1,"#03070e"),o.fillStyle=t,o.fillRect(0,0,Et,Lt);const e=o.createRadialGradient(ce,de-20,20,ce,de-20,Math.max(Et,Lt)*.72);e.addColorStop(0,"rgba(20,72,112,.16)"),e.addColorStop(.45,"rgba(10,35,62,.06)"),e.addColorStop(1,"rgba(0,0,0,0)"),o.fillStyle=e,o.fillRect(0,0,Et,Lt);for(const s of qs)o.globalAlpha=s.a,o.fillStyle="#9fd8ff",o.beginPath(),o.arc(s.x*Et,s.y*Lt*.8,s.r,0,Math.PI*2),o.fill();o.globalAlpha=1}const Is=[{x:-6.6,y:5.2,w:2.6,d:2.1,h:1.45},{x:7.2,y:-4.4,w:2.2,d:1.7,h:1.25},{x:-5.6,y:-6.2,w:1.9,d:2,h:.9},{x:7.8,y:6.4,w:2.4,d:2.2,h:1.8}];function Rs(){if(!u("#showGrid").checked){const e=W([0,0,0]);e&&(o.save(),o.globalAlpha=.08,o.strokeStyle="#60a5fa",o.beginPath(),o.ellipse(e.x,e.y,170,42,0,0,Math.PI*2),o.stroke(),o.restore());return}o.save();const t=12;for(let e=-t;e<=t;e+=2){const s=e===0;o.strokeStyle=s?"rgba(96,165,250,.22)":"rgba(90,140,190,.10)",o.lineWidth=s?1.1:.7;const n=W([e,-t,0]),a=W([e,t,0]);n&&a&&(o.beginPath(),o.moveTo(n.x,n.y),o.lineTo(a.x,a.y),o.stroke());const i=W([-t,e,0]),l=W([t,e,0]);i&&l&&(o.beginPath(),o.moveTo(i.x,i.y),o.lineTo(l.x,l.y),o.stroke())}o.restore();for(const e of Is){const s=e.x-e.w/2,n=e.x+e.w/2,a=e.y-e.d/2,i=e.y+e.d/2,l=0,r=e.h,c=[[s,a,l],[n,a,l],[n,i,l],[s,i,l]],b=[[s,a,r],[n,a,r],[n,i,r],[s,i,r]];ue(b,{fill:"rgba(96,165,250,.07)",stroke:"rgba(125,211,252,.2)",width:.9});for(let g=0;g<4;g++)Z(c[g],b[g],"rgba(96,165,250,.15)",.8);Z(b[0],b[1],"rgba(125,211,252,.22)",.8),Z(b[1],b[2],"rgba(125,211,252,.22)",.8)}}function Hs(){const t=[0,0,0];pt(t,[1,0,0],3.4,"#fb7185",{width:1.7,head:7,alpha:.9}),pt(t,[0,1,0],3.4,"#34d399",{width:1.7,head:7,alpha:.9}),pt(t,[0,0,1],3.4,"#60a5fa",{width:1.7,head:7,alpha:.9}),u("#showLabels").checked&&(D([3.7,0,0],"X","#fda4af",{dx:4,dy:-6,size:10,tag:!0}),D([0,3.7,0],"Y","#6ee7b7",{dx:4,dy:-6,size:10,tag:!0}),D([0,0,3.7],"Z","#93c5fd",{dx:4,dy:-6,size:10,tag:!0}),D(t,"O","#93c5fd",{dx:-14,dy:14,size:9.5,weight:500}))}function as(t){if(!u("#showAux").checked)return;const e=2.2;pt(t,[1,0,0],e,"rgba(251,113,133,.55)",{width:1,head:5,dash:[4,4]}),pt(t,[0,1,0],e,"rgba(52,211,153,.55)",{width:1,head:5,dash:[4,4]}),pt(t,[0,0,1],e,"rgba(96,165,250,.55)",{width:1,head:5,dash:[4,4]}),u("#showLabels").checked&&(D(V(t,[e,0,0]),"X","#fda4af",{dx:3,dy:-7,size:8.5,tag:!0,alpha:.85}),D(V(t,[0,e,0]),"Y","#6ee7b7",{dx:3,dy:-7,size:8.5,tag:!0,alpha:.85}),D(V(t,[0,0,e]),"Z","#93c5fd",{dx:3,dy:-7,size:8.5,tag:!0,alpha:.85}))}function bt(t,e,s,n,a){return V(t,st(e,[n,a,-s]))}function ns(t,e,s){return[bt(t,e,s,-ct,-dt),bt(t,e,s,ct,-dt),bt(t,e,s,ct,dt),bt(t,e,s,-ct,dt)]}function Le(t,e,s,n={}){const a=n.color||"#38bdf8",i=n.border||"rgba(125,211,252,.62)",l=n.fill||"rgba(56,189,248,.055)",r=!!n.dashed,c=n.grid!==!1,b=n.axes!==!1,g=n.alpha==null?1:n.alpha,x=ns(t,e,s);if(ue(x,{fill:l,stroke:i,width:n.width||1.2,dash:r?[6,5]:null,alpha:g}),c){const k=n.gridColor||"rgba(125,211,252,.13)";for(const w of[-ct/2,0,ct/2])Z(bt(t,e,s,w,-dt),bt(t,e,s,w,dt),k,.7,null,g);for(const w of[-dt/2,0,dt/2])Z(bt(t,e,s,-ct,w),bt(t,e,s,ct,w),k,.7,null,g)}const y=bt(t,e,s,0,0);if(kt(y,n.oColor||a,2.6,{glow:!0,blur:8,alpha:g}),u("#showLabels").checked&&n.oLabel!==!1&&D(y,n.oLabel||"o",n.oColor||a,{dx:-16,dy:13,size:9,tag:!0,alpha:g*.9}),b&&(pt(y,st(e,[1,0,0]),1.55,"#fb7185",{width:1.2,head:5,alpha:g*.95}),pt(y,st(e,[0,1,0]),1.55,"#34d399",{width:1.2,head:5,alpha:g*.95}),u("#showLabels").checked&&n.axisLabels!==!1&&(D(V(y,st(e,[1.55,0,0])),n.xLabel||"x","#fda4af",{dx:3,dy:-6,size:8.5,tag:!0,alpha:g*.9}),D(V(y,st(e,[0,1.55,0])),n.yLabel||"y","#6ee7b7",{dx:3,dy:-6,size:8.5,tag:!0,alpha:g*.9}))),u("#showLabels").checked&&n.label!==!1){const k=x[n.labelCorner==null?2:n.labelCorner];D(k,n.labelText||"像平面",n.labelColor||"#7dd3fc",{dx:n.labelDx==null?12:n.labelDx,dy:n.labelDy==null?10:n.labelDy,size:9.5,tag:!0,alpha:g*.95})}return{o:y,corners:x}}function is(t,e){if(Ft(t,e,"rgba(251,191,36,.62)",1.1,[5,5]),!u("#showLabels").checked)return;const s=_(t,e,.52);D(s,"f","#fde68a",{dx:9,dy:-10,size:10,tag:!0})}function Ae(t,e,s,n={}){const a=bt(t,e,s,0,0),i=st(e,[0,0,-1]);let l=a;if(i[2]<-1e-5){const r=t[2]/-i[2];r>s&&(l=V(t,ve(i,r)))}Ft(a,l,n.color||"rgba(96,165,250,.18)",.9,[3,6],n.alpha==null?1:n.alpha)}function ls(t,e={}){const s=W(t);s&&(o.save(),o.shadowColor="#38bdf8",o.shadowBlur=16,o.fillStyle="#38bdf8",o.beginPath(),o.arc(s.x,s.y,5,0,Math.PI*2),o.fill(),o.shadowBlur=0,o.strokeStyle="rgba(186,230,253,.85)",o.lineWidth=1,o.beginPath(),o.arc(s.x,s.y,9,0,Math.PI*2),o.stroke(),o.restore(),u("#showLabels").checked&&D(t,e.label||"S 摄影中心","#bae6fd",{dx:14,dy:18,size:10,tag:!0}))}function os(t,e={}){kt(t,"#fb7185",4.5,{glow:!0,blur:14,ring:!0,ringColor:"rgba(251,113,133,.45)",ringPad:5}),Math.abs(t[2])>.02&&(Ft(t,[t[0],t[1],0],"rgba(251,113,133,.28)",1,[3,4]),kt([t[0],t[1],0],"rgba(251,113,133,.55)",2.2,{glow:!1})),u("#showLabels").checked&&D(t,e.label||`P(${P(t[0],1)}, ${P(t[1],1)}, ${P(t[2],1)})`,"#fecdd3",{dx:12,dy:-14,size:9.6,tag:!0})}function Vt(t,e,s="#7dd3fc",n={}){kt(t,s,n.radius||3.6,{glow:!0,blur:12,ring:!0,ringColor:s,ringPad:5});const a=W(t);a&&(o.save(),o.strokeStyle="rgba(224,242,254,.8)",o.lineWidth=1,o.beginPath(),o.moveTo(a.x-7,a.y),o.lineTo(a.x+7,a.y),o.moveTo(a.x,a.y-7),o.lineTo(a.x,a.y+7),o.stroke(),o.restore()),u("#showLabels").checked&&e&&D(t,e,s,{dx:n.dx==null?12:n.dx,dy:n.dy==null?-12:n.dy,size:9.4,tag:!0,alpha:n.alpha==null?1:n.alpha})}function rs(t,e,s,n,a,i={}){if(!u("#showLabels").checked)return;const l=ft(t,e,s,n,a),r=ft(t,e,s,n,0),c=ft(t,e,s,0,a),b=i.color||"#7dd3fc",g=i.alpha==null?.42:i.alpha;Z(l,r,b,1,[3,3],g),Z(l,c,b,1,[3,3],g),kt(r,b,1.7,{glow:!1}),kt(c,b,1.7,{glow:!1}),i.labels!==!1&&(D(r,`x=${P(n,2)}`,b,{dx:6,dy:10,size:8.2,tag:!0,alpha:.9}),D(c,`y=${P(a,2)}`,b,{dx:-42,dy:-8,size:8.2,tag:!0,alpha:.9}))}function Bs(t,e,s,n){const a=n.x,i=n.y,l=B(s,t),c=ft(t,[[1,0,0],[0,1,0],[0,0,1]],e,a,i),b=V(t,[a,0,0]),g=V(t,[a,i,0]),x=V(t,[l[0],0,0]),y=V(t,[l[0],l[1],0]);if(Z(t,b,"rgba(56,189,248,.55)",1.2,[4,4]),Z(b,g,"rgba(56,189,248,.55)",1.2,[4,4]),Z(g,c,"rgba(56,189,248,.62)",1.2,[4,4]),Z(t,x,"rgba(251,191,36,.50)",1.2,[5,5]),Z(x,y,"rgba(251,191,36,.50)",1.2,[5,5]),Z(y,s,"rgba(251,191,36,.50)",1.2,[5,5]),u("#showLabels").checked){const k=n.lambda===0?NaN:1/n.lambda;if(ut.w<640){const $=W(_(t,x,.5));$&&fe(`相似三角形 · 1/λ${Number.isFinite(k)?" ≈ "+P(k,2):""}`,q($.x+8,ut.x+14,ut.x+ut.w-170),$.y+24,"#fde68a",{size:8.4})}else{const $=(M,p,h,m,v=8,T=-8)=>D(_(M,p,.5),h,m,{dx:v,dy:T,size:8.2,tag:!0,alpha:.92});$(t,x,`ΔX=${P(l[0],2)}`,"#fde68a",8,-10),$(x,y,`ΔY=${P(l[1],2)}`,"#fde68a",8,10),D(_(y,s,.72),`ΔZ=${P(l[2],2)}`,"#fde68a",{dx:14,dy:8,size:8.2,tag:!0,alpha:.92}),D(_(b,g,.5),"xₜ, yₜ, −f","#7dd3fc",{dx:4,dy:-14,size:8.2,tag:!0,alpha:.92}),D(_(t,x,.5),`xₜ/ΔX = yₜ/ΔY = −f/ΔZ = 1/λ${Number.isFinite(k)?" ≈ "+P(k,2):""}`,"#fde68a",{dx:14,dy:-24,size:8.8,tag:!0,alpha:.95})}}}function cs(t,e,s,n,a,i=!1){const l=st(e,[n.x,n.y,-s]),r=B(a,t),c=ft(t,e,s,n.x,n.y),b=V(t,[l[0],0,0]),g=V(t,[l[0],l[1],0]),x=V(t,[r[0],0,0]),y=V(t,[r[0],r[1],0]);Z(t,b,"rgba(251,113,133,.58)",1.25,[4,4]),Z(b,g,"rgba(52,211,153,.58)",1.25,[4,4]),Z(g,c,"rgba(96,165,250,.62)",1.25,[4,4]),Z(t,x,"rgba(251,191,36,.46)",1.2,[5,5]),Z(x,y,"rgba(251,191,36,.46)",1.2,[5,5]),Z(y,a,"rgba(251,191,36,.46)",1.2,[5,5]);const k=(w,$,M,p,h=8,m=-8)=>D(_(w,$,.5),M,p,{dx:h,dy:m,size:8.2,tag:!0,alpha:.92});if(u("#showLabels").checked&&!i&&D(_(b,c,.62),"X, Y, Z","#7dd3fc",{dx:12,dy:-10,size:8.6,tag:!0,alpha:.9}),k(t,x,`ΔX=${P(r[0],2)}`,"#fde68a",8,10),k(x,y,`ΔY=${P(r[1],2)}`,"#fde68a",8,-10),D(_(y,a,.72),`ΔZ=${P(r[2],2)}`,"#fde68a",{dx:14,dy:8,size:8.2,tag:!0,alpha:.92}),u("#showLabels").checked){const w=_(t,x,.5);D(w,"X/ΔX = Y/ΔY = Z/ΔZ = 1/λ","#fde68a",{dx:14,dy:-24,size:9.2,tag:!0,alpha:.95})}}function ds(t,e,s,n={}){if(Z(t,e,"rgba(56,189,248,.20)",7,null,1),Z(t,e,"#38bdf8",2.3,null,1),Z(e,s,"rgba(251,191,36,.18)",6,null,1),Z(e,s,"#fbbf24",1.8,[7,5],1),n.pulse!==!1){const a=(qt*.55+.05)%1,i=_(t,s,a);kt(i,"#e0f2fe",2.7,{glow:!0,blur:14})}if(u("#showLabels").checked&&n.label!==!1){const a=_(t,s,.58);D(a,n.labelText||"S–a–P 共线","#bae6fd",{dx:12,dy:12,size:9.4,tag:!0,alpha:.95})}}function Ws(t,e,s,n){const a=n??tt(B(e,t))/Math.max(1e-9,tt(B(s,t)));if(u("#showLabels").checked){const i=_(t,e,.3);D(i,`λ = ${P(a,2)}`,"#fde68a",{dx:-56,dy:14,size:9.2,tag:!0})}return a}function fs(t,e,s={}){const a=Le(t,[[1,0,0],[0,1,0],[0,0,1]],e,{color:"#fbbf24",border:"rgba(251,191,36,.55)",fill:"rgba(251,191,36,.035)",gridColor:"rgba(251,191,36,.10)",oColor:"#fbbf24",dashed:!0,width:1.1,label:!1,oLabel:!1,xLabel:"xₜ",yLabel:"yₜ",grid:!0}),i=oe(t,e,0,0);return Ft(t,i,"rgba(251,191,36,.38)",1,[4,5]),u("#showLabels").checked&&(D(i,"oₜ","#fde68a",{dx:-18,dy:12,size:9.2,tag:!0}),a&&a.corners&&D(a.corners[1],"水平像片","#fde68a",{dx:10,dy:12,size:9.2,tag:!0})),i}function Ns(t=-1){for(let e=0;e<d.gcp.length;e++){const s=d.gcp[e],n=[s.X,s.Y,0],a=[s.X,s.Y,.55];Z(n,a,"rgba(251,191,36,.42)",1.2,null,1),kt(n,"#fbbf24",3.2,{glow:!0,blur:9,ring:e===t,ringColor:"rgba(251,191,36,.6)",ringPad:5}),u("#showLabels").checked&&D(n,s.id,"#fde68a",{dx:8,dy:-12,size:8.6,tag:!0,alpha:.95})}}function us(t,e={}){const{s,R:n,f:a}=t,i=e.color||"#38bdf8",l=e.alpha==null?1:e.alpha,r=ns(s,n,a);e.fill?ue(r,{fill:e.fillColor||"rgba(56,189,248,.06)",stroke:e.border||"rgba(125,211,252,.55)",width:e.width||1.1,dash:e.dashed?[6,5]:null,alpha:l}):ue(r,{fill:null,stroke:e.border||"rgba(125,211,252,.42)",width:e.width||1,dash:e.dashed?[6,5]:null,alpha:l});for(const b of r)Z(s,b,e.edge||"rgba(125,211,252,.30)",e.edgeWidth||.9,e.dashed?[5,5]:null,l*(e.edgeAlpha==null?1:e.edgeAlpha));const c=bt(s,n,a,0,0);return kt(c,i,2.2,{glow:!0,blur:8,alpha:l}),e.axes&&(pt(c,st(n,[1,0,0]),1.25,"#fb7185",{width:1,head:4.5,alpha:l*.9}),pt(c,st(n,[0,1,0]),1.25,"#34d399",{width:1,head:4.5,alpha:l*.9})),e.label&&u("#showLabels").checked&&D(r[2],e.label,e.labelColor||i,{dx:12,dy:9,size:9,tag:!0,alpha:l*.9}),{s,R:n,f:a,corners:r,o:c}}function da(){if(L==="tilt")return _t();if(L==="resection"){const t=d.history.length?d.history[Math.min(d.index,d.history.length-1)].p:Ct(d.initPose);return{s:[t[0],t[1],t[2]],phi:t[3],omega:t[4],kappa:t[5],f:d.f,R:O(t[3],t[4],t[5])}}return Mt()}function Fs(){const t=Mt(),{s:e,R:s,f:n}=t,a=R(),i=z(a,e,s,n);if(!i)return;const l=ft(e,s,n,i.x,i.y),r=ps(e,s,n),c=U==="horizontal",b=["ray","attitude","height"].includes(L),g=c?"#fbbf24":"#38bdf8";Le(e,s,n,{color:g,border:c?"rgba(251,191,36,.68)":"rgba(125,211,252,.62)",fill:c?"rgba(251,191,36,.045)":"rgba(56,189,248,.055)",gridColor:c?"rgba(251,191,36,.10)":"rgba(125,211,252,.13)",oColor:g,labelText:c?"水平像片":"倾斜像片",labelColor:c?"#fde68a":"#7dd3fc",xLabel:c?"xₜ":"x",yLabel:c?"yₜ":"y",labelCorner:0,labelDx:-10,labelDy:12,axes:L!=="proof"}),Ae(e,s,n),is(e,r),ls(e),as(e),os(a);const M=L==="derive"&&I===1;if(M?cs(e,s,n,i,a):b&&u("#showSimilar").checked&&(c?Bs(e,n,a,i):cs(e,s,n,i,a,!0)),ds(e,l,a,{label:!M,labelText:c?"S–aₜ–P 共线":"S–a–P 共线"}),Vt(l,`${c?"aₜ":"a"}(${P(i.x,2)}, ${P(i.y,2)})`,c?"#fbbf24":"#7dd3fc",{dx:M?22:c?16:12,dy:M?-30:c?-24:-12}),M||Ws(e,a,l,i.lambda),L==="derive"){const p=(h,m,v,T=14,C=-14)=>D(h,m,v,{dx:T,dy:C,size:9,tag:!0,alpha:.95});I===0?p(V(e,[1.4,.1,.9]),"R：像空间 → 辅助系","#c4b5fd"):I===1||(I===2?p(V(r,[1.2,.5,.2]),"a₁…c₃ 由 φ,ω,κ 决定","#c4b5fd",10,12):I===3?p(_(e,a,.19),"λ = −D/f","#fde68a",16,12):I===4?(Ce(l,12,"rgba(251,113,133,.8)",1.5),p(l,"像点 a","#fda4af",16,-18)):I===5?Ce(r,11,"rgba(251,191,36,.8)",1.5):I===6&&(Ce(a,14,"rgba(251,113,133,.8)",1.5),p(a,"物点 P","#fda4af",16,16)))}if(L==="proof"){pt(e,B(a,e),Math.min(tt(B(a,e))*.86,8.5),"rgba(251,191,36,.55)",{width:1.4,head:7}),pt(e,B(l,e),Math.min(tt(B(l,e))*.95,5.2),"rgba(56,189,248,.75)",{width:1.6,head:7});const p=W(_(e,a,.38));p&&u("#showLabels").checked&&fe("‖(P−S) × Ru‖ = 0",p.x+18,p.y-8,"#a7f3d0",{size:9.2})}if(L==="linear"){const p=f.linDelta,h=O(f.phi+p,f.omega,f.kappa),m=z(a,e,h,n),v=Nt(s,i.x,i.y,n,f.phi,f.omega,f.kappa,i.D),T=i.x+v.x[3]*p,C=i.y+v.y[3]*p,E=ft(e,s,n,m.x,m.y),G=ft(e,s,n,T,C),N=(j,Y)=>Math.abs(j)<=ct&&Math.abs(Y)<=dt;N(m.x,m.y)&&Vt(E,"精确","#fb7185",{radius:3.2,alpha:.95,dx:-34,dy:-20}),N(T,C)&&Vt(G,"一阶","#fbbf24",{radius:3.2,alpha:.95,dx:18,dy:20}),N(m.x,m.y)&&N(T,C)&&Z(E,G,"rgba(251,113,133,.72)",1.4,[4,4])}if(L==="derive"&&I===7&&U==="tilted"){fs(e,n);const p=Wt(a,e,n);if(p){const h=oe(e,n,p.x,p.y);Vt(h,"aₜ","#fbbf24",{radius:3.2}),Ft(l,h,"rgba(226,232,240,.45)",1,[3,4])}}}function ps(t,e,s){return bt(t,e,s,0,0)}function Vs(){const t=_t(),{s:e,R:s,f:n}=t,a=R(),i=z(a,e,s,n),l=Wt(a,e,n);if(!i||!l)return;const r=ft(e,s,n,i.x,i.y),c=oe(e,n,l.x,l.y);fs(e,n),Le(e,s,n,{color:"#38bdf8",border:"rgba(125,211,252,.72)",fill:"rgba(56,189,248,.065)",labelText:"倾斜像片",labelColor:"#7dd3fc",labelCorner:0,labelDx:-10,labelDy:12}),Ae(e,s,n);const b=ps(e,s,n);if(is(e,b),Ae(e,[[1,0,0],[0,1,0],[0,0,1]],n,{color:"rgba(251,191,36,.20)"}),ls(e),as(e),os(a),ds(e,r,a),rs(e,s,n,i.x,i.y,{color:"#7dd3fc",labels:!1,alpha:.5}),rs(e,[[1,0,0],[0,1,0],[0,0,1]],n,l.x,l.y,{color:"#fbbf24",labels:!1,alpha:.42}),Vt(r,`a(${P(i.x,2)}, ${P(i.y,2)})`,"#7dd3fc",{dx:16,dy:-24}),Vt(c,`aₜ(${P(l.x,2)}, ${P(l.y,2)})`,"#fbbf24",{radius:3.3,dx:18,dy:20}),Ft(r,c,"rgba(226,232,240,.55)",1.2,[3,4]),u("#showLabels").checked){const g=_(r,c,.5);D(g,"同一光线","#e2e8f0",{dx:14,dy:12,size:9,tag:!0,alpha:.9})}}function Gs(){const t=d.history.length?d.history[Math.min(d.index,d.history.length-1)].p:Ct(d.initPose),e=O(t[3],t[4],t[5]),s=[t[0],t[1],t[2]],n={s,R:e,f:d.f};Ns(),us({s:[d.truePose.Xs,d.truePose.Ys,d.truePose.Zs],R:O(d.truePose.phi,d.truePose.omega,d.truePose.kappa),f:d.f},{color:"#fbbf24",border:"rgba(251,191,36,.34)",dashed:!0,alpha:.42,label:"真值（参考）",labelColor:"#fde68a",fill:!1,axes:!1});for(const i of d.gcp)Z(s,[i.X,i.Y,i.Z],"rgba(56,189,248,.13)",.8);us(n,{color:"#38bdf8",border:"rgba(125,211,252,.62)",fill:!0,fillColor:"rgba(56,189,248,.055)",label:"估计位姿",labelColor:"#7dd3fc",axes:!0});const a=d.obs;for(let i=0;i<d.gcp.length;i++){const l=z([d.gcp[i].X,d.gcp[i].Y,d.gcp[i].Z],s,e,d.f);if(!l)continue;const r=ft(s,e,d.f,l.x,l.y),c=ft(s,e,d.f,a[i].x,a[i].y),b=(g,x)=>Math.abs(g)<=ct&&Math.abs(x)<=dt;b(l.x,l.y)&&kt(r,"#38bdf8",2.4,{glow:!0,blur:8}),b(a[i].x,a[i].y)&&kt(c,"#fbbf24",2.4,{glow:!0,blur:8,cross:3,crossColor:"#fde68a"}),b(l.x,l.y)&&b(a[i].x,a[i].y)&&Z(r,c,"rgba(251,113,133,.55)",1,[2,3])}if(u("#showLabels").checked){const i=W([0,0,.05]);i&&fe("○ 计算　× 观测　— 残差",i.x+16,i.y-24,"#93c5fd",{size:9.2})}}function Qt(){S.yaw=Dt(S.yaw,S.tYaw,.12),S.pitch=Dt(S.pitch,S.tPitch,.12),S.dist=Dt(S.dist,S.tDist,.12);for(let e=0;e<3;e++)S.target[e]=Dt(S.target[e],S.tTarget[e],.12);Kt=ss(),zs(),Rs(),Hs(),L==="resection"?Gs():L==="tilt"?Vs():Fs(),Os()}function Os(){W([0,0,0])}function pe(t,e){if(!t)return null;const s=t.clientWidth||300,n=Math.min(window.devicePixelRatio||1,2);t.width=Math.round(s*n),t.height=Math.round(e*n),t.style.height=e+"px";const a=t.getContext("2d");return a.setTransform(n,0,0,n,0,0),{c:a,w:s,h:e}}function Rt(){const t=u("#linChart");if(!t||!t.clientWidth)return;const{c:e,w:s,h:n}=pe(t,132);e.clearRect(0,0,s,n);const a={l:30,r:10,t:12,b:20},i=s-a.l-a.r,l=n-a.t-a.b,r=[f.Xs,f.Ys,f.Zs],c=O(f.phi,f.omega,f.kappa),b=z(R(),r,c,f.f);if(!b)return;const x=Nt(c,b.x,b.y,f.f,f.phi,f.omega,f.kappa,b.D).x[3],y=b.x,k=-20*A,w=20*A,$=80,M=[];for(let Y=0;Y<=$;Y++){const H=k+(w-k)*Y/$,xt=O(f.phi+H,f.omega,f.kappa),F=z(R(),r,xt,f.f);F&&M.push({d:H,x:F.x})}if(!M.length)return;let p=1/0,h=-1/0;for(const Y of M)p=Math.min(p,Y.x),h=Math.max(h,Y.x);const m=y+x*k,v=y+x*w;p=Math.min(p,m,v),h=Math.max(h,m,v);const T=Math.max(.4,h-p);p-=T*.12,h+=T*.12;const C=Y=>a.l+(Y-k)/(w-k)*i,E=Y=>a.t+(h-Y)/(h-p)*l;e.strokeStyle="rgba(148,190,255,.10)",e.lineWidth=1;for(let Y=0;Y<=4;Y++){const H=a.t+l*Y/4;e.beginPath(),e.moveTo(a.l,H),e.lineTo(a.l+i,H),e.stroke()}for(let Y=0;Y<=4;Y++){const H=a.l+i*Y/4;e.beginPath(),e.moveTo(H,a.t),e.lineTo(H,a.t+l),e.stroke()}e.fillStyle="rgba(147,197,253,.65)",e.font="9px "+at,e.textAlign="right",e.textBaseline="middle",e.fillText(P(h,2),a.l-5,a.t+2),e.fillText(P(p,2),a.l-5,a.t+l-2),e.textAlign="center",e.textBaseline="top",e.fillText("Δφ = −20°",a.l,n-a.b+4),e.fillText("0",a.l+i/2,n-a.b+4),e.fillText("+20°",a.l+i,n-a.b+4),e.fillStyle="rgba(147,197,253,.45)",e.fillText("x",10,a.t-4),e.strokeStyle="#38bdf8",e.lineWidth=1.8,e.beginPath(),M.forEach((Y,H)=>{const xt=C(Y.d),F=E(Y.x);H?e.lineTo(xt,F):e.moveTo(xt,F)}),e.stroke(),e.strokeStyle="#fbbf24",e.lineWidth=1.4,e.setLineDash([5,4]),e.beginPath(),e.moveTo(C(k),E(y+x*k)),e.lineTo(C(w),E(y+x*w)),e.stroke(),e.setLineDash([]);const G=f.linDelta,N=O(f.phi+G,f.omega,f.kappa),j=z(R(),r,N,f.f);if(j){const Y=C(G);e.strokeStyle="rgba(251,113,133,.65)",e.lineWidth=1,e.setLineDash([2,3]),e.beginPath(),e.moveTo(Y,a.t),e.lineTo(Y,a.t+l),e.stroke(),e.setLineDash([]),e.fillStyle="#38bdf8",e.beginPath(),e.arc(Y,E(j.x),3,0,Math.PI*2),e.fill(),e.fillStyle="#fbbf24",e.beginPath(),e.arc(Y,E(y+x*G),3,0,Math.PI*2),e.fill()}e.fillStyle="#e0f2fe",e.beginPath(),e.arc(C(0),E(y),2.5,0,Math.PI*2),e.fill()}function Xe(){const t=u("#resChart");if(!t||!t.clientWidth)return;const{c:e,w:s,h:n}=pe(t,132);e.clearRect(0,0,s,n);const a={l:34,r:10,t:12,b:20},i=s-a.l-a.r,l=n-a.t-a.b,r=d.history;if(!r.length){e.fillStyle="rgba(147,197,253,.45)",e.font="10px "+at,e.textAlign="center",e.textBaseline="middle",e.fillText("点击“开始交会”后显示残差收敛曲线",s/2,n/2);return}const c=r.map(p=>Math.max(1e-9,p.maxv)),b=r.map(p=>Math.max(1e-9,p.rms)),g=Math.max(...c,1e-6),x=Math.min(...c,1e-9),y=Math.ceil(Math.log10(g)*2)/2,k=Math.floor(Math.log10(x)*2)/2,w=p=>a.l+(r.length===1?i/2:p/(r.length-1)*i),$=p=>a.t+(y-Math.log10(p))/Math.max(.5,y-k)*l;e.strokeStyle="rgba(148,190,255,.10)",e.lineWidth=1;for(let p=0;p<=4;p++){const h=a.t+l*p/4;e.beginPath(),e.moveTo(a.l,h),e.lineTo(a.l+i,h),e.stroke()}e.fillStyle="rgba(147,197,253,.6)",e.font="8.5px "+at,e.textAlign="right",e.textBaseline="middle";for(let p=0;p<=4;p++){const h=Math.pow(10,y-(y-k)*p/4);e.fillText(h.toExponential(0),a.l-4,a.t+l*p/4)}e.textAlign="center",e.textBaseline="top",e.fillText("迭代",a.l+i/2,n-a.b+4);const M=(p,h)=>{e.strokeStyle=h,e.lineWidth=1.6,e.beginPath(),p.forEach((m,v)=>{const T=w(v),C=$(m);v?e.lineTo(T,C):e.moveTo(T,C)}),e.stroke(),p.forEach((m,v)=>{e.fillStyle=h,e.beginPath(),e.arc(w(v),$(m),2,0,Math.PI*2),e.fill()})};M(c,"#38bdf8"),M(b,"#fbbf24")}function bs(t,e,s,n,a,i,l,r){const c=e+n/2,b=s+a/2,g=r.color;t.save(),t.fillStyle="rgba(5,12,24,.62)",t.fillRect(e,s,n,a),t.strokeStyle="rgba(148,190,255,.18)",t.lineWidth=1,t.strokeRect(e,s,n,a),t.strokeStyle="rgba(148,190,255,.09)",t.lineWidth=.8;for(let M=1;M<6;M++){const p=e+n*M/6;t.beginPath(),t.moveTo(p,s),t.lineTo(p,s+a),t.stroke()}for(let M=1;M<4;M++){const p=s+a*M/4;t.beginPath(),t.moveTo(e,p),t.lineTo(e+n,p),t.stroke()}t.strokeStyle="rgba(148,190,255,.34)",t.lineWidth=1,t.beginPath(),t.moveTo(e,b),t.lineTo(e+n,b),t.moveTo(c,s),t.lineTo(c,s+a),t.stroke(),t.fillStyle=g,t.font="700 9px "+at,t.textAlign="left",t.textBaseline="top",t.fillText(r.title,e+5,s+4),t.fillStyle="rgba(147,197,253,.7)",t.font="8px "+at,t.textAlign="right",t.textBaseline="bottom",t.fillText(r.axes[0],e+n-8,b-2),t.textAlign="left",t.textBaseline="top",t.fillText(r.axes[1],c+4,s+2);const x=c+q(i/ct,-1.16,1.16)*n/2,y=b-q(l/dt,-1.16,1.16)*a/2;t.save(),t.globalAlpha=.55,t.strokeStyle=g,t.lineWidth=1,t.setLineDash([3,3]),t.beginPath(),t.moveTo(x,y),t.lineTo(x,b),t.moveTo(x,y),t.lineTo(c,y),t.stroke(),t.restore(),t.fillStyle=g,t.font="8.4px "+at,t.textAlign="center",t.textBaseline="top",t.fillText(`x=${P(i,2)}`,q(x,e+22,e+n-22),s+a+3),t.textAlign="left",t.textBaseline="middle",t.fillText(`y=${P(l,2)}`,e+4,q(y,s+14,s+a-8)),t.fillStyle=g,t.strokeStyle="#eaf7ff",t.lineWidth=1.2,t.beginPath(),t.arc(x,y,3.8,0,Math.PI*2),t.fill(),t.stroke(),t.fillStyle=g,t.font="700 8.4px "+at,t.textBaseline="bottom";const k=x>c+4;t.textAlign=k?"right":"left";const w=q(k?x-6:x+6,e+4,e+n-4),$=q(y-6,s+16,s+a-4);t.fillText(`${r.point}(${P(i,2)}, ${P(l,2)})`,w,$),(Math.abs(i)>ct||Math.abs(l)>dt)&&(t.fillStyle="rgba(251,113,133,.9)",t.font="8px "+at,t.textAlign="right",t.textBaseline="bottom",t.fillText("超出像幅",e+n-4,s+a-4)),t.restore()}function Ye(){const t=u("#tiltCompare");if(!t||!t.clientWidth)return;const{c:e,w:s,h:n}=pe(t,200);e.clearRect(0,0,s,n);const a=_t(),i=z(R(),a.s,a.R,a.f),l=Wt(R(),a.s,a.f);if(!i||!l)return;const r=8,c=14,b=20,g=(s-r*2-c)/2,x=Math.min(g*Je/_e,n-b-30);bs(e,r,b,g,x,i.x,i.y,{title:"倾斜像片",color:"#38bdf8",point:"a",axes:["x","y"]}),bs(e,r+g+c,b,g,x,l.x,l.y,{title:"水平像片",color:"#fbbf24",point:"aₜ",axes:["xₜ","yₜ"]}),e.fillStyle="rgba(147,197,253,.55)",e.font="8.2px "+at,e.textAlign="center",e.textBaseline="bottom",e.fillText("同一光线 SP · 两个像平面截得不同坐标",s/2,n-2)}function hs(t,e,s,n,a,i){const b=n-16,g=a-15-17,x=[0,i.aH,i.AH],y=[0,i.aV,i.AV];let k=Math.min(...x),w=Math.max(...x),$=Math.min(...y),M=Math.max(...y);w-k<1e-6&&(k-=1,w+=1),M-$<1e-6&&($-=1,M+=1),k-=(w-k)*.18,w+=(w-k)*.18,$-=(M-$)*.18,M+=(M-$)*.18;const p=Math.min(b/(w-k),g/(M-$)),h=e+n/2-(k+w)/2*p,m=s+15+g/2+($+M)/2*p,v=X=>h+X*p,T=X=>m-X*p,C=i.color;t.save(),t.fillStyle="rgba(5,12,24,.55)",t.fillRect(e,s,n,a),t.strokeStyle="rgba(148,190,255,.13)",t.lineWidth=1,t.strokeRect(e,s,n,a),t.fillStyle=C,t.font="700 9.4px "+at,t.textAlign="left",t.textBaseline="top",t.fillText(i.title,e+5,s+3),t.strokeStyle="rgba(148,190,255,.22)",t.lineWidth=.8,t.beginPath(),t.moveTo(e+8,T(0)),t.lineTo(e+n-8,T(0)),t.moveTo(v(0),s+15),t.lineTo(v(0),s+a-17),t.stroke();const E=[v(0),T(0)],G=[v(i.aH),T(i.aV)],N=[v(i.AH),T(i.AV)],j=i.foot==="v",Y=j?[v(0),T(i.aV)]:[v(i.aH),T(0)],H=j?[v(0),T(i.AV)]:[v(i.AH),T(0)];t.save(),t.globalAlpha=.16,t.fillStyle=C,t.beginPath(),t.moveTo(...E),t.lineTo(...G),t.lineTo(...Y),t.closePath(),t.fill(),t.globalAlpha=.055,t.beginPath(),t.moveTo(...E),t.lineTo(...N),t.lineTo(...H),t.closePath(),t.fill(),t.restore(),t.save(),t.setLineDash([3,3]),t.strokeStyle=C,t.globalAlpha=.8,t.lineWidth=1,t.beginPath(),t.moveTo(...G),t.lineTo(...Y),t.moveTo(...N),t.lineTo(...H),t.stroke(),t.restore(),t.strokeStyle=C,t.lineWidth=1.5,t.beginPath(),t.moveTo(...E),t.lineTo(...N),t.stroke();const xt=(X,gt,Yt)=>{t.fillStyle=Yt,t.strokeStyle="rgba(234,247,255,.9)",t.lineWidth=.9,t.beginPath(),t.arc(X[0],X[1],gt,0,Math.PI*2),t.fill(),t.stroke()};xt(E,3.2,"#e0f2fe"),xt(G,3,C),xt(N,3.6,"#fb7185"),xt(Y,1.9,C),xt(H,2.2,"#fb7185");const F=(X,gt,Yt,ee,se="left",ge="middle",ye=9)=>{t.fillStyle=ee,t.font=`${ye}px ${at}`,t.textAlign=se,t.textBaseline=ge,t.fillText(X,gt,Yt)},J=X=>q(X,e+4,e+n-4),K=X=>q(X,s+15+2,s+a-17-2);F("S",J(E[0]-8),K(E[1]-8),"#e0f2fe","right","bottom"),F("a",J(G[0]+6),K(G[1]-6),C,"left","bottom"),F("A",J(N[0]+6),K(N[1]-6),"#fecdd3","left","bottom"),F(j?"a_z":"a_x",J(Y[0]+(j?5:4)),K(Y[1]+(j?8:10)),C,"left","top",8.2),F(j?"A_z":"A_x",J(H[0]+(j?5:4)),K(H[1]+(j?8:10)),"#fecdd3","left","top",8.2);const Q=(X,gt)=>[(X[0]+gt[0])/2,(X[1]+gt[1])/2];if(j){let X=Q(G,Y);F(i.smallH,J(X[0]),K(X[1]-7),C,"center","bottom",8.6),X=Q(N,H),F(i.largeH,J(X[0]),K(X[1]-7),"#fecdd3","center","bottom",8.6),X=Q(E,Y),F(i.smallV,J(X[0]-8),K(X[1]),C,"right","middle",8.6),X=Q(E,H),F(i.largeV,J(X[0]-8),K(X[1]),"#fecdd3","right","middle",8.6)}else{let X=Q(E,Y);F(i.smallH,J(X[0]),K(X[1]-7),C,"center","bottom",8.6),X=Q(E,H),F(i.largeH,J(X[0]),K(X[1]-7),"#fecdd3","center","bottom",8.6),X=Q(G,Y),F(i.smallV,J(X[0]+6),K(X[1]),C,"left","middle",8.6),X=Q(N,H),F(i.largeV,J(X[0]+6),K(X[1]),"#fecdd3","left","middle",8.6)}t.fillStyle=C,t.font="9.0px "+at,t.textAlign="center",t.textBaseline="bottom",t.fillText(i.ratio,e+n/2,s+a-3),t.restore()}function xs(){const t=u("#similarCanvas");if(!t||!t.clientWidth)return;const{c:e,w:s,h:n}=pe(t,220);e.clearRect(0,0,s,n);const a=Mt(),i=z(R(),a.s,a.R,a.f);if(!i)return;const l=st(a.R,[i.x,i.y,-a.f]),r=B(R(),a.s),c=8,b=5,g=(s-c-b*2)/2,x=n-30;hs(e,b,14,g,x,{title:"竖直面 X–Z",color:"#38bdf8",foot:"v",aH:l[0],aV:l[2],AH:r[0],AV:r[2],smallH:"X",largeH:"ΔX",smallV:"Z",largeV:"ΔZ",ratio:"X/ΔX = Z/ΔZ = 1/λ"}),hs(e,b+g+c,14,g,x,{title:"水平面 X–Y",color:"#fbbf24",foot:"h",aH:l[0],aV:l[1],AH:r[0],AV:r[1],smallH:"X",largeH:"ΔX",smallV:"Y",largeV:"ΔY",ratio:"Y/ΔY = 1/λ"}),e.fillStyle="rgba(147,197,253,.58)",e.font="9.0px "+at,e.textAlign="center",e.textBaseline="bottom",e.fillText("S、a、A 共线 → 两组直角三角形相似 → Sa / SA = 1/λ",s/2,n-1)}const Ee=[{key:"Xs",label:"Xs",ax:"线元素 X",min:-5,max:5,step:.1,color:"#fb7185",unit:"u"},{key:"Ys",label:"Ys",ax:"线元素 Y",min:-5,max:5,step:.1,color:"#34d399",unit:"u"},{key:"Zs",label:"Zs",ax:"航高 / 线元素 Z",min:7,max:17,step:.1,color:"#60a5fa",unit:"u"},{key:"phi",label:"φ",ax:"航向倾角",min:-30,max:30,step:.5,color:"#a78bfa",deg:!0,unit:"°"},{key:"omega",label:"ω",ax:"旁向倾角",min:-30,max:30,step:.5,color:"#fb7185",deg:!0,unit:"°"},{key:"kappa",label:"κ",ax:"像片旋角",min:-45,max:45,step:.5,color:"#38bdf8",deg:!0,unit:"°"}],De=[{key:"Px",label:"X",ax:"物点 X",min:-10,max:10,step:.1,color:"#fb7185",unit:"u"},{key:"Py",label:"Y",ax:"物点 Y",min:-10,max:10,step:.1,color:"#34d399",unit:"u"},{key:"Pz",label:"Z",ax:"物点 Z",min:0,max:6,step:.05,color:"#60a5fa",unit:"u"}];function Ze(t){return t.deg?f[t.key]*ot:f[t.key]}function gs(t,e){f[t.key]=t.deg?e*A:e}function Ht(t){const e=parseFloat(t.min),s=parseFloat(t.max),n=parseFloat(t.value),a=q((n-e)/(s-e)*100,0,100);t.style.setProperty("--p",a.toFixed(2)+"%")}function js(){const t=u("#sliders");t.innerHTML=Ee.map(s=>`
+<div class="slider" style="--c:${s.color}">
+<div class="slider-top">
+<span class="slabel"><span class="dot" style="--c:${s.color}"></span>${s.label}<span class="ax">${s.ax}</span></span>
+<span class="sval"><span id="sv-${s.key}">—</span><small>${s.unit}</small></span>
+</div>
+<input class="range" id="sl-${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${Ze(s)}" aria-label="${s.label}">
+</div>`).join("");for(const s of Ee){const n=u("#sl-"+s.key);n.addEventListener("input",()=>{gs(s,parseFloat(n.value)),vt[s.key]=f[s.key],et=!1,nt=!1,it=!1,s.deg&&(U=He()?"horizontal":"tilted"),St(),At(),Gt(),Xt(),Tt(),Rt()}),Ht(n)}const e=u("#fRange");e.addEventListener("input",()=>{f.f=parseFloat(e.value),vt.f=f.f,et=!1,St(),At(),Xt(),Tt(),Rt()}),Ht(e)}function Us(){const t=u("#pSliders");t.innerHTML=De.map(e=>`
+<div class="slider" style="--c:${e.color}">
+<div class="slider-top">
+<span class="slabel"><span class="dot" style="--c:${e.color}"></span>${e.label}<span class="ax">${e.ax}</span></span>
+<span class="sval"><span id="sv-${e.key}">—</span><small>${e.unit}</small></span>
+</div>
+<input class="range" id="sl-${e.key}" type="range" min="${e.min}" max="${e.max}" step="${e.step}" value="${Ze(e)}" aria-label="物点 ${e.label}">
+</div>`).join("");for(const e of De){const s=u("#sl-"+e.key);s.addEventListener("input",()=>{gs(e,parseFloat(s.value)),vt[e.key]=f[e.key],et=!1,St(),At(),Xt(),Tt(),Rt()}),Ht(s)}}function At(){for(const s of Ee.concat(De)){const n=u("#sl-"+s.key);if(!n)continue;const a=Ze(s);Math.abs(parseFloat(n.value)-a)>1e-7&&(n.value=a),Ht(n);const i=u("#sv-"+s.key);i&&(i.textContent=s.deg?P(a,1):P(a,2))}const t=u("#fRange");t&&Math.abs(parseFloat(t.value)-f.f)>1e-7&&(t.value=f.f,Ht(t));const e=u("#fVal");e&&(e.textContent=P(f.f,2))}const qe={ray:{title:"共线几何",text:"物点 P 沿轨迹移动；无论 P 走到哪里，S、a、P 始终在一条直线上。像点 a 是这条光线与像平面的交点。"},attitude:{title:"姿态扫掠",text:"改变 φ、ω、κ，像平面绕摄影中心 S 转动；同一条光线上的像点 a 随之沿光线滑动，像坐标 x、y 改变。"},height:{title:"航高变化",text:"改变摄影中心高度 Zs；光线方向与像点位置随之变化。主距 f 不变时，航高改变会改变影像比例尺。"},tilt:{title:"水平 / 倾斜像片",text:"倾斜像片与水平像片截同一条光线于 a 和 aₜ。两个像点都在 SP 上，区别只是像平面的姿态。"},resection:{title:"单像空间后方交会",text:"已知 7 个控制点的物方坐标与像点坐标，迭代反求 6 个外方位元素。每个控制点提供 2 个共线方程。"},linear:{title:"线性化实验",text:"比较精确共线值与一阶泰勒近似。Δφ 很小时两者几乎重合；扰动增大后，误差按二次量级增长。"},derive:{title:"逐步推导",text:"先共线，再展开，最后消 λ。每一步都在 3D 场景中对应一处几何关系。"},proof:{title:"三点共线证明",text:"S、a、P 共线 ⇔ 存在 λ 使 P−S=λR(x,y,−f)。正向展开得共线方程，逆向回代证明方程即中心投影。"}};let ys="",ms=0;function ze(t,e){u("#capTitle").textContent=t,u("#capText").textContent=e}function Ie(){if(L==="derive"){const t=["坐标系与符号","三角形相似 · 几何比例","展开旋转矩阵","第三式求 λ","代入得 x、y","加入主点","反算公式","水平像片特例"][I];ze(`推导 · ${String(I+1).padStart(2,"0")} ${t}`,qe.derive.text)}else{const t=qe[L]||qe.ray;if(["ray","attitude","height"].includes(L)){const s=U==="horizontal",n=s?"水平像片（R=I）。":"倾斜像片（R=RφRωRκ）。";let a=t.text;s&&(a=a.replace(/S、a、P/g,"S、aₜ、P").replace(/像点 a /g,"像点 aₜ ").replace(/a 是/g,"aₜ 是")),ze(`${t.title} · ${s?"水平像片":"倾斜像片"}`,n+a)}else ze(t.title,t.text)}vs(),ht()}function vs(){const t=u("#sceneBadgeText");if(!t)return;let s={ray:"共线几何",attitude:"姿态扫掠",height:"航高变化",tilt:"水平 ↔ 倾斜",resection:"空间后方交会",linear:"线性化实验",derive:`推导 · 第 ${I+1} 步`,proof:"证明 · 三点共线"}[L]||"共线几何";["ray","attitude","height"].includes(L)&&(s+=` · ${U==="horizontal"?"水平像片":"倾斜像片"}`),t.textContent=s}function ht(){const t=u("#status");if(!t)return;let e="播放中",s="",n=!0;if(L==="resection")if(n=d.running,d.running)e="交会中",s="";else if(d.history.length){const r=d.history[d.history.length-1],c=d.noise?.05:1e-4;e=r.maxv<c?d.noise?"已收敛·含噪":"已收敛":"迭代完成",s=r.maxv<c?"":"paused",n=r.maxv<c}else e="待运行",s="manual",n=!1;else L==="tilt"?(e=nt?"扫掠中":"手动",s=nt?"":"manual",n=nt):L==="linear"?(e=it?"扫掠中":"手动",s=it?"":"manual",n=it):L==="derive"?(e=$t?"自动推导":"手动",s=$t?"":"manual",n=$t):L==="proof"?(e="实时核验",s="",n=!0):(e=et?"播放中":"已暂停",s=et?"":"paused",n=et);t.className="status "+s;const a=t.querySelector("span:last-child");a&&(a.textContent=e);const i=u("#liveDot");i&&(i.className="live-dot "+(n?"":s==="paused"?"paused":"manual"));const l=u("#capState");l&&(l.textContent=e)}function St(){const t=u("#playBtn");t&&(t.textContent=et?"⏸ 暂停":"▶ 播放"),ht()}function rt(t=!1){const e=performance.now();if(!t&&e-ms<90)return;ms=e;let s=[];try{if(L==="resection"){const a=d.history,i=a.length?a[Math.min(d.index,a.length-1)]:null;s=[`<span class="chip"><b>迭代</b>${i?i.iter:0}</span>`,`<span class="chip red"><b>max|v|</b>${i?mt(i.maxv):"—"}</span>`,`<span class="chip green"><b>RMS</b>${i?mt(i.rms):"—"}</span>`,`<span class="chip"><b>点</b>${d.gcp.length}</span>`]}else if(L==="tilt"){const a=_t(),i=z(R(),a.s,a.R,a.f),l=Wt(R(),a.s,a.f);i&&l&&(s=[`<span class="chip"><b>α</b>${P(f.tiltAlpha*ot,1)}°</span>`,`<span class="chip"><b>x,y</b>${P(i.x,2)}, ${P(i.y,2)}</span>`,`<span class="chip gold"><b>xₜ,yₜ</b>${P(l.x,2)}, ${P(l.y,2)}</span>`,`<span class="chip red"><b>|Δa|</b>${P(Math.hypot(i.x-l.x,i.y-l.y),3)}</span>`])}else if(L==="linear"){const a=Mt(),i=z(R(),a.s,a.R,a.f);if(i){const l=O(f.phi+f.linDelta,f.omega,f.kappa),r=z(R(),a.s,l,a.f),c=Nt(a.R,i.x,i.y,a.f,f.phi,f.omega,f.kappa,i.D),b=i.x+c.x[3]*f.linDelta;s=[`<span class="chip"><b>Δφ</b>${P(f.linDelta*ot,1)}°</span>`,`<span class="chip"><b>x 精确</b>${P(r.x,4)}</span>`,`<span class="chip gold"><b>x 一阶</b>${P(b,4)}</span>`,`<span class="chip red"><b>误差</b>${mt(Math.abs(r.x-b))}</span>`]}}else if(L==="derive"){const a=Mt(),i=z(R(),a.s,a.R,a.f);i&&(s=[`<span class="chip"><b>步骤</b>${I+1}/8</span>`,`<span class="chip"><b>x,y</b>${P(i.x,2)}, ${P(i.y,2)}</span>`,`<span class="chip gold"><b>λ</b>${P(i.lambda,2)}</span>`,`<span class="chip"><b>D</b>${P(i.D,2)}</span>`])}else if(L==="proof"){const a=Mt(),i=z(R(),a.s,a.R,a.f);i&&(s=[`<span class="chip green"><b>‖cross‖</b>${mt(ks())}</span>`,`<span class="chip"><b>x,y</b>${P(i.x,2)}, ${P(i.y,2)}</span>`,`<span class="chip gold"><b>λ</b>${P(i.lambda,2)}</span>`])}else{const a=Mt(),i=z(R(),a.s,a.R,a.f);i&&(s=[`<span class="chip"><b>${U==="horizontal"?"xₜ,yₜ":"x,y"}</b>${P(i.x,2)}, ${P(i.y,2)}</span>`,`<span class="chip gold"><b>λ</b>${P(i.lambda,2)}</span>`,`<span class="chip"><b>D</b>${P(i.D,2)}</span>`,`<span class="chip gold"><b>像片</b>${U==="horizontal"?"水平":"倾斜"}</span>`])}}catch{s=['<span class="chip">—</span>']}const n=s.join("");n&&n!==ys&&(ys=n,u("#capVals").innerHTML=n),_s(),Re()}function ks(){const t=Mt(),e=z(R(),t.s,t.R,t.f);if(!e)return 1/0;const s=[e.x,e.y,-t.f],n=ae(B(R(),t.s),st(t.R,s));return tt(n)/Math.max(1e-9,tt(B(R(),t.s))*tt(s))}function _s(){const t=u("#proofCross");if(!t)return;const e=ks();t.textContent=e.toExponential(2);const s=u("#proofVerdict");if(s){const n=e<1e-7;s.style.borderColor=n?"rgba(52,211,153,.2)":"rgba(251,113,133,.35)",s.style.background=n?"rgba(52,211,153,.055)":"rgba(251,113,133,.06)";const a=s.querySelector(".vcheck");a&&(a.textContent=n?"✓":"!",a.style.color=n?"#34d399":"#fb7185")}}function Re(){if(!document.getElementById("ratioX"))return;const e=Mt(),s=z(R(),e.s,e.R,e.f);if(!s)return;const n=st(e.R,[s.x,s.y,-e.f]),a=B(R(),e.s),i=(y,k)=>Math.abs(k)<1e-9?NaN:y/k,l=[i(n[0],a[0]),i(n[1],a[1]),i(n[2],a[2])],r=s.lambda===0?NaN:1/s.lambda,c=(y,k)=>{const w=document.getElementById(y);w&&(w.textContent=Number.isFinite(k)?k.toFixed(5):"—")};c("ratioX",l[0]),c("ratioY",l[1]),c("ratioZ",l[2]),c("ratioInv",r);const b=l.every(Number.isFinite)&&Number.isFinite(r),g=b?Math.max(...l.map(y=>Math.abs(y-r))):1/0,x=document.getElementById("ratioCheck");if(x){b?g<1e-8?x.innerHTML="✓ 三者相等，且都等于 1/λ":x.innerHTML=`最大偏差 ${g.toExponential(2)}`:x.innerHTML="某个坐标差为 0，该分量比值未定义；其余分量仍满足比例。";const y=x.parentElement?x.parentElement.querySelector(".v"):null;if(y){const k=b&&g<1e-8;y.textContent=k?"✓":"!",y.style.color=k?"#34d399":"#fb7185"}}xs()}function Pt(t){$s=t,yt(".tab").forEach(s=>{const n=s.dataset.tab===t;s.classList.toggle("active",n),s.setAttribute("aria-selected",n?"true":"false")}),yt(".tab-panel").forEach(s=>{s.hidden=s.dataset.panel!==t});const e=u("#tabBody");e&&(e.scrollTop=0),t==="demo"?(L=Zt,be()):t==="derive"?(L="derive",wt(I,!1)):t==="proof"?L="proof":t==="tilt"?(L="tilt",Xt()):t==="lin"?(L="linear",Tt(),setTimeout(Rt,30)):t==="app"&&(L="resection",Bt(),setTimeout(Xe,30)),Ps(),Gt(),St()}function He(){return Math.abs(f.phi)<1e-9&&Math.abs(f.omega)<1e-9&&Math.abs(f.kappa)<1e-9}function Gt(){yt("#photoSeg .seg-btn").forEach(n=>{n.classList.toggle("active",n.dataset.photo===U)});const t=u("#legTilt"),e=u("#legHoriz"),s=L==="tilt";t&&t.classList.toggle("dimmed",s?!1:U!=="tilted"),e&&e.classList.toggle("dimmed",s?!1:U!=="horizontal"),Ie(),rt(!0)}function te(t){t==="horizontal"?(He()||(Ut={phi:f.phi,omega:f.omega,kappa:f.kappa}),f.phi=0,f.omega=0,f.kappa=0,U="horizontal",L==="attitude"&&(L="ray",Zt="ray",be())):(U="tilted",He()&&(f.phi=Ut.phi,f.omega=Ut.omega,f.kappa=Ut.kappa)),At(),he(),Gt(),Tt(),Re()}function be(){yt(".mode").forEach(t=>{const e=t.dataset.mode;t.classList.toggle("active",e===Zt&&["ray","attitude","height"].includes(e))})}function Ps(){const t=u("#simToggle");t&&(t.style.display=["ray","attitude","height"].includes(L)?"":"none")}function Be(t){t==="attitude"&&U==="horizontal"&&te("tilted"),L=t,["ray","attitude","height"].includes(t)&&(Zt=t,be()),Ps(),Ie(),rt(!0),St()}function he(){for(const t of["Xs","Ys","Zs","phi","omega","kappa","f","Px","Py","Pz"])vt[t]=f[t]}function Ms(){Object.assign(f,ne),U="horizontal",Ut={...je},Zt="ray",L="ray",qt=0,ie=0,le=0,et=!0,nt=!1,it=!1,be(),he(),At(),Ot(),jt(),Xt(),Tt(),Rt(),St(),Gt(),rt(!0)}const Js=[`<div class="derive-card">
+<h3>① 先把三个坐标系摆好</h3>
+<p>物方系 <b>O-XYZ</b> 描述地面点；像空间辅助系 <b>S-XYZ</b> 原点在摄影中心，三轴与物方系平行；像空间系 <b>S-xyz</b> 固连像片，z 轴沿主光轴，像平面在 z=−f。</p>
+<div class="eq-block">
+<div class="eq eq-sm">P − S <span class="op">=</span> (ΔX, ΔY, ΔZ)<sup>T</sup></div>
+<div class="eq eq-sm">u <span class="op">=</span> (x, y, −f)<sup>T</sup></div>
+<div class="eq eq-sm">R <span class="op">=</span> R<sub>φ</sub>R<sub>ω</sub>R<sub>κ</sub><span class="dim">，像空间 → 辅助系</span></div>
+</div>
+<div class="callout blue">本页 R 的方向是“像空间 → 辅助系”；因此 P−S = λR u。反算像坐标时用 R<sup>T</sup>。</div>
+</div>`,`<div class="derive-card">
+<h3>② 共线给方向 · 三角形相似</h3>
+<p>中心投影要求 S、a、P 三点共线，所以向量 P−S 与 R u 平行。存在比例因子 λ，使</p>
+<div class="eq-block"><div class="eq">P − S <span class="op">=</span> λ R (x, y, −f)</div></div>
+<p>把像点 a 在辅助系中的坐标记作 (X,Y,Z)=R(x,y,−f)，物点 A（本页记作 P）相对 S 的坐标差记作 ΔX=X<sub>A</sub>−X<sub>s</sub> 等。把三维几何分别投影到两个坐标面，就得到两组<b>相似直角三角形</b>：</p>
+<div class="similar-wrap">
+<canvas id="similarCanvas" aria-label="共线条件的相似三角形图解"></canvas>
+</div>
+<div class="eq-block">
+<div class="eq eq-sm">△S a a<sub>z</sub> <span class="op">∽</span> △S A A<sub>z</sub> <span class="dim">⇒</span> X / ΔX <span class="op">=</span> Z / ΔZ <span class="op">=</span> Sa / SA <span class="op">=</span> 1/λ</div>
+<div class="eq eq-sm">△S a a<sub>x</sub> <span class="op">∽</span> △S A A<sub>x</sub> <span class="dim">⇒</span> Y / ΔY <span class="op">=</span> Sa / SA <span class="op">=</span> 1/λ</div>
+</div>
+<div class="geom-box">
+<div class="geom-title">共线条件 · 一般形式（参考图）</div>
+<div class="eq">X / (X<sub>A</sub>−X<sub>s</sub>) <span class="op">=</span> Y / (Y<sub>A</sub>−Y<sub>s</sub>) <span class="op">=</span> Z / (Z<sub>A</sub>−Z<sub>s</sub>) <span class="op">=</span> 1/λ</div>
+<div class="ratio-grid">
+<div class="ratio-item">X / (X<sub>A</sub>−X<sub>s</sub>)<b id="ratioX">—</b></div>
+<div class="ratio-item">Y / (Y<sub>A</sub>−Y<sub>s</sub>)<b id="ratioY">—</b></div>
+<div class="ratio-item">Z / (Z<sub>A</sub>−Z<sub>s</sub>)<b id="ratioZ">—</b></div>
+<div class="ratio-item">1 / λ<b id="ratioInv">—</b></div>
+</div>
+<div class="ratio-ok"><span class="v">✓</span><span id="ratioCheck">实时核验中…</span></div>
+<p>图中 X、Y、Z 是像点 a 的辅助坐标，不是像平面坐标 x、y；参考图中的 A 即本页物点 P。左：竖直面 X–Z；右：水平面 X–Y。</p>
+</div>
+<p>λ 不是外方位元素，它只表示物点沿这条光线离 S 有多远；同一个像点对应一整条射线。</p>
+</div>`,`<div class="derive-card">
+<h3>③ 展开旋转矩阵</h3>
+<p>把 R 写成九个方向余弦，记 R=[a<sub>1</sub> a<sub>2</sub> a<sub>3</sub>; b<sub>1</sub> b<sub>2</sub> b<sub>3</sub>; c<sub>1</sub> c<sub>2</sub> c<sub>3</sub>]，则</p>
+<div class="eq-block">
+<div class="eq eq-sm">ΔX <span class="op">=</span> λ(a<sub>1</sub>x + a<sub>2</sub>y − a<sub>3</sub>f)</div>
+<div class="eq eq-sm">ΔY <span class="op">=</span> λ(b<sub>1</sub>x + b<sub>2</sub>y − b<sub>3</sub>f)</div>
+<div class="eq eq-sm">ΔZ <span class="op">=</span> λ(c<sub>1</sub>x + c<sub>2</sub>y − c<sub>3</sub>f)</div>
+</div>
+<details style="margin-top:6px">
+<summary style="cursor:pointer;font-size:9.5px;color:#7dd3fc">展开 9 个方向余弦（本页 R=RφRωRκ）</summary>
+<div class="eq-xs" style="line-height:1.9;margin-top:6px;text-align:left;padding:0 4px">
+a<sub>1</sub> = cosφcosκ − sinφsinωsinκ<br>
+a<sub>2</sub> = −cosφsinκ − sinφsinωcosκ<br>
+a<sub>3</sub> = −sinφcosω<br>
+b<sub>1</sub> = cosωsinκ<br>
+b<sub>2</sub> = cosωcosκ<br>
+b<sub>3</sub> = −sinω<br>
+c<sub>1</sub> = sinφcosκ + cosφsinωsinκ<br>
+c<sub>2</sub> = −sinφsinκ + cosφsinωcosκ<br>
+c<sub>3</sub> = cosφcosω
+</div>
+</details>
+<p>这九个元素只由 φ、ω、κ 决定，与 Xs、Ys、Zs 无关。</p>
+</div>`,`<div class="derive-card">
+<h3>④ 第三式求 λ</h3>
+<p>直接用第三式求 λ 不顺手，改用逆关系 u=(1/λ)R<sup>T</sup>(P−S)。其第三分量为</p>
+<div class="eq-block">
+<div class="eq eq-sm">−f <span class="op">=</span> <span class="frac"><span class="num">1</span><span class="den">λ</span></span>(a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ) <span class="op">=</span> <span class="frac"><span class="num">D</span><span class="den">λ</span></span></div>
+<div class="eq">λ <span class="op">=</span> −<span class="frac"><span class="num">D</span><span class="den">f</span></span></div>
+</div>
+<p>其中 <b>D = a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</b>。D 是光线方向在像空间 z 轴上的分量；D=0 时无有限像点。</p>
+</div>`,`<div class="derive-card">
+<h3>⑤ 代入得 x、y</h3>
+<p>把 λ 代回 u 的前两个分量 x=(1/λ)(a<sub>1</sub>ΔX+b<sub>1</sub>ΔY+c<sub>1</sub>ΔZ)、y=(1/λ)(a<sub>2</sub>ΔX+b<sub>2</sub>ΔY+c<sub>2</sub>ΔZ)，得到共线条件方程：</p>
+<div class="eq-block">
+<div class="eq eq-sm">x <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>1</sub>ΔX + b<sub>1</sub>ΔY + c<sub>1</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+<div class="eq eq-sm">y <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>2</sub>ΔX + b<sub>2</sub>ΔY + c<sub>2</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+</div>
+<div class="callout green">这就是最常用的共线条件方程；分子是 R<sup>T</sup>Δ 的前两行，分母是第三行。</div>
+</div>`,`<div class="derive-card">
+<h3>⑥ 加入主点</h3>
+<p>如果像点坐标以主点 o 为原点，那么 x、y 就是上式的坐标；如果量测的是像片框标坐标，则要先减去主点 (x₀,y₀)：</p>
+<div class="eq-block">
+<div class="eq eq-sm">x − x<sub>0</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>1</sub>ΔX + b<sub>1</sub>ΔY + c<sub>1</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+<div class="eq eq-sm">y − y<sub>0</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">a<sub>2</sub>ΔX + b<sub>2</sub>ΔY + c<sub>2</sub>ΔZ</span><span class="den">a<sub>3</sub>ΔX + b<sub>3</sub>ΔY + c<sub>3</sub>ΔZ</span></span>
+</div>
+</div>
+<p>内方位元素 (x₀,y₀,f) 描述相机内部；外方位元素 (Xs,Ys,Zs,φ,ω,κ) 描述像片在物方空间的位置和姿态。</p>
+</div>`,`<div class="derive-card">
+<h3>⑦ 反算公式</h3>
+<p>由 λ=−D/f 与 u=(x,y,−f)，物点可由像点沿光线反算：</p>
+<div class="eq-block">
+<div class="eq eq-sm">P <span class="op">=</span> S + λ R (x, y, −f)</div>
+<div class="eq eq-sm">X <span class="op">=</span> X<sub>s</sub> + λ(a<sub>1</sub>x + a<sub>2</sub>y − a<sub>3</sub>f)</div>
+<div class="eq eq-sm">Y <span class="op">=</span> Y<sub>s</sub> + λ(b<sub>1</sub>x + b<sub>2</sub>y − b<sub>3</sub>f)</div>
+<div class="eq eq-sm">Z <span class="op">=</span> Z<sub>s</sub> + λ(c<sub>1</sub>x + c<sub>2</sub>y − c<sub>3</sub>f)</div>
+</div>
+<p>单张像片只能给出光线，不能给出 λ；双像或多像时，用两条光线的交点（最小二乘）求 P。</p>
+</div>`,`<div class="derive-card">
+<h3>⑧ 水平像片特例</h3>
+<p>水平像片 φ=ω=κ=0，R=I，u=(xₜ,yₜ,−f)。由 P−S=λu 比较分量：</p>
+<div class="eq-block">
+<div class="eq eq-sm">x<sub>t</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">X − X<sub>s</sub></span><span class="den">Z − Z<sub>s</sub></span></span>
+<span class="dim">,</span>
+y<sub>t</sub> <span class="op">=</span> −f
+<span class="frac"><span class="num">Y − Y<sub>s</sub></span><span class="den">Z − Z<sub>s</sub></span></span>
+</div>
+</div>
+<p>这就是相似三角形。若地面水平且航高 H=Zs−Z，则比例尺 1/m=f/H；同一高度平面上比例尺一致。</p>
+</div>`];function wt(t,e=!1){I=q(t,0,7),I===1&&U==="horizontal"&&te("tilted"),yt("#deriveSteps .derive-step").forEach(a=>{const i=parseInt(a.dataset.step,10);a.classList.toggle("active",i===I),a.classList.toggle("done",i<I)});const s=u("#deriveBody");s&&(s.innerHTML=Js[I]),Re();const n=u("#deriveProgress");n&&(n.style.width=((I+1)/8*100).toFixed(2)+"%"),L==="derive"&&(Ie(),vs(),rt(!0))}function Ks(){$t=!$t,It&&(clearInterval(It),It=null),$t&&(I>=7&&wt(0),It=setInterval(()=>{I<7?wt(I+1):($t=!1,It&&(clearInterval(It),It=null),u("#derivePlay").textContent="▶ 自动推导",ht()),ht()},2600/zt)),u("#derivePlay").textContent=$t?"⏸ 暂停推导":"▶ 自动推导",ht()}function Ot(){const t=u("#tiltRange");if(t){const s=f.tiltAlpha*ot;Math.abs(parseFloat(t.value)-s)>1e-7&&(t.value=s),Ht(t)}const e=u("#tiltVal");e&&(e.textContent=P(f.tiltAlpha*ot,1)),L==="tilt"&&rt(!0)}function Xt(){Ot();const t=_t(),e=z(R(),t.s,t.R,t.f),s=Wt(R(),t.s,t.f);if(!e||!s){Ye();return}const n=u("#tiltXY"),a=u("#horizXY");n&&(n.textContent=`(${P(e.x,2)}, ${P(e.y,2)})`),a&&(a.textContent=`(${P(s.x,2)}, ${P(s.y,2)})`);const i=ft(t.s,t.R,t.f,e.x,e.y),l=oe(t.s,t.f,s.x,s.y),r=u("#tiltShift");r&&(r.textContent=P(Math.hypot(e.x-s.x,e.y-s.y),3)+" u");const c=tt(B(i,t.s))/Math.max(1e-9,tt(B(l,t.s))),b=u("#tiltRatio");b&&(b.textContent=P(c,3)),Ye()}function jt(){const t=u("#linRange");if(t){const s=f.linDelta*ot;Math.abs(parseFloat(t.value)-s)>1e-7&&(t.value=s),Ht(t)}const e=u("#linVal");e&&(e.textContent=P(f.linDelta*ot,1)),L==="linear"&&rt(!0)}function Tt(){jt();const t=Mt(),e=z(R(),t.s,t.R,t.f);if(!e)return;const s=O(f.phi+f.linDelta,f.omega,f.kappa),n=z(R(),t.s,s,t.f),a=Nt(t.R,e.x,e.y,t.f,f.phi,f.omega,f.kappa,e.D),i=e.x+a.x[3]*f.linDelta,l=u("#linExact"),r=u("#linApprox"),c=u("#linErr"),b=u("#linDeriv");l&&(l.textContent=P(n.x,5)),r&&(r.textContent=P(i,5)),c&&(c.textContent=mt(Math.abs(n.x-i))),b&&(b.textContent=P(a.x[3],3));const g=Math.abs(n.x-i),x=c?c.closest(".lin-cell"):null;x&&(x.classList.toggle("good",g<.001),x.classList.toggle("bad",g>=.001)),Rt()}function Qs(){const t=u("#resTable tbody");t&&(t.innerHTML=d.gcp.map(e=>`
+<tr data-gcp="${e.id}">
+<td class="gcp">${e.id}</td>
+<td>${P(e.X,1)}</td>
+<td>${P(e.Y,1)}</td>
+<td>${P(e.Z,1)}</td>
+<td class="ox">—</td>
+<td class="oy">—</td>
+<td class="resid">—</td>
+</tr>`).join(""))}function ta(){return d.history.length?d.history[Math.min(d.index,d.history.length-1)]:{p:Ct(d.initPose),iter:0,maxv:NaN,rms:NaN,cost:NaN}}function Bt(){const t=ta(),e=t.p,s=O(e[3],e[4],e[5]),n=[e[0],e[1],e[2]],a=d.obs;let i=0,l=0;for(let p=0;p<d.gcp.length;p++){const h=d.gcp[p],m=z([h.X,h.Y,h.Z],n,s,d.f),v=u(`#resTable tr[data-gcp="${h.id}"]`);if(!v)continue;if(!m){v.querySelector(".ox").textContent="—",v.querySelector(".oy").textContent="—",v.querySelector(".resid").textContent="—";continue}const T=a[p].x-m.x,C=a[p].y-m.y,E=Math.hypot(T,C);i=Math.max(i,E),l+=T*T+C*C,v.querySelector(".ox").textContent=P(a[p].x,2),v.querySelector(".oy").textContent=P(a[p].y,2),v.querySelector(".resid").textContent=mt(E)}const r=Math.sqrt(l/(2*d.gcp.length)),c=Math.sqrt(l/Math.max(1,2*d.gcp.length-6)),b=u("#resIter"),g=u("#resMax"),x=u("#resState"),y=u("#resSigma");if(b&&(b.textContent=t.iter),g&&(g.textContent=d.history.length?mt(i):"—"),y&&(y.textContent=d.history.length?mt(c):"—"),x){const p=d.noise?.05:1e-4;d.running?(x.textContent="迭代中",x.className=""):d.history.length?i<p?(x.textContent=d.noise?"已收敛·含噪":"已收敛",x.className="ok"):d.index<d.history.length-1?(x.textContent="暂停",x.className=""):(x.textContent="迭代完成",x.className=""):(x.textContent="待运行",x.className="ok")}const k=Ct(d.truePose),w=[["Xs",e[0],k[0],3],["Ys",e[1],k[1],3],["Zs",e[2],k[2],3],["φ",e[3]*ot,k[3]*ot,4],["ω",e[4]*ot,k[4]*ot,4],["κ",e[5]*ot,k[5]*ot,4]],$=u("#resParams");if($){const p=`<div class="res-param" style="background:transparent;border-color:transparent;padding-bottom:1px">
+<b style="font-family:var(--sans);font-size:8.4px;color:var(--faint);font-weight:600">参数</b>
+<span style="text-align:right;color:var(--faint)">估计</span>
+<span style="text-align:right;color:var(--faint)">真值</span>
+<span style="text-align:right;color:var(--faint)">差值</span>
+</div>`;$.innerHTML=p+w.map(([h,m,v,T])=>{const C=m-v,E=Math.abs(C)>(h==="Xs"||h==="Ys"||h==="Zs"?.001:1e-4);return`<div class="res-param">
+<b>${h}</b>
+<span class="est">${P(m,T)}</span>
+<span class="tru">${P(v,T)}</span>
+<span class="dif ${E?"bad":""}">${C>=0?"+":""}${P(C,T)}</span>
+</div>`}).join("")}const M=u("#resLog");M&&(d.history.length?(M.textContent=d.history.slice(0,d.index+1).map(p=>`k=${String(p.iter).padStart(2,"0")}  step=${mt(p.dp)}  max|v|=${mt(p.maxv)}  RMS=${mt(p.rms)}`).join(`
+`),M.scrollTop=M.scrollHeight):M.textContent=`等待开始…
+每个控制点提供 2 个共线方程；
+7 点 → 14 个方程，解 6 个未知数。`),Xe(),ht(),rt(!0)}function ea(){if(d.running)return;d.obs.length||(d.obs=re(d.noise));const t=we(Ct(d.initPose),d.obs,30);d.history=t,d.index=0,d.running=!0;const e=u("#resRun");e&&(e.disabled=!0),Bt(),d.timer&&clearInterval(d.timer),d.timer=setInterval(()=>{d.index<d.history.length-1?(d.index++,Bt()):(clearInterval(d.timer),d.timer=null,d.running=!1,e&&(e.disabled=!1),Bt())},430/zt)}function sa(){if(!d.history.length){d.obs.length||(d.obs=re(d.noise)),d.history=we(Ct(d.initPose),d.obs,30),d.index=0,d.running=!1,Bt();return}d.index<d.history.length-1&&(d.index++,Bt())}yt(".tab").forEach(t=>t.addEventListener("click",()=>Pt(t.dataset.tab))),yt("#photoSeg .seg-btn").forEach(t=>t.addEventListener("click",()=>{te(t.dataset.photo)})),yt(".mode").forEach(t=>t.addEventListener("click",()=>{const e=t.dataset.mode;yt(".mode").forEach(s=>s.classList.toggle("active",s===t)),e==="tilt"?Pt("tilt"):e==="resection"?Pt("app"):e==="linear"?Pt("lin"):e==="geometric"?(te("tilted"),Pt("derive"),wt(1)):(Zt=e,Pt("demo"),Be(e),qt=0,et=!0,he(),St())})),u("#playBtn").addEventListener("click",()=>{et=!et,et&&!["ray","attitude","height"].includes(L)&&(Be(Zt),Pt("demo")),St()}),u("#resetBtn").addEventListener("click",Ms),u("#speedBtn").addEventListener("click",()=>{Se=(Se+1)%Ue.length,zt=Ue[Se],u("#speedBtn").textContent=zt.toFixed(1)+"×"}),u("#jumpTilt").addEventListener("click",()=>Pt("tilt")),yt("#deriveSteps .derive-step").forEach(t=>t.addEventListener("click",()=>wt(parseInt(t.dataset.step,10)))),u("#derivePrev").addEventListener("click",()=>wt(I-1)),u("#deriveNext").addEventListener("click",()=>wt(I+1)),u("#deriveReset").addEventListener("click",()=>{wt(0)}),u("#derivePlay").addEventListener("click",Ks),u("#tiltRange").addEventListener("input",t=>{f.tiltAlpha=parseFloat(t.target.value)*A,nt=!1,Ot(),Xt(),rt(!0)}),u("#tiltPlay").addEventListener("click",()=>{nt=!nt,nt&&(ie=Math.asin(q((f.tiltAlpha-18*A)/(24*A),-1,1))),u("#tiltPlay").textContent=nt?"⏸ 暂停扫掠":"▶ 扫掠倾斜角",ht()}),u("#tiltZero").addEventListener("click",()=>{f.tiltAlpha=0,nt=!1,u("#tiltPlay").textContent="▶ 扫掠倾斜角",Ot(),Xt(),rt(!0),ht()}),u("#linRange").addEventListener("input",t=>{f.linDelta=parseFloat(t.target.value)*A,it=!1,jt(),Tt(),rt(!0)}),u("#linPlay").addEventListener("click",()=>{it=!it,it&&(le=Math.asin(q(f.linDelta/(20*A),-1,1))),u("#linPlay").textContent=it?"⏸ 暂停扫掠":"▶ 自动扫掠",ht()}),u("#linZero").addEventListener("click",()=>{f.linDelta=0,it=!1,u("#linPlay").textContent="▶ 自动扫掠",jt(),Tt(),rt(!0),ht()}),u("#resRun").addEventListener("click",ea),u("#resStep").addEventListener("click",sa),u("#resReset").addEventListener("click",()=>{Te()}),u("#resNoise").addEventListener("change",t=>{d.noise=t.target.checked,Te()}),u("#showAux").addEventListener("change",()=>Qt()),u("#showGrid").addEventListener("change",()=>Qt()),u("#showLabels").addEventListener("change",()=>Qt()),u("#showSimilar").addEventListener("change",()=>Qt()),yt("[data-view]").forEach(t=>t.addEventListener("click",()=>Ne(t.dataset.view))),u("#zoomIn").addEventListener("click",()=>{S.tDist=q(S.tDist*.86,18,74)}),u("#zoomOut").addEventListener("click",()=>{S.tDist=q(S.tDist*1.16,18,74)});const We=["iso","top","front","side"];let xe=0;function Ne(t){const e=We.indexOf(t);e>=0&&(xe=e),t==="iso"&&(S.tYaw=-128*A,S.tPitch=23*A,S.tDist=36,S.tTarget=[.6,.4,6.4]),t==="top"&&(S.tYaw=-90*A,S.tPitch=86*A,S.tDist=38,S.tTarget=[0,0,5]),t==="front"&&(S.tYaw=-90*A,S.tPitch=5*A,S.tDist=35,S.tTarget=[.6,.4,6.2]),t==="side"&&(S.tYaw=0,S.tPitch=5*A,S.tDist=35,S.tTarget=[.6,.4,6.2])}let Fe=!1,Ve=0,Ge=0;lt.addEventListener("pointerdown",t=>{Fe=!0,Ve=t.clientX,Ge=t.clientY,lt.classList.add("grabbing"),lt.setPointerCapture(t.pointerId)}),lt.addEventListener("pointermove",t=>{if(!Fe)return;const e=t.clientX-Ve,s=t.clientY-Ge;Ve=t.clientX,Ge=t.clientY,S.tYaw-=e*.006,S.tPitch=q(S.tPitch+s*.006,-78*A,78*A),S.yaw=S.tYaw,S.pitch=S.tPitch});function Ss(){Fe=!1,lt.classList.remove("grabbing")}lt.addEventListener("pointerup",Ss),lt.addEventListener("pointercancel",Ss),lt.addEventListener("dblclick",()=>Ne("iso")),lt.addEventListener("wheel",t=>{t.preventDefault(),S.tDist=q(S.tDist*(1+Math.sign(t.deltaY)*.08),18,74)},{passive:!1}),window.addEventListener("resize",es),window.addEventListener("keydown",t=>{t.target&&["INPUT","TEXTAREA","SELECT","BUTTON"].includes(t.target.tagName)||(t.code==="Space"?(t.preventDefault(),L==="tilt"?(nt=!nt,ht()):L==="linear"?(it=!it,ht()):(et=!et,St())):t.key==="0"?Ms():t.key>="1"&&t.key<="7"?Pt(["demo","derive","proof","tilt","lin","app","concl"][parseInt(t.key,10)-1]):(t.key==="v"||t.key==="V")&&(xe=(xe+1)%We.length,Ne(We[xe])))});let ws=performance.now();function Ts(t){const e=Math.min(.05,(t-ws)/1e3);if(ws=t,et)if(qt+=e*zt*.34,L==="ray"){const s=qt*Math.PI*2;f.Px=q(vt.Px+1.25*Math.sin(s),-10,10),f.Py=q(vt.Py+.95*Math.cos(s*.83),-10,10),f.Pz=q(vt.Pz+.35*Math.sin(s*1.27),0,6),At()}else if(L==="attitude"){const s=qt*Math.PI*2;f.phi=q(vt.phi+15*A*Math.sin(s),-30*A,30*A),f.omega=q(vt.omega+11*A*Math.sin(s*.72+1.1),-30*A,30*A),f.kappa=q(vt.kappa+19*A*Math.sin(s*.47+2),-45*A,45*A),U!=="tilted"&&(U="tilted",Gt()),At()}else L==="height"&&(f.Zs=q(vt.Zs+3.2*Math.sin(qt*Math.PI*2*.55),7,17),At());nt&&L==="tilt"&&(ie+=e*zt*.62,f.tiltAlpha=18*A+24*A*Math.sin(ie),Ot(),Xt()),it&&L==="linear"&&(le+=e*zt*.7,f.linDelta=20*A*Math.sin(le),jt(),Tt()),rt(),Qt(),requestAnimationFrame(Ts)}es(),js(),Us(),Qs(),wt(0),Te(),Xs(),At(),Ot(),jt(),Xt(),Tt(),Pt("demo"),Be("ray"),Gt();try{const t=new URLSearchParams(location.search),e=t.get("tab");if(e&&["demo","derive","proof","tilt","lin","app","concl"].includes(e)&&(Pt(e),e==="derive")){const a=parseInt(t.get("step"),10);Number.isFinite(a)&&wt(q(a,0,7))}const n=t.get("photo");(n==="tilted"||n==="horizontal")&&te(n)}catch{}he(),St(),rt(!0),requestAnimationFrame(Ts)})();
+</script>
+</body>
+</html>

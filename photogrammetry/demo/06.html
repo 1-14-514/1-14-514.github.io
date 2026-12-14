@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="摄影测量综合演示 06：绝对定向与绝对定向方程。7 个参数、2 个平高点 + 1 个高程点、空间相似变换、线性化误差方程、重心化法方程、迭代求解、地理坐标参考与三维动画。">
+<title>摄影测量 · 06 绝对定向与绝对定向方程</title>
+<style>:root{--panel-w: clamp(420px, 31vw, 506px);--bg:#040912;--ink:#e9f2ff;--muted:#91a6c2;--faint:#647691;--line:rgba(148,190,255,.14);--cyan:#38bdf8;--gold:#fbbf24;--red:#fb7185;--green:#34d399;--blue:#60a5fa;--violet:#a78bfa;--orange:#fb923c;--serif:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;--sans:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input,select{font-family:inherit}button{color:inherit}#app{position:fixed;inset:0;isolation:isolate}#stage{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;z-index:0}#stage.grabbing{cursor:grabbing}.vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 92% at 42% 42%,transparent 48%,rgba(2,6,13,.5) 100%),linear-gradient(180deg,rgba(2,6,13,.24),transparent 22%,transparent 78%,rgba(2,6,13,.34))}.scene-ui{position:absolute;inset:0 calc(var(--panel-w) + 28px) 0 0;pointer-events:none;z-index:5}.hero{position:absolute;top:24px;left:30px;max-width:660px}.eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc}.eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.2s ease-in-out infinite}@keyframes pulse{0%,to{opacity:1;transform:scale(1)}50%{opacity:.42;transform:scale(.78)}}.hero h1{margin:8px 0 5px;font-size:clamp(26px,2.55vw,40px);font-weight:700;line-height:1.04;letter-spacing:-.035em;background:linear-gradient(180deg,#fff 12%,#a8c8e8 95%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{margin:0;font-size:12px;line-height:1.55;color:var(--muted);letter-spacing:.015em}.hero p b{color:#cfe4fb;font-weight:600}.scene-badge{position:absolute;left:30px;top:112px;display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:99px;border:1px solid rgba(56,189,248,.22);background:#38bdf812;color:#a5e3ff;font-size:9.5px;font-weight:600;letter-spacing:.06em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.scene-badge .b-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan)}.scene-left{position:absolute;top:148px;left:30px;display:grid;gap:10px;max-width:360px}.legend{display:grid;gap:5px;padding:8px 10px;border-radius:12px;border:1px solid rgba(148,190,255,.1);background:#050c1857;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}.legend-row{display:flex;align-items:center;gap:9px;font-size:10px;color:#a7bcd6;white-space:nowrap}.legend-row em{font-style:normal;color:var(--faint);font-size:9.3px;margin-left:auto}.legend-foot{margin-top:1px;padding-top:4px;border-top:1px solid rgba(148,190,255,.1);font-size:8.4px;color:var(--faint);line-height:1.4}.swatch{width:27px;height:2px;border-radius:2px;flex:0 0 auto}.swatch.model{height:3px;background:linear-gradient(90deg,#38bdf8,#67e8f9);box-shadow:0 0 8px #7dd3fc99}.swatch.ground{height:3px;background:linear-gradient(90deg,#fbbf24,#fde68a);box-shadow:0 0 7px #fbbf2466}.swatch.link{height:3px;background:linear-gradient(90deg,#94a3b8e6,#94a3b859)}.swatch.resid{height:3px;background:linear-gradient(90deg,#fb7185,#fecdd3);box-shadow:0 0 7px #fb718566}.swatch.axisx{height:3px;background:#fb7185}.swatch.axisy{height:3px;background:#34d399}.swatch.axisz{height:3px;background:#60a5fa}.toggles{display:flex;gap:6px;flex-wrap:wrap}.toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.12);background:#050c186b;color:var(--muted);font-size:10px;cursor:pointer;user-select:none;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all .18s}.toggle:hover{color:var(--ink);border-color:#94beff4d}.toggle input{width:12px;height:12px;margin:0;accent-color:var(--cyan)}.caption{position:absolute;left:30px;bottom:24px;width:min(640px,58%);padding:13px 15px 12px;border-radius:14px;border:1px solid rgba(148,190,255,.14);background:linear-gradient(180deg,#070f1cdb,#050b16c2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px #0000005c}.cap-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:0 0 auto}.live-dot.busy{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 1.25s ease-in-out infinite}.live-dot.idle{background:var(--faint);box-shadow:none}.cap-title{font-size:11px;font-weight:700;letter-spacing:.04em;color:#e6f2ff}.cap-state{margin-left:auto;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}.caption p{margin:0;font-size:11px;line-height:1.68;color:var(--muted)}.caption p b{color:#d9ebff;font-weight:600}.cap-vals{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border-radius:6px;background:#ffffff0a;border:1px solid rgba(148,190,255,.1);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}.chip b{font-weight:600;color:#dbeafe}.chip.gold b{color:#fde68a}.chip.green b{color:#a7f3d0}.chip.red b{color:#fecdd3}.chip.violet b{color:#ddd6fe}.viewbar{position:absolute;right:28px;bottom:24px;display:flex;align-items:center;gap:3px;padding:5px;border-radius:10px;border:1px solid rgba(148,190,255,.12);background:#050c188f;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto}.viewbar button{border:0;background:transparent;color:var(--muted);font-size:10px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:all .16s;white-space:nowrap}.viewbar button:hover{color:#fff;background:#ffffff12}.viewbar .sep{width:1px;height:14px;background:var(--line);margin:0 2px}.viewhint{position:absolute;right:30px;bottom:66px;font-size:9.5px;color:var(--faint);letter-spacing:.02em;text-align:right;line-height:1.5}.inset-card{position:absolute;top:24px;right:26px;width:306px;padding:8px 10px;border-radius:12px;border:1px solid rgba(148,190,255,.12);background:linear-gradient(180deg,#070f1cbd,#050b1694);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 36px #00000047}.inset-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 5px}.inset-head span{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#bcd3ea}.inset-head em{font-style:normal;font-size:8.5px;color:var(--faint)}#controlMini{display:block;width:100%;height:104px;border-radius:7px;background:#ffffff04}.inset-stats{display:flex;justify-content:space-between;gap:8px;margin-top:5px;padding-top:5px;border-top:1px solid rgba(148,190,255,.1);font-size:8.5px;color:var(--faint)}.inset-stats b{color:#dbeafe;font-weight:600;font-family:var(--mono)}.panel{position:absolute;top:14px;right:14px;bottom:14px;width:var(--panel-w);display:flex;flex-direction:column;overflow:hidden;z-index:10;border-radius:20px;border:1px solid rgba(125,211,252,.16);background:linear-gradient(180deg,#0a1424f2,#060d19ec);box-shadow:0 30px 80px #0009,inset 0 1px #ffffff0e;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}.panel:before{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(56,189,248,.55),transparent)}.panel-head{padding:17px 18px 11px;display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.kicker{font-size:9.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}.panel-title{margin-top:3px;font-size:18px;font-weight:700;letter-spacing:-.015em}.panel-sub{margin-top:4px;font-size:10.5px;line-height:1.5;color:var(--muted)}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:99px;border:1px solid var(--line);background:#ffffff09;color:var(--muted);font-size:9.5px;white-space:nowrap;flex:0 0 auto}.status .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}.status.busy .dot{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 1.2s ease-in-out infinite}.status.idle .dot{background:var(--faint);box-shadow:none}.tabs{display:flex;gap:1px;padding:0 7px;border-bottom:1px solid var(--line);flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{position:relative;flex:1 0 auto;padding:9px 5px 10px;border:0;background:none;border-radius:8px 8px 0 0;color:var(--faint);font-size:10.2px;font-weight:600;cursor:pointer;transition:color .18s,background .18s;white-space:nowrap}.tab:hover{color:var(--ink);background:#ffffff08}.tab.active{color:#fff}.tab.active:after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),#818cf8);box-shadow:0 0 12px #38bdf8b3}.tab-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 16px 28px;scrollbar-width:thin;scrollbar-color:rgba(125,211,252,.24) transparent}.tab-body::-webkit-scrollbar{width:7px}.tab-body::-webkit-scrollbar-thumb{background:#7dd3fc33;border-radius:99px}.tab-body::-webkit-scrollbar-track{background:transparent}.tab-panel[hidden]{display:none}.section{margin-bottom:20px}.section:last-child{margin-bottom:0}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}.section-head h2{margin:0;font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}.hint{font-size:9.5px;color:var(--faint)}.live-tag{font-size:8.5px;font-weight:700;letter-spacing:.1em;color:var(--green);border:1px solid rgba(52,211,153,.28);background:#34d39914;padding:2px 5px;border-radius:4px}.note{margin:9px 0 0;font-size:9.9px;line-height:1.65;color:var(--faint)}.note b{color:#bcd3ea;font-weight:600}.callout{padding:8px 10px;border-radius:9px;border:1px solid rgba(251,191,36,.14);background:#fbbf240b;font-size:9.9px;line-height:1.6;color:#cbbf9f;margin-top:8px}.callout b{color:#fde68a;font-weight:600}.callout.blue{border-color:#38bdf824;background:#38bdf80b;color:#a9c7de}.callout.blue b{color:#bae6fd}.callout.green{border-color:#34d39929;background:#34d3990d;color:#a7c9bd}.callout.green b{color:#a7f3d0}.callout.red{border-color:#fb718529;background:#fb71850d;color:#c9b4ba}.callout.red b{color:#fecdd3}.callout.violet{border-color:#a78bfa2e;background:#a78bfa0d;color:#c9c0e4}.callout.violet b{color:#ddd6fe}.transport{display:flex;gap:7px;margin-top:2px;align-items:center;flex-wrap:wrap}.btn{border:1px solid rgba(148,190,255,.16);background:#ffffff0a;color:var(--ink);font-size:10px;font-weight:600;padding:7px 10px;border-radius:8px;cursor:pointer;transition:all .16s;white-space:nowrap}.btn:hover{background:#ffffff13;border-color:#94beff4d}.btn.primary{background:linear-gradient(180deg,#38bdf838,#38bdf81f);border-color:#38bdf866;color:#e0f5ff;box-shadow:0 0 18px #38bdf81f}.btn.primary:hover{background:linear-gradient(180deg,#38bdf84d,#38bdf829)}.btn.ghost{color:var(--muted)}.stage-list{display:grid;gap:5px;margin-top:11px}.stage-row{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff05;text-align:left;cursor:pointer;transition:all .16s}.stage-row:hover{background:#ffffff0b;border-color:#94beff33}.stage-row.active{border-color:#38bdf861;background:#38bdf813}.stage-row.done{opacity:.78}.stage-idx{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:700;color:#9fc6e5;border:1px solid rgba(148,190,255,.2);background:#ffffff08}.stage-row.active .stage-idx{color:#042432;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px #38bdf88c}.stage-row.done .stage-idx{color:#a7f3d0;border-color:#34d39959}.stage-title{display:block;font-size:10.5px;font-weight:600;color:#d7e7f8;line-height:1.25}.stage-sub{display:block;font-size:8.8px;color:var(--faint);margin-top:2px;line-height:1.3}.stage-state{font-size:8px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}.stage-row.active .stage-state{color:var(--cyan)}.stage-row.done .stage-state{color:var(--green)}.progress{height:4px;border-radius:99px;background:#ffffff0e;margin-top:9px;overflow:hidden}.progress span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),#818cf8);transition:width .08s linear}.readout-grid,.elem-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ro{padding:7px 8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff06}.ro-label{font-size:8.7px;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}.ro-val{margin-top:3px;font-family:var(--mono);font-size:15px;font-weight:600;color:#dbeafe;font-variant-numeric:tabular-nums;line-height:1.1}.ro-val small{font-size:9px;font-weight:500;color:var(--muted);margin-left:3px}.ro-val.gold{color:#fde68a}.ro-val.green{color:#a7f3d0}.ro-val.red{color:#fecdd3}.ro-val.violet{color:#ddd6fe}.elem{padding:7px 8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff06}.elem .k{font-size:8.6px;color:var(--faint);letter-spacing:.04em}.elem .v{margin-top:3px;font-family:var(--mono);font-size:13px;font-weight:600;color:#e2efff;font-variant-numeric:tabular-nums}.elem .u{font-size:8.5px;color:var(--muted);margin-left:2px}.formula{position:relative;padding:10px 11px;border-radius:9px;border:1px solid rgba(148,190,255,.1);background:linear-gradient(180deg,#ffffff09,#ffffff05);font-family:var(--serif);font-size:13.5px;line-height:1.75;color:#e6f2ff;overflow-x:auto;scrollbar-width:thin}.formula+.formula{margin-top:7px}.formula .eq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;white-space:nowrap}.formula .eq.center{justify-content:center}.formula .tag{position:absolute;right:9px;top:7px;font-family:var(--mono);font-size:8px;color:var(--faint)}.formula .lbl{font-family:var(--sans);font-size:9.5px;color:var(--muted)}.formula i,.formula em{font-style:italic}.formula sub,.formula sup{font-size:.73em}.formula.compact{font-size:11.5px;padding:8px 9px}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.08;margin:0 3px}.frac .num{border-bottom:1px solid rgba(210,230,250,.55);padding:0 4px 1px;font-size:.94em}.frac .den{padding-top:1px;font-size:.94em}.det{display:inline-flex;align-items:center;vertical-align:middle;border-left:1.5px solid rgba(159,198,229,.85);border-right:1.5px solid rgba(159,198,229,.85);padding:2px 8px}.det .bar{display:none}.mat{display:inline-grid;grid-template-columns:repeat(3,auto);gap:2px 13px;text-align:center;padding:2px 0}.mat span{min-width:18px;white-space:normal;line-height:1.28;padding:0 1px}.mat.two{grid-template-columns:repeat(2,auto)}.mat.four{grid-template-columns:repeat(4,auto)}.mat.seven{grid-template-columns:repeat(7,auto);gap:2px 9px}.mat.eight{grid-template-columns:repeat(8,auto);gap:2px 7px}.matwrap{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 2px}.matwrap .br{width:5px;border-top:1.4px solid rgba(210,230,250,.7);border-bottom:1.4px solid rgba(210,230,250,.7)}.matwrap .br.l{border-left:1.4px solid rgba(210,230,250,.7)}.matwrap .br.r{border-right:1.4px solid rgba(210,230,250,.7)}.vec{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 2px}.vec span{font-size:.82em}.hl{color:#fde68a}.hl2{color:#a5e3ff}.hl3{color:#a7f3d0}.muted{color:var(--muted)}.tiny{font-size:9px;color:var(--faint);line-height:1.55}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mini-card{padding:8px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.09);background:#ffffff05;font-size:9.6px;line-height:1.55;color:var(--muted)}.mini-card b{display:block;font-size:10px;color:#d8e8f8;margin-bottom:3px}.diagram{margin-top:8px;border-radius:9px;border:1px solid rgba(148,190,255,.09);background:#ffffff05;overflow:hidden}.diagram svg{display:block;width:100%;height:auto}.cond-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}.cond{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:7px 8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff05;font-size:9.8px;line-height:1.55;color:var(--muted)}.cond .n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:8.5px;font-weight:700;color:#a5e3ff;border:1px solid rgba(56,189,248,.28);background:#38bdf814}.cond b{color:#d8e8f8;font-weight:600}.flow{display:grid;gap:5px}.flow-step{display:grid;grid-template-columns:18px 1fr;gap:7px;align-items:start;font-size:9.8px;line-height:1.5;color:var(--muted)}.flow-step .dot{width:15px;height:15px;border-radius:50%;border:1px solid rgba(56,189,248,.3);margin-top:1px;display:grid;place-items:center;font-size:7.5px;color:#a5e3ff;background:#38bdf80f}.flow-step b{color:#d8e8f8;font-weight:600}.compare{width:100%;border-collapse:collapse;font-size:9.5px}.compare th,.compare td{padding:6px;border-bottom:1px solid rgba(148,190,255,.08);text-align:left;vertical-align:top;line-height:1.45}.compare th{font-size:8.6px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600}.compare td{color:var(--muted)}.compare td b{color:#d8e8f8;font-weight:600}.compare tr.hl-row td{background:#38bdf80d}.compare code{font-family:var(--mono);font-size:8.5px;color:#bcd3ea}.conc-list{display:grid;gap:7px}.conc{display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:start;padding:8px 9px;border-radius:9px;border:1px solid rgba(148,190,255,.08);background:#ffffff05;font-size:9.9px;line-height:1.58;color:var(--muted)}.conc .num{font-family:var(--mono);font-size:11px;font-weight:700;color:#a5e3ff;border-right:1px solid rgba(148,190,255,.12);padding-right:7px;line-height:1.2}.conc b{color:#e2efff;font-weight:600}.source-card{padding:9px 10px;border-radius:9px;border:1px solid rgba(148,190,255,.09);background:#ffffff06;margin-bottom:6px}.source-card h3{margin:0 0 3px;font-size:10.3px;font-weight:600;color:#dbeafe;line-height:1.4}.source-card .meta{font-size:8.8px;color:var(--faint);line-height:1.45}.source-card p{margin:5px 0 0;font-size:9.2px;line-height:1.55;color:var(--muted)}.source-card a{display:inline-block;margin-top:4px;font-size:8.7px;color:#7dd3fc;text-decoration:none;word-break:break-all}.source-card a:hover{text-decoration:underline}.test-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;border:1px solid rgba(148,190,255,.07);background:#ffffff05;margin-bottom:4px;font-size:9.2px;color:var(--muted)}.test-row .pass{font-size:8px;font-weight:700;letter-spacing:.08em;color:#a7f3d0;border:1px solid rgba(52,211,153,.3);background:#34d39914;padding:2px 5px;border-radius:4px}.test-row .fail{color:#fecdd3;border-color:#fb71854d;background:#fb718514}.test-row code{font-family:var(--mono);font-size:8.5px;color:#bcd3ea}.dhist{display:grid;gap:3px;margin-top:4px}.dhist-row{display:grid;grid-template-columns:34px 1fr 58px;gap:6px;align-items:center;padding:2px 4px;border-radius:5px;font-size:8.2px;color:var(--faint)}.dhist-row.active{background:#38bdf817;color:#bae6fd}.dhist-track{height:5px;border-radius:99px;background:#ffffff0f;overflow:hidden}.dhist-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#a78bfa)}.dhist-val{text-align:right;font-family:var(--mono);color:#bcd3ea;font-variant-numeric:tabular-nums}.chart-wrap{margin-top:8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#0000001f;overflow:hidden}.chart-wrap canvas{display:block;width:100%;height:138px}.eq-point{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--faint)}.eq-point select{background:#ffffff0a;border:1px solid rgba(148,190,255,.16);color:#dbeafe;border-radius:6px;padding:3px 5px;font-size:9.5px;outline:none}.live-eq{font-family:var(--mono);font-size:9.2px;line-height:1.55;color:#cfe4fb;overflow-x:auto}.live-eq .eqline{display:flex;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid rgba(148,190,255,.07);white-space:normal}.live-eq .eqline:last-of-type{border-bottom:0}.live-eq .rowtag{flex:0 0 18px;color:#a5e3ff;font-weight:700}.live-eq .terms{flex:1;display:flex;flex-wrap:wrap;gap:2px 9px;font-variant-numeric:tabular-nums}.live-eq .term{white-space:nowrap}.live-eq .coef{color:#fde68a;font-weight:600}.live-eq .coef.neg{color:#fecdd3}.live-eq .rhs{flex:0 0 auto;color:#fecdd3;font-variant-numeric:tabular-nums}.live-eq .legendline{margin-top:4px;font-family:var(--sans);font-size:8.5px;color:var(--faint);line-height:1.45}.mini-table{width:100%;border-collapse:collapse;font-size:8.9px}.mini-table th,.mini-table td{padding:5px 4px;border-bottom:1px solid rgba(148,190,255,.07);text-align:left;vertical-align:top;line-height:1.4}.mini-table th{font-size:8px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:600}.mini-table td{color:var(--muted);font-variant-numeric:tabular-nums}.mini-table td.mono{font-family:var(--mono);font-size:8.3px;color:#bcd3ea}.mini-table td b{color:#e2efff;font-weight:600}.badge{display:inline-block;padding:1px 4px;border-radius:3px;font-size:7.6px;font-weight:700;letter-spacing:.04em}.badge.full{color:#fde68a;background:#fbbf241a;border:1px solid rgba(251,191,36,.24)}.badge.elev{color:#ddd6fe;background:#a78bfa1a;border:1px solid rgba(167,139,250,.24)}.badge.check{color:#a7f3d0;background:#34d3991a;border:1px solid rgba(52,211,153,.24)}@media(max-width:1240px){:root{--panel-w:430px}.hero{max-width:500px}.inset-card{width:270px}.caption{width:min(540px,55%)}}@media(max-width:1120px){:root{--panel-w:412px}.inset-card,.legend{display:none}.scene-left{top:132px}.caption{width:min(540px,60%)}}@media(max-width:980px){:root{--panel-w:400px}.tab{font-size:9.6px;padding-left:3px;padding-right:3px}.caption{width:min(480px,57%)}.hero h1{font-size:26px}}@media(max-width:920px){.panel{inset:auto 8px 8px;width:auto;height:52vh;border-radius:16px}.scene-ui{inset:0 0 calc(52vh + 16px) 0}.hero{top:16px;left:16px;max-width:74vw}.hero h1{font-size:24px}.hero p{font-size:10px}.scene-badge{top:92px;left:16px}.scene-left{top:120px;left:16px}.legend,.toggles,.inset-card{display:none}.caption{left:16px;right:16px;bottom:12px;width:auto;padding:9px 11px}.caption p,.cap-vals,.viewhint{display:none}.viewbar{right:16px;bottom:58px}}@media(max-width:620px){.hero p{display:none}.hero h1{font-size:22px}.caption{right:16px}.viewbar .preset{display:none}.two-col,.readout-grid,.elem-grid,.calc-out,.qbars{grid-template-columns:1fr}.formula{font-size:12px}.panel-title{font-size:16px}}@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="stage" aria-label="绝对定向三维演示，可拖动旋转视角"></canvas>
+<div class="vignette"></div>
+<div class="scene-ui">
+<header class="hero">
+<div class="eyebrow"><span class="pulse"></span> 摄影测量 · 综合演示 06</div>
+<h1>绝对定向与绝对定向方程</h1>
+<p>从任意模型到地面坐标：<b>7 个参数的空间相似变换</b>，最少 <b>2 个平高点 + 1 个高程点</b></p>
+</header>
+<div class="scene-badge"><span class="b-dot"></span> 7-PARAMETER SIMILARITY · ABSOLUTE ORIENTATION</div>
+<div class="scene-left">
+<div class="legend">
+<div class="legend-row"><span class="swatch model"></span>模型点 / 模型轴<em>U,V,W</em></div>
+<div class="legend-row"><span class="swatch ground"></span>地面控制点<em>X,Y,Z</em></div>
+<div class="legend-row"><span class="swatch link"></span>同名对应线<em>点号一致</em></div>
+<div class="legend-row"><span class="swatch resid"></span>残差 / 不符值<em>迭代缩小</em></div>
+<div class="legend-row"><span class="swatch axisx"></span>X 东<em>红</em></div>
+<div class="legend-row"><span class="swatch axisy"></span>Y 北<em>绿</em></div>
+<div class="legend-row"><span class="swatch axisz"></span>Z 高程<em>蓝</em></div>
+<div class="legend-foot">三维示意 · 局部地面坐标 / m · Z 向上</div>
+</div>
+<div class="toggles">
+<label class="toggle"><input type="checkbox" id="tgModel" checked>模型</label>
+<label class="toggle"><input type="checkbox" id="tgGround" checked>地面点</label>
+<label class="toggle"><input type="checkbox" id="tgControl" checked>控制点</label>
+<label class="toggle"><input type="checkbox" id="tgResid" checked>残差</label>
+<label class="toggle"><input type="checkbox" id="tgLabels" checked>标注</label>
+<label class="toggle"><input type="checkbox" id="tgGrid" checked>网格</label>
+</div>
+</div>
+<div class="inset-card">
+<div class="inset-head"><span>最少控制点方案</span><em>2 平高 + 1 高程</em></div>
+<svg id="controlMini" viewbox="0 0 300 104" role="img" aria-label="两个平高控制点和一个高程控制点的平面示意">
+<defs>
+<lineargradient id="miniLine" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#38bdf8" stop-opacity=".65"></stop>
+<stop offset="1" stop-color="#fbbf24" stop-opacity=".65"></stop>
+</lineargradient>
+</defs>
+<g stroke="rgba(148,190,255,.10)" stroke-width=".7">
+<line x1="20" y1="20" x2="280" y2="20"></line><line x1="20" y1="52" x2="280" y2="52"></line><line x1="20" y1="84" x2="280" y2="84"></line>
+<line x1="56" y1="12" x2="56" y2="94"></line><line x1="126" y1="12" x2="126" y2="94"></line><line x1="196" y1="12" x2="196" y2="94"></line><line x1="266" y1="12" x2="266" y2="94"></line>
+</g>
+<line x1="76" y1="78" x2="232" y2="76" stroke="url(#miniLine)" stroke-width="1.4" stroke-dasharray="4 3"></line>
+<line x1="76" y1="78" x2="186" y2="30" stroke="url(#miniLine)" stroke-width="1.2" stroke-dasharray="4 3"></line>
+<line x1="232" y1="76" x2="186" y2="30" stroke="url(#miniLine)" stroke-width="1.2" stroke-dasharray="4 3"></line>
+<polygon points="76,78 232,76 186,30" fill="rgba(56,189,248,.045)" stroke="none"></polygon>
+<g>
+<circle cx="76" cy="78" r="6.5" fill="#fbbf24" stroke="#fde68a" stroke-width="1"></circle>
+<circle cx="232" cy="76" r="6.5" fill="#fbbf24" stroke="#fde68a" stroke-width="1"></circle>
+<circle cx="186" cy="30" r="6.5" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="2 2"></circle>
+<circle cx="186" cy="30" r="2.2" fill="#a78bfa"></circle>
+<text x="76" y="94" fill="#fde68a" font-size="9" text-anchor="middle">A 平高</text>
+<text x="232" y="94" fill="#fde68a" font-size="9" text-anchor="middle">B 平高</text>
+<text x="186" y="20" fill="#c4b5fd" font-size="9" text-anchor="middle">C 高程</text>
+<text x="150" y="64" fill="#647691" font-size="8" text-anchor="middle">2×3 + 1 = 7 方程</text>
+</g>
+</svg>
+<div class="inset-stats">
+<span>本演示方程 <b id="miniEq">10</b> / 未知数 <b>7</b></span>
+<span>多余观测 <b id="miniRed">3</b></span>
+</div>
+</div>
+<div class="caption">
+<div class="cap-top">
+<span class="live-dot" id="liveDot"></span>
+<span class="cap-title" id="capTitle">两套坐标</span>
+<span class="cap-state" id="capState">READY</span>
+</div>
+<p id="capText">相对定向建立的是任意比例尺、任意方位的模型；绝对定向用地面控制点把模型缩放、旋转、平移，纳入地面坐标系。</p>
+<div class="cap-vals" id="capVals">
+<span class="chip gold">λ <b id="chipLam">—</b></span>
+<span class="chip green">RMS <b id="chipRms">—</b></span>
+<span class="chip violet">iter <b id="chipIter">0</b></span>
+<span class="chip">方程 <b id="chipEq">10</b></span>
+</div>
+</div>
+<div class="viewhint">拖动旋转 · 滚轮缩放 · 双击复位</div>
+<div class="viewbar">
+<button type="button" class="preset" data-view="iso">立体</button>
+<button type="button" class="preset" data-view="top">俯视</button>
+<button type="button" class="preset" data-view="side">侧视</button>
+<button type="button" class="preset" data-view="along">沿轴</button>
+<span class="sep"></span>
+<button type="button" data-view="reset">复位</button>
+</div>
+</div>
+<aside class="panel">
+<div class="panel-head">
+<div>
+<div class="kicker">PHOTOGRAMMETRY · 06</div>
+<div class="panel-title">绝对定向与绝对定向方程</div>
+<div class="panel-sub">7 参数空间相似变换 · 2 平高 + 1 高程 · 重心化迭代</div>
+</div>
+<div class="status" id="status"><span class="dot"></span><span id="statusText">待播放</span></div>
+</div>
+<div class="tabs" role="tablist" aria-label="内容标签">
+<button class="tab active" data-tab="demo" role="tab" aria-selected="true">演示</button>
+<button class="tab" data-tab="theory" role="tab">原理</button>
+<button class="tab" data-tab="correspond" role="tab">对应</button>
+<button class="tab" data-tab="equation" role="tab">方程</button>
+<button class="tab" data-tab="solve" role="tab">解算</button>
+<button class="tab" data-tab="geo" role="tab">地理</button>
+<button class="tab" data-tab="conclusion" role="tab">结论</button>
+<button class="tab" data-tab="sources" role="tab">自检</button>
+</div>
+<div class="tab-body" id="tabBody">
+<!-- ================= DEMO ================= -->
+<section class="tab-panel" data-panel="demo">
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《立体像对 绝对定向.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>播放演示</h2><span class="live-tag">7 阶段</span></div>
+<div class="transport">
+<button class="btn primary" id="playBtn" type="button">▶ 播放</button>
+<button class="btn" id="stepBtn" type="button">下一步</button>
+<button class="btn ghost" id="prevBtn" type="button">上一步</button>
+<button class="btn" id="resetBtn" type="button">复位</button>
+<button class="btn ghost" id="speedBtn" type="button">1.0×</button>
+</div>
+<div class="stage-list" id="stageList">
+<button class="stage-row active" type="button" data-stage="0">
+<span class="stage-idx">0</span>
+<span><span class="stage-title">两套坐标</span><span class="stage-sub">模型 U,V,W · 地面 X,Y,Z</span></span>
+<span class="stage-state">NOW</span>
+</button>
+<button class="stage-row" type="button" data-stage="1">
+<span class="stage-idx">1</span>
+<span><span class="stage-title">同名对应</span><span class="stage-sub">2 平高 + 1 高程 = 7 方程</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+<button class="stage-row" type="button" data-stage="2">
+<span class="stage-idx">2</span>
+<span><span class="stage-title">平移</span><span class="stage-sub">ΔX, ΔY, ΔZ · 重心对齐</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+<button class="stage-row" type="button" data-stage="3">
+<span class="stage-idx">3</span>
+<span><span class="stage-title">旋转</span><span class="stage-sub">Φ, Ω, K · 模型轴转到地面轴</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+<button class="stage-row" type="button" data-stage="4">
+<span class="stage-idx">4</span>
+<span><span class="stage-title">缩放</span><span class="stage-sub">λ · 模型单位 → 米</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+<button class="stage-row" type="button" data-stage="5">
+<span class="stage-idx">5</span>
+<span><span class="stage-title">联立迭代</span><span class="stage-sub">Aδ − l · 法方程 · 7 参数同时改正</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+<button class="stage-row" type="button" data-stage="6">
+<span class="stage-idx">6</span>
+<span><span class="stage-title">成果检核</span><span class="stage-sub">残差 → 0 · 检查点 · 地面坐标</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+</div>
+<div class="progress"><span id="stageProgress"></span></div>
+<p class="note">空格播放/暂停，→ 下一步，R 复位；拖动左侧场景旋转，滚轮缩放。阶段 2–4 把 7 个参数拆开看，阶段 5 再把它们放在同一个最小二乘系统里同时求解。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>实时参数</h2><span class="hint" id="paramState">初始近似</span></div>
+<div class="elem-grid">
+<div class="elem"><div class="k">λ 比例尺</div><div class="v" id="pLam">1.0000</div></div>
+<div class="elem"><div class="k">Φ 航向倾角</div><div class="v" id="pPhi">0.000°</div></div>
+<div class="elem"><div class="k">Ω 旁向倾角</div><div class="v" id="pOm">0.000°</div></div>
+<div class="elem"><div class="k">K 像片旋角</div><div class="v" id="pKap">0.000°</div></div>
+<div class="elem"><div class="k">ΔX 平移</div><div class="v" id="pTx">0.000<span class="u">m</span></div></div>
+<div class="elem"><div class="k">ΔY 平移</div><div class="v" id="pTy">0.000<span class="u">m</span></div></div>
+<div class="elem"><div class="k">ΔZ 平移</div><div class="v" id="pTz">0.000<span class="u">m</span></div></div>
+<div class="elem"><div class="k">残差 RMS</div><div class="v" id="pRms">—<span class="u">m</span></div></div>
+</div>
+<div class="readout-grid" style="margin-top:7px">
+<div class="ro"><div class="ro-label">方程数 / 未知数</div><div class="ro-val" id="pEq">10 / 7</div></div>
+<div class="ro"><div class="ro-label">多余观测</div><div class="ro-val green" id="pRed">3</div></div>
+<div class="ro"><div class="ro-label">最大残差</div><div class="ro-val red" id="pMax">—<small>m</small></div></div>
+<div class="ro"><div class="ro-label">迭代</div><div class="ro-val violet" id="pIter">0 / 0</div></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>当前误差方程</h2>
+<span class="eq-point">点
+<select id="eqPoint" aria-label="选择误差方程对应的控制点">
+<option value="0">A · 平高</option>
+<option value="1">B · 平高</option>
+<option value="2">D · 平高</option>
+<option value="3">C · 高程</option>
+</select>
+</span>
+</div>
+<div class="formula compact">
+<div class="live-eq" id="liveEq">—</div>
+</div>
+<p class="note" id="liveEqNote">列顺序：ΔX, ΔY, ΔZ, Δλ, ΔΦ, ΔΩ, ΔK；行对应 X / Y / Z 方程。高程点 C 只列 Z 行。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>迭代收敛</h2><span class="hint">残差 RMS / m</span></div>
+<div class="dhist" id="iterHistory"></div>
+<div class="chart-wrap"><canvas id="rmsChart" aria-label="绝对定向迭代残差收敛曲线"></canvas></div>
+<p class="note">阶段 5 从“粗定向”值出发，用高斯-牛顿迭代同时求 7 个改正数；残差 RMS 逐次下降，最后趋于 0。本页数据由同一组真值参数生成，所以多余观测的残差也趋于 0；实际观测有误差时残差不会为零，σ₀ 才有意义。若只有最少 7 个方程，残差会被“吸收”为零，不能据此估计精度。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>显示</h2><span class="hint">场景叠加层</span></div>
+<div class="toggle-grid">
+<label class="toggle"><input type="checkbox" id="tgdModel" checked>模型点 / 轴</label>
+<label class="toggle"><input type="checkbox" id="tgdGround" checked>地面控制点</label>
+<label class="toggle"><input type="checkbox" id="tgdControl" checked>控制点标注</label>
+<label class="toggle"><input type="checkbox" id="tgdResid" checked>残差向量</label>
+<label class="toggle"><input type="checkbox" id="tgdLabels" checked>文字标注</label>
+<label class="toggle"><input type="checkbox" id="tgdGrid" checked>地面网格</label>
+</div>
+</div>
+</section>
+<!-- ================= THEORY ================= -->
+<section class="tab-panel" data-panel="theory" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《立体像对 绝对定向.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、绝对定向是什么</h2><span class="live-tag">7 参数</span></div>
+<div class="callout blue"><b>定义：</b>将相对定向建立的立体模型进行<b>缩放、旋转、平移</b>，使其达到地面坐标系中的绝对位置和姿态，这一过程称为立体模型的绝对定向。它确定模型点在<b>地面摄影测量坐标系</b>中的坐标。</div>
+<p class="note">相对定向只恢复两张像片的相对位置与姿态，建立的模型比例尺任意、方位任意、原点任意。绝对定向利用已知地面控制点，把模型纳入地面坐标系；其数学模型是<b>三维空间相似变换</b>（7 参数 Helmert 变换）。</p>
+<p class="note"><b>λ 的单位：</b>若模型坐标与地面坐标都用米，λ 无量纲；若模型坐标是任意模型单位，λ 的单位是“米/模型单位”。本页把模型坐标视为任意单位，λ=2.0 表示 1 个模型单位对应 2 m。</p>
+<table class="compare">
+<thead><tr><th>参数</th><th>含义</th><th>作用</th><th>本例真值</th></tr></thead>
+<tbody>
+<tr><td><b>λ</b></td><td>比例尺因子</td><td>模型单位 → 米</td><td>2.0000</td></tr>
+<tr><td><b>Φ</b></td><td>航向倾角（绕 Y 轴）</td><td>模型前后俯仰</td><td>+7.000°</td></tr>
+<tr><td><b>Ω</b></td><td>旁向倾角（绕 X 轴）</td><td>模型左右侧滚</td><td>−5.000°</td></tr>
+<tr><td><b>K</b></td><td>像片旋角（绕 Z 轴）</td><td>模型平面旋转</td><td>+30.000°</td></tr>
+<tr><td><b>ΔX, ΔY, ΔZ</b></td><td>三个平移量</td><td>模型原点 → 地面原点</td><td>由重心确定</td></tr>
+</tbody>
+</table>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、空间相似变换</h2><span class="hint">基本方程</span></div>
+<div class="formula">
+<div class="eq center">
+<span class="matwrap"><span class="br l"></span><span class="vec"><span><i>X</i></span><span><i>Y</i></span><span><i>Z</i></span></span><span class="br r"></span></span>
+<span>=</span>
+<i>λ</i>
+<span class="matwrap"><span class="br l"></span><span class="mat">
+<span><i>a</i><sub>1</sub></span><span><i>a</i><sub>2</sub></span><span><i>a</i><sub>3</sub></span>
+<span><i>b</i><sub>1</sub></span><span><i>b</i><sub>2</sub></span><span><i>b</i><sub>3</sub></span>
+<span><i>c</i><sub>1</sub></span><span><i>c</i><sub>2</sub></span><span><i>c</i><sub>3</sub></span>
+</span><span class="br r"></span></span>
+<span class="matwrap"><span class="br l"></span><span class="vec"><span><i>U</i></span><span><i>V</i></span><span><i>W</i></span></span><span class="br r"></span></span>
+<span>+</span>
+<span class="matwrap"><span class="br l"></span><span class="vec"><span>Δ<i>X</i></span><span>Δ<i>Y</i></span><span>Δ<i>Z</i></span></span><span class="br r"></span></span>
+</div>
+<div class="eq center" style="margin-top:5px"><span class="lbl">简写</span>  <b>Q</b> = <i>λ</i> <b>R</b>(Φ,Ω,<i>K</i>) <b>P</b> + <b>T</b></div>
+<span class="tag">(1)</span>
+</div>
+<p class="note">式中 <b>P</b> = (<i>U</i>,<i>V</i>,<i>W</i>) 为模型点坐标；<b>Q</b> = (<i>X</i>,<i>Y</i>,<i>Z</i>) 为同一点的地面摄影测量坐标；<b>T</b> = (Δ<i>X</i>,Δ<i>Y</i>,Δ<i>Z</i>)。<b>R</b> 是正交旋转矩阵，<b>R</b><sup>T</sup><b>R</b> = <b>I</b>，det(<b>R</b>) = 1。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、旋转矩阵的展开</h2><span class="hint">Φ–Ω–K 顺序 · Y 轴为主轴</span></div>
+<div class="formula">
+<div class="eq center"><b>R</b> = <b>R</b><sub>Φ</sub> <b>R</b><sub>Ω</sub> <b>R</b><sub>K</sub></div>
+<div class="eq center" style="margin-top:5px">
+<span class="matwrap"><span class="br l"></span><span class="mat">
+<span>cosΦ cosK − sinΦ sinΩ sinK</span><span>−cosΦ sinK − sinΦ sinΩ cosK</span><span>−sinΦ cosΩ</span>
+<span>cosΩ sinK</span><span>cosΩ cosK</span><span>−sinΩ</span>
+<span>sinΦ cosK + cosΦ sinΩ sinK</span><span>−sinΦ sinK + cosΦ sinΩ cosK</span><span>cosΦ cosΩ</span>
+</span><span class="br r"></span></span>
+</div>
+<span class="tag">(2)</span>
+</div>
+<p class="note"><b>约定很重要：</b>本页采用摄影测量常用的 <b>Φ–Ω–K</b> 顺序（绕 Y、X、Z 轴依次旋转），与课件和国内教材一致。若改用其他转角系统，矩阵元素和偏导数会不同，不能直接套用。</p>
+<div class="callout"><b>小角近似：</b>当 Φ、Ω、K 都很小时，cos≈1、sin≈角值，<b>R</b> ≈ [[1,−K,−Φ],[K,1,−Ω],[Φ,Ω,1]]。这只是线性化的起点，不是最终公式；大角度时必须用精确 <b>R</b> 并迭代。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、几何意义：7 个自由度</h2><span class="hint">为什么是 3+3+1</span></div>
+<div class="two-col">
+<div class="mini-card"><b>3 个平移</b>ΔX、ΔY、ΔZ 决定模型原点在地面坐标系中的位置。</div>
+<div class="mini-card"><b>3 个旋转</b>Φ、Ω、K 决定模型三个坐标轴的方向。</div>
+<div class="mini-card"><b>1 个比例尺</b>λ 决定模型的大小；相对定向的 Bx 任意，所以 λ 必须由地面控制点确定。</div>
+<div class="mini-card"><b>不改变形状</b>相似变换保持角度和距离比不变；变换后模型与地面模型相似。</div>
+</div>
+<div class="callout violet"><b>为什么最少是 2 平高 + 1 高程？</b>两个平高点给出 2×3=6 个坐标方程，还差 1 个；一个高程点再给出 1 个 Z 方程，合计 7 个，正好等于 7 个未知数。几何上，两个平高点确定一条空间基线；绕这条基线还剩 1 个旋转自由度，第 3 个不共线的高程点把它固定住。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、与相对定向的衔接</h2><span class="hint">先相对，后绝对</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>相对定向：</b>用同名像点消除上下视差，恢复两张像片的相对位置和姿态，建立与地面相似的立体模型。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>前方交会：</b>由同名光线交会，得到模型点在像空间辅助坐标系中的坐标 (<i>U</i>,<i>V</i>,<i>W</i>)。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>绝对定向：</b>用地面控制点的两套坐标，解 7 个参数，把 (<i>U</i>,<i>V</i>,<i>W</i>) 变换为地面坐标 (<i>X</i>,<i>Y</i>,<i>Z</i>)。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>成果：</b>所有模型点（包括加密点）都可以按同一组 7 参数变换到地面坐标系。</span></div>
+</div>
+<div class="callout green"><b>一句话：</b>相对定向回答“两张像片怎么组成一个模型”，绝对定向回答“这个模型在地面上的哪里、多大、朝哪个方向”。</div>
+</div>
+</section>
+<!-- ================= CORRESPOND ================= -->
+<section class="tab-panel" data-panel="correspond" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《立体像对 绝对定向.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、什么叫“对应”</h2><span class="live-tag">同名点</span></div>
+<div class="callout blue"><b>对应 = 同一个地面点在两套坐标中的坐标。</b>一套是相对定向 + 前方交会得到的模型坐标 (<i>U</i>,<i>V</i>,<i>W</i>)；另一套是外业控制测量得到的地面坐标 (<i>X</i>,<i>Y</i>,<i>Z</i>)。点号必须一一对应，不能张冠李戴。</div>
+<div class="two-col" style="margin-top:8px">
+<div class="mini-card"><b>模型坐标 P</b>来自像点量测、相对定向、前方交会；单位是模型单位，比例尺和方位任意。</div>
+<div class="mini-card"><b>地面坐标 Q</b>来自控制测量/GNSS/全站仪；单位是米，已归算到同一投影带和高程基准。</div>
+</div>
+<p class="note">绝对定向不是“把两张像片拼在一起”，而是求一个三维相似变换，使所有控制点的模型坐标变换后与地面坐标在最小二乘意义下最接近。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、控制点类型与方程数</h2><span class="hint">最关键的一张表</span></div>
+<table class="compare">
+<thead><tr><th>类型</th><th>已知坐标</th><th>每个点方程数</th><th>说明</th></tr></thead>
+<tbody>
+<tr class="hl-row"><td><b>平高点</b></td><td>X, Y, Z</td><td><b>3</b></td><td>平面位置 + 高程都已知，可列 X、Y、Z 三行</td></tr>
+<tr><td><b>高程点</b></td><td>仅 Z</td><td><b>1</b></td><td>只列 Z 行；平面位置不参与解算</td></tr>
+<tr><td><b>检查点</b></td><td>X, Y, Z</td><td>0</td><td>不参与解算，用于独立检核</td></tr>
+</tbody>
+</table>
+<div class="formula compact" style="margin-top:8px">
+<div class="eq center"><span class="hl">2 个平高 × 3 + 1 个高程 × 1 = 6 + 1 = 7 = 未知数个数</span></div>
+</div>
+<p class="note">这就是“最少 2 个平高点 + 1 个高程点”的来历。也可以布设 3 个平高点（9 个方程）、2 平高 + 2 高程（8 个方程）等；方程数 ≥ 7 且系数矩阵满秩，才能解出 7 个参数。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、最少方案的几何解释</h2><span class="hint">基线 + 绕基线的旋转</span></div>
+<div class="diagram" aria-label="两个平高点确定基线，一个高程点固定绕基线旋转">
+<svg viewbox="0 0 360 170" role="img">
+<defs>
+<lineargradient id="baseGrad" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#fbbf24"></stop><stop offset="1" stop-color="#fde68a"></stop>
+</lineargradient>
+</defs>
+<line x1="30" y1="130" x2="330" y2="130" stroke="rgba(148,190,255,.12)" stroke-width="1"></line>
+<line x1="70" y1="145" x2="70" y2="30" stroke="rgba(148,190,255,.12)" stroke-width="1"></line>
+<line x1="70" y1="95" x2="300" y2="95" stroke="url(#baseGrad)" stroke-width="2.2"></line>
+<text x="185" y="88" fill="#fde68a" font-size="9" text-anchor="middle">两个平高点确定空间基线</text>
+<circle cx="70" cy="95" r="7" fill="#fbbf24" stroke="#fde68a" stroke-width="1"></circle>
+<circle cx="300" cy="95" r="7" fill="#fbbf24" stroke="#fde68a" stroke-width="1"></circle>
+<text x="70" y="116" fill="#fde68a" font-size="9" text-anchor="middle">A</text>
+<text x="300" y="116" fill="#fde68a" font-size="9" text-anchor="middle">B</text>
+<ellipse cx="185" cy="95" rx="73" ry="26" fill="none" stroke="rgba(167,139,250,.55)" stroke-width="1.3" stroke-dasharray="4 4" transform="rotate(-12 185 95)"></ellipse>
+<path d="M185 95 L250 74" stroke="rgba(167,139,250,.8)" stroke-width="1.3"></path>
+<circle cx="250" cy="74" r="5.5" fill="none" stroke="#a78bfa" stroke-width="1.6"></circle>
+<circle cx="250" cy="74" r="1.8" fill="#a78bfa"></circle>
+<text x="258" y="70" fill="#c4b5fd" font-size="9">C 高程</text>
+<text x="180" y="145" fill="#647691" font-size="8.5" text-anchor="middle">绕基线还剩 1 个旋转自由度；C 的 Z 方程把它固定</text>
+<path d="M160 95 A25 18 0 0 1 205 91" fill="none" stroke="rgba(167,139,250,.7)" stroke-width="1.2" marker-end="url(#arrowMini)"></path>
+<defs><marker id="arrowMini" markerwidth="5" markerheight="5" refx="4" refy="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5 Z" fill="#a78bfa"></path></marker></defs>
+</svg>
+</div>
+<p class="note">只有 2 个平高点时，6 个方程少于 7 个未知数，解不唯一；几何上表现为模型可以绕 A–B 基线“翻滚”而不改变 A、B 的坐标。加一个不共线的高程点 C，只给 1 个 Z 方程，就足以消除这个自由度。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、本页示例数据</h2><span class="hint">局部地面坐标 / m</span></div>
+<table class="mini-table">
+<thead><tr><th>点</th><th>类型</th><th>模型 (U,V,W)</th><th>地面 (X,Y,Z)</th><th>方程</th></tr></thead>
+<tbody>
+<tr><td><b>A</b></td><td><span class="badge full">平高</span></td><td class="mono">−50.00, 0.00, 8.00</td><td class="mono">30.00, 80.00, 12.00</td><td>3</td></tr>
+<tr><td><b>B</b></td><td><span class="badge full">平高</span></td><td class="mono">−10.00, −10.00, 6.00</td><td class="mono">109.42, 102.25, 15.75</td><td>3</td></tr>
+<tr><td><b>D</b></td><td><span class="badge full">平高</span></td><td class="mono">−15.00, 20.00, 10.00</td><td class="mono">70.57, 149.73, 14.88</td><td>3</td></tr>
+<tr><td><b>C</b></td><td><span class="badge elev">高程</span></td><td class="mono">−30.00, 25.00, 3.50</td><td class="mono">— , — , −1.20</td><td>1</td></tr>
+<tr><td><b>E</b></td><td><span class="badge check">检查</span></td><td class="mono">−45.00, −20.00, 4.50</td><td class="mono">58.98, 49.86, 11.14</td><td>0</td></tr>
+</tbody>
+</table>
+<p class="note">表中“地面”列是局部地面坐标 (<i>X</i>,<i>Y</i>,<i>Z</i>)；加地理参考原点后得到 <b>E = 500000 + X</b>、<b>N = 3000000 + Y</b>、<b>H = 50 + Z</b>。D 是多余平高点，用来演示最小二乘和多余观测；E 是独立检查点，不参与解算。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、布点要求</h2><span class="hint">不仅要“够”，还要“稳”</span></div>
+<ul class="cond-list">
+<li class="cond"><span class="n">1</span><span><b>不能共线：</b>2 平高 + 1 高程的三个点不能位于同一直线上，否则绕基线的旋转仍不可定，法方程奇异。</span></li>
+<li class="cond"><span class="n">2</span><span><b>分布要散：</b>控制点应覆盖模型四角或周边，避免集中在中心；离重心越远，对角度和比例尺的控制越强。</span></li>
+<li class="cond"><span class="n">3</span><span><b>高程点要有代表性：</b>高程点应布设在模型范围内，避免全部在高处或低处；否则高程平移和比例尺容易相关。</span></li>
+<li class="cond"><span class="n">4</span><span><b>多余观测：</b>生产上通常布设 4 个或更多平高控制点，用最小二乘平差，并能计算 σ₀、发现粗差。</span></li>
+<li class="cond"><span class="n">5</span><span><b>独立检查：</b>留 1–2 个不参与解算的检查点，变换后比较其地面坐标，作为外符合精度。</span></li>
+</ul>
+</div>
+</section>
+<!-- ================= EQUATION ================= -->
+<section class="tab-panel" data-panel="equation" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《立体像对 绝对定向.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、基本方程</h2><span class="live-tag">7 未知数</span></div>
+<div class="formula">
+<div class="eq center"><b>Q</b><sub><i>i</i></sub> = <i>λ</i> <b>R</b> <b>P</b><sub><i>i</i></sub> + <b>T</b></div>
+<div class="eq center" style="margin-top:5px"><b>T</b> = (Δ<i>X</i>, Δ<i>Y</i>, Δ<i>Z</i>)<sup>T</sup> ,  <b>P</b><sub><i>i</i></sub> = (<i>U</i><sub><i>i</i></sub>, <i>V</i><sub><i>i</i></sub>, <i>W</i><sub><i>i</i></sub>)<sup>T</sup></div>
+<span class="tag">(3)</span>
+</div>
+<p class="note">对每个控制点，按上式算出模型预测的地面坐标 <b>Q</b><sub><i>i</i></sub><sup>0</sup>；与实测地面坐标 <b>Q</b><sub><i>i</i></sub> 比较，得到常数项 <b>l</b><sub><i>i</i></sub> = <b>Q</b><sub><i>i</i></sub> − <b>Q</b><sub><i>i</i></sub><sup>0</sup>。未知数是 7 个改正数，不是 7 个坐标本身。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、分量形式</h2><span class="hint">方向余弦展开</span></div>
+<div class="formula">
+<div class="eq"><i>X</i> = <i>λ</i>(<i>a</i><sub>1</sub><i>U</i> + <i>a</i><sub>2</sub><i>V</i> + <i>a</i><sub>3</sub><i>W</i>) + Δ<i>X</i></div>
+<div class="eq"><i>Y</i> = <i>λ</i>(<i>b</i><sub>1</sub><i>U</i> + <i>b</i><sub>2</sub><i>V</i> + <i>b</i><sub>3</sub><i>W</i>) + Δ<i>Y</i></div>
+<div class="eq"><i>Z</i> = <i>λ</i>(<i>c</i><sub>1</sub><i>U</i> + <i>c</i><sub>2</sub><i>V</i> + <i>c</i><sub>3</sub><i>W</i>) + Δ<i>Z</i></div>
+<span class="tag">(4)</span>
+</div>
+<p class="note"><i>a</i><sub>1</sub>…<i>c</i><sub>3</sub> 是旋转矩阵 <b>R</b> 的 9 个方向余弦，由 Φ、Ω、K 唯一确定，且只有 3 个独立。它们不是 9 个独立未知数。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、线性化：怎么列误差方程</h2><span class="hint">泰勒展开取一次项</span></div>
+<div class="formula">
+<div class="eq"><b>F</b>(<b>x</b>) = <b>F</b><sub>0</sub> + <b>A</b> δ<b>x</b> + …</div>
+<div class="eq" style="margin-top:4px"><b>v</b> = <b>A</b> δ<b>x</b> − <b>l</b> ,  <b>l</b> = <b>Q</b><sub>obs</sub> − <b>F</b><sub>0</sub></div>
+<div class="eq" style="margin-top:4px">δ<b>x</b> = [Δ<i>X</i>, Δ<i>Y</i>, Δ<i>Z</i>, Δ<i>λ</i>, ΔΦ, ΔΩ, Δ<i>K</i>]<sup>T</sup></div>
+<span class="tag">(5)</span>
+</div>
+<p class="note"><b>v</b> 是残差向量，<b>A</b> 是 3×7 的系数矩阵（每个平高点），<b>l</b> 是“实测 − 计算”的常数项。未知数顺序全页统一为：先 3 个平移，再 1 个比例尺，再 3 个角元素。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、偏导数</h2><span class="hint">一般形式与初始近似</span></div>
+<div class="formula">
+<div class="eq">∂<b>F</b>/∂Δ<i>X</i> = (1,0,0)<sup>T</sup> ,  ∂<b>F</b>/∂Δ<i>Y</i> = (0,1,0)<sup>T</sup> ,  ∂<b>F</b>/∂Δ<i>Z</i> = (0,0,1)<sup>T</sup></div>
+<div class="eq" style="margin-top:4px">∂<b>F</b>/∂<i>λ</i> = <b>R</b><b>P</b> = <b>P</b>′</div>
+<div class="eq" style="margin-top:4px">∂<b>F</b>/∂Φ = <i>λ</i> <b>S</b><sub>Φ</sub> <b>P</b>′ ,  ∂<b>F</b>/∂Ω = <i>λ</i> <b>R</b><sub>Φ</sub> <b>S</b><sub>Ω</sub> <b>R</b><sub>Φ</sub><sup>T</sup> <b>P</b>′</div>
+<div class="eq" style="margin-top:4px">∂<b>F</b>/∂<i>K</i> = <i>λ</i> <b>R</b><sub>Φ</sub> <b>R</b><sub>Ω</sub> <b>S</b><sub><i>K</i></sub> <b>R</b><sub>Ω</sub><sup>T</sup> <b>R</b><sub>Φ</sub><sup>T</sup> <b>P</b>′</div>
+<span class="tag">(6)</span>
+</div>
+<div class="formula compact" style="margin-top:7px">
+<div class="eq center"><b>S</b><sub>Φ</sub> = [[0,0,−1],[0,0,0],[1,0,0]]</div>
+<div class="eq center"><b>S</b><sub>Ω</sub> = [[0,0,0],[0,0,−1],[0,1,0]]</div>
+<div class="eq center"><b>S</b><sub><i>K</i></sub> = [[0,−1,0],[1,0,0],[0,0,0]]</div>
+</div>
+<p class="note"><b>P</b>′ = <b>R</b><b>P</b>。这三个 <b>S</b> 矩阵是“瞬时旋转轴”的叉乘矩阵；用它们可以把偏导数写得紧凑，也便于编程。初始近似 Φ=Ω=K=0 时，<b>R</b>=<b>I</b>，<b>P</b>′=<b>P</b>，于是得到下面非常简单的 <b>A</b>。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、初始近似下的 A 矩阵</h2><span class="hint">λ=1, Φ=Ω=K=0</span></div>
+<div class="formula compact">
+<div class="eq center">
+<span class="matwrap"><span class="br l"></span><span class="mat seven">
+<span>1</span><span>0</span><span>0</span><span><i>U</i></span><span>−<i>W</i></span><span>0</span><span>−<i>V</i></span>
+<span>0</span><span>1</span><span>0</span><span><i>V</i></span><span>0</span><span>−<i>W</i></span><span><i>U</i></span>
+<span>0</span><span>0</span><span>1</span><span><i>W</i></span><span><i>U</i></span><span><i>V</i></span><span>0</span>
+</span><span class="br r"></span></span>
+</div>
+<div class="eq center" style="margin-top:4px"><span class="lbl">列：</span>Δ<i>X</i>  Δ<i>Y</i>  Δ<i>Z</i>  Δ<i>λ</i>  ΔΦ  ΔΩ  Δ<i>K</i></div>
+<span class="tag">(7)</span>
+</div>
+<div class="formula" style="margin-top:7px">
+<div class="eq"><i>v</i><sub><i>X</i></sub> = Δ<i>X</i> + <i>U</i> Δ<i>λ</i> − <i>W</i> ΔΦ − <i>V</i> Δ<i>K</i> − <i>l</i><sub><i>X</i></sub></div>
+<div class="eq"><i>v</i><sub><i>Y</i></sub> = Δ<i>Y</i> + <i>V</i> Δ<i>λ</i> − <i>W</i> ΔΩ + <i>U</i> Δ<i>K</i> − <i>l</i><sub><i>Y</i></sub></div>
+<div class="eq"><i>v</i><sub><i>Z</i></sub> = Δ<i>Z</i> + <i>W</i> Δ<i>λ</i> + <i>U</i> ΔΦ + <i>V</i> ΔΩ − <i>l</i><sub><i>Z</i></sub></div>
+<span class="tag">(8)</span>
+</div>
+<p class="note">这就是课本上最常用的“绝对定向误差方程”。它把非线性相似变换在初始值附近化成 7 个改正数的线性方程；每个平高点贡献 3 行，高程点只贡献第 3 行。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>六、代入点 A 的数值</h2><span class="hint">怎么“列”出来</span></div>
+<div class="formula compact">
+<div class="eq">U=−50, V=0, W=8，初始 λ=1，Φ=Ω=K=0：</div>
+<div class="eq" style="margin-top:4px"><i>v</i><sub><i>X</i></sub> = Δ<i>X</i> − 50Δ<i>λ</i> − 8ΔΦ − <i>l</i><sub><i>X</i></sub></div>
+<div class="eq"><i>v</i><sub><i>Y</i></sub> = Δ<i>Y</i> − 8ΔΩ − 50Δ<i>K</i> − <i>l</i><sub><i>Y</i></sub></div>
+<div class="eq"><i>v</i><sub><i>Z</i></sub> = Δ<i>Z</i> + 8Δ<i>λ</i> − 50ΔΦ − <i>l</i><sub><i>Z</i></sub></div>
+</div>
+<p class="note">若点 C 是高程点，只写第 3 行：<i>v</i><sub><i>Z</i></sub> = Δ<i>Z</i> + 3.5Δ<i>λ</i> − 30ΔΦ + 25ΔΩ − <i>l</i><sub><i>Z</i></sub>。注意：高程点的 <i>U</i>、<i>V</i> 仍然进入系数，但它的 X、Y 观测方程不列，所以不会约束平面位置。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>七、法方程与求解</h2><span class="hint">最小二乘</span></div>
+<div class="formula">
+<div class="eq center"><b>N</b> δ<b>x</b> = <b>w</b> ,  <b>N</b> = <b>A</b><sup>T</sup><b>P</b><b>A</b> ,  <b>w</b> = <b>A</b><sup>T</sup><b>P</b><b>l</b></div>
+<div class="eq center" style="margin-top:4px">δ<b>x</b> = (<b>A</b><sup>T</sup><b>P</b><b>A</b>)<sup>−1</sup> <b>A</b><sup>T</sup><b>P</b><b>l</b></div>
+<div class="eq center" style="margin-top:4px"><b>x</b><sub>new</sub> = <b>x</b><sub>old</sub> + δ<b>x</b></div>
+<span class="tag">(9)</span>
+</div>
+<p class="note"><b>P</b> 是权矩阵。若各坐标等精度，取 <b>P</b>=<b>I</b>；若 X、Y、Z 精度不同，取对角权阵。方程数多于 7 时，最小二乘自动分配残差；等于 7 时，残差被完全吸收，没有多余观测。</p>
+</div>
+</section>
+<!-- ================= SOLVE ================= -->
+<section class="tab-panel" data-panel="solve" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《立体像对 绝对定向.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、解算流程</h2><span class="live-tag">迭代 7 步</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>取两套坐标：</b>控制点的模型坐标 (<i>U</i>,<i>V</i>,<i>W</i>) 与地面坐标 (<i>X</i>,<i>Y</i>,<i>Z</i>)，按点号一一对应。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>定初值：</b>常取 λ=1、Φ=Ω=K=0、ΔX=ΔY=ΔZ=0；若模型与地面方位差较大，先用两个平高点粗估 λ、K 和平移。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>重心化：</b>分别计算模型点和地面点的重心，坐标减去重心，减少大数相减的有效位损失。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>列误差方程：</b>逐点计算 <b>A</b><sub><i>i</i></sub>、<b>l</b><sub><i>i</i></sub>；平高点 3 行，高程点 1 行。</span></div>
+<div class="flow-step"><span class="dot">5</span><span><b>法方程：</b>组成 <b>N</b>=<b>A</b><sup>T</sup><b>PA</b>、<b>w</b>=<b>A</b><sup>T</sup><b>Pl</b>，解 δ<b>x</b>=<b>N</b><sup>−1</sup><b>w</b>。</span></div>
+<div class="flow-step"><span class="dot">6</span><span><b>更新：</b>λ←λ+Δλ，Φ←Φ+ΔΦ，…，ΔX←ΔX+ΔΔX；用新值重算 <b>R</b>、<b>A</b>、<b>l</b>。</span></div>
+<div class="flow-step"><span class="dot">7</span><span><b>判断：</b>改正数足够小（如角度 &lt; 3×10<sup>−5</sup> rad、平移 &lt; 10<sup>−4</sup> m）或残差 RMS 不再下降时停止；否则回到第 4 步。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、重心化：为什么要做</h2><span class="hint">数值稳定 + 法方程简化</span></div>
+<div class="formula">
+<div class="eq center"><i>P</i><sub><i>g</i></sub> = <span class="frac"><span class="num">1</span><span class="den"><i>n</i></span></span> Σ <i>P</i><sub><i>i</i></sub> ,  <i>Q</i><sub><i>g</i></sub> = <span class="frac"><span class="num">1</span><span class="den"><i>n</i></span></span> Σ <i>Q</i><sub><i>i</i></sub></div>
+<div class="eq center" style="margin-top:4px"><span style="text-decoration:overline"><i>P</i></span><sub><i>i</i></sub> = <i>P</i><sub><i>i</i></sub> − <i>P</i><sub><i>g</i></sub> ,  <span style="text-decoration:overline"><i>Q</i></span><sub><i>i</i></sub> = <i>Q</i><sub><i>i</i></sub> − <i>Q</i><sub><i>g</i></sub></div>
+<div class="eq center" style="margin-top:4px"><span style="text-decoration:overline"><b>Q</b></span> = <i>λ</i> <b>R</b> <span style="text-decoration:overline"><b>P</b></span></div>
+<span class="tag">(10)</span>
+</div>
+<p class="note">重心化后，Σ<span style="text-decoration:overline"><i>U</i></span> = Σ<span style="text-decoration:overline"><i>V</i></span> = Σ<span style="text-decoration:overline"><i>W</i></span> = 0。于是法方程中平移与其它未知数的交叉项全部为零，<b>平移、比例尺、角元素可以分开求解</b>。解完后再加回重心：<b>T</b> = <i>Q</i><sub><i>g</i></sub> − <i>λ</i> <b>R</b> <i>P</i><sub><i>g</i></sub>。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、重心化后的法方程结构</h2><span class="hint">一次近似</span></div>
+<div class="formula compact">
+<div class="eq center">
+<span class="matwrap"><span class="br l"></span><span class="mat seven">
+<span><i>n</i><sub>x</sub></span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span>
+<span>0</span><span><i>n</i><sub>y</sub></span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span>
+<span>0</span><span>0</span><span><i>n</i><sub>z</sub></span><span>0</span><span>0</span><span>0</span><span>0</span>
+<span>0</span><span>0</span><span>0</span><span><i>N</i><sub>λλ</sub></span><span>0</span><span>0</span><span>0</span>
+<span>0</span><span>0</span><span>0</span><span>0</span><span><i>N</i><sub>ΦΦ</sub></span><span><i>N</i><sub>ΦΩ</sub></span><span><i>N</i><sub>Φ<i>K</i></sub></span>
+<span>0</span><span>0</span><span>0</span><span>0</span><span><i>N</i><sub>ΦΩ</sub></span><span><i>N</i><sub>ΩΩ</sub></span><span><i>N</i><sub>Ω<i>K</i></sub></span>
+<span>0</span><span>0</span><span>0</span><span>0</span><span><i>N</i><sub>Φ<i>K</i></sub></span><span><i>N</i><sub>Ω<i>K</i></sub></span><span><i>N</i><sub><i>KK</i></sub></span>
+</span><span class="br r"></span></span>
+</div>
+<div class="eq center" style="margin-top:4px"><span class="lbl">未知数顺序：</span>Δ<i>X</i>, Δ<i>Y</i>, Δ<i>Z</i>, Δ<i>λ</i>, ΔΦ, ΔΩ, Δ<i>K</i></div>
+</div>
+<p class="note">这里把 A 矩阵中的 <i>U</i>,<i>V</i>,<i>W</i> 换成了重心化坐标 <span style="text-decoration:overline"><i>U</i></span>,<span style="text-decoration:overline"><i>V</i></span>,<span style="text-decoration:overline"><i>W</i></span>。因为 Σ<span style="text-decoration:overline"><i>U</i></span>=Σ<span style="text-decoration:overline"><i>V</i></span>=Σ<span style="text-decoration:overline"><i>W</i></span>=0，法方程中平移、λ、角元素之间的交叉项全部为零。</p>
+<div class="formula compact" style="margin-top:7px">
+<div class="eq">Δ<i>X</i> = Σ<i>l</i><sub><i>X</i></sub> / <i>n</i><sub>x</sub> ,  Δ<i>Y</i> = Σ<i>l</i><sub><i>Y</i></sub> / <i>n</i><sub>y</sub> ,  Δ<i>Z</i> = Σ<i>l</i><sub><i>Z</i></sub> / <i>n</i><sub>z</sub></div>
+<div class="eq" style="margin-top:4px">Δ<i>λ</i> = <span class="frac"><span class="num">Σ(<span style="text-decoration:overline"><i>U</i></span><i>l</i><sub><i>X</i></sub> + <span style="text-decoration:overline"><i>V</i></span><i>l</i><sub><i>Y</i></sub> + <span style="text-decoration:overline"><i>W</i></span><i>l</i><sub><i>Z</i></sub>)</span><span class="den">Σ(<span style="text-decoration:overline"><i>U</i></span><sup>2</sup> + <span style="text-decoration:overline"><i>V</i></span><sup>2</sup> + <span style="text-decoration:overline"><i>W</i></span><sup>2</sup>)</span></span></div>
+<div class="eq" style="margin-top:6px"><b>N</b><sub>angle</sub> <span class="matwrap"><span class="br l"></span><span class="vec"><span>ΔΦ</span><span>ΔΩ</span><span>Δ<i>K</i></span></span><span class="br r"></span></span> = <span class="matwrap"><span class="br l"></span><span class="vec"><span><i>w</i><sub>Φ</sub></span><span><i>w</i><sub>Ω</sub></span><span><i>w</i><sub><i>K</i></sub></span></span><span class="br r"></span></span></div>
+<div class="eq center" style="margin-top:4px"><b>N</b><sub>angle</sub> = <span class="matwrap"><span class="br l"></span><span class="mat">
+<span><i>N</i><sub>ΦΦ</sub></span><span><i>N</i><sub>ΦΩ</sub></span><span><i>N</i><sub>Φ<i>K</i></sub></span>
+<span><i>N</i><sub>ΦΩ</sub></span><span><i>N</i><sub>ΩΩ</sub></span><span><i>N</i><sub>Ω<i>K</i></sub></span>
+<span><i>N</i><sub>Φ<i>K</i></sub></span><span><i>N</i><sub>Ω<i>K</i></sub></span><span><i>N</i><sub><i>KK</i></sub></span>
+</span><span class="br r"></span></span></div>
+<div class="eq" style="margin-top:4px"><i>w</i><sub>Φ</sub> = Σ(<span style="text-decoration:overline"><i>U</i></span><i>l</i><sub><i>Z</i></sub> − <span style="text-decoration:overline"><i>W</i></span><i>l</i><sub><i>X</i></sub>)</div>
+<div class="eq"><i>w</i><sub>Ω</sub> = Σ(<span style="text-decoration:overline"><i>V</i></span><i>l</i><sub><i>Z</i></sub> − <span style="text-decoration:overline"><i>W</i></span><i>l</i><sub><i>Y</i></sub>)</div>
+<div class="eq"><i>w</i><sub><i>K</i></sub> = Σ(<span style="text-decoration:overline"><i>U</i></span><i>l</i><sub><i>Y</i></sub> − <span style="text-decoration:overline"><i>V</i></span><i>l</i><sub><i>X</i></sub>)</div>
+<span class="tag">(11)</span>
+</div>
+<p class="note">其中 <i>n</i><sub>x</sub>、<i>n</i><sub>y</sub> 是平高点的个数，<i>n</i><sub>z</sub> 是平高点 + 高程点的个数。高程点只进入 Z 方程，所以只影响 ΔZ，不影响 ΔX、ΔY。这个块状结构是“重心化”的最大好处。</p>
+<p class="note"><b>角度块元素：</b><i>N</i><sub>ΦΦ</sub>=Σ(<span style="text-decoration:overline"><i>W</i></span><sup>2</sup>+<span style="text-decoration:overline"><i>U</i></span><sup>2</sup>)，<i>N</i><sub>ΩΩ</sub>=Σ(<span style="text-decoration:overline"><i>W</i></span><sup>2</sup>+<span style="text-decoration:overline"><i>V</i></span><sup>2</sup>)，<i>N</i><sub><i>KK</i></sub>=Σ(<span style="text-decoration:overline"><i>U</i></span><sup>2</sup>+<span style="text-decoration:overline"><i>V</i></span><sup>2</sup>)；<i>N</i><sub>ΦΩ</sub>=Σ<span style="text-decoration:overline"><i>U</i></span><span style="text-decoration:overline"><i>V</i></span>，<i>N</i><sub>Φ<i>K</i></sub>=Σ<span style="text-decoration:overline"><i>W</i></span><span style="text-decoration:overline"><i>V</i></span>，<i>N</i><sub>Ω<i>K</i></sub>=−Σ<span style="text-decoration:overline"><i>U</i></span><span style="text-decoration:overline"><i>W</i></span>。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、本例迭代过程</h2><span class="hint">实时数据</span></div>
+<div class="chart-wrap"><canvas id="rmsChart2" aria-label="绝对定向迭代残差曲线"></canvas></div>
+<div class="dhist" id="iterHistory2"></div>
+<p class="note">阶段 5 的迭代从粗定向值开始，约 5 次改正后残差 RMS 从 3.80 m 降到 10<sup>−14</sup> m 量级（双精度舍入水平）。参数列中 λ、Φ、Ω、K、ΔX、ΔY、ΔZ 同时收敛到真值。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、求完 7 参数之后</h2><span class="hint">变换所有模型点</span></div>
+<div class="formula">
+<div class="eq center"><b>Q</b><sub><i>j</i></sub> = <i>λ</i> <b>R</b> <b>P</b><sub><i>j</i></sub> + <b>T</b> ,  <i>j</i> = 1,2,…,<i>m</i></div>
+<div class="eq center" style="margin-top:4px"><span class="lbl">逆变换</span>  <b>P</b><sub><i>j</i></sub> = <span class="frac"><span class="num">1</span><span class="den"><i>λ</i></span></span> <b>R</b><sup>T</sup>(<b>Q</b><sub><i>j</i></sub> − <b>T</b>)</div>
+<span class="tag">(12)</span>
+</div>
+<p class="note">求出 7 参数后，所有模型点（包括不参与定向的加密点和检查点）都用同一组参数变换。若需要大地坐标，再把地面摄影测量坐标做反投影/高程转换，得到经纬度和正常高。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>六、精度与检核</h2><span class="hint">多余观测才有 σ₀</span></div>
+<div class="formula">
+<div class="eq center">σ<sub>0</sub> = √( <span class="frac"><span class="num"><b>V</b><sup>T</sup><b>P</b><b>V</b></span><span class="den"><i>n</i><sub>eq</sub> − 7</span></span> ) ,  <i>m</i><sub><i>i</i></sub> = σ<sub>0</sub> √<i>Q</i><sub><i>ii</i></sub></div>
+<div class="eq center" style="margin-top:4px"><b>Q</b><sub><i>xx</i></sub> = (<b>A</b><sup>T</sup><b>P</b><b>A</b>)<sup>−1</sup></div>
+<span class="tag">(13)</span>
+</div>
+<div class="callout red"><b>注意：</b>最少控制点 2 平高 + 1 高程时，<i>n</i><sub>eq</sub>=7，分母为 0，<b>没有多余观测</b>，残差必然为零，σ₀ 无法估计。要评价精度，必须增加控制点或检查点。生产中常用 4 个以上平高点。</div>
+</div>
+</section>
+<!-- ================= GEO ================= -->
+<section class="tab-panel" data-panel="geo" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《立体像对 绝对定向.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、地理参考链</h2><span class="live-tag">从经纬度到模型</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>大地坐标：</b>控制点用 GNSS 测得 <i>B</i>（纬度）、<i>L</i>（经度）、<i>H</i>（高程）。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>投影：</b><i>B</i>、<i>L</i> 经高斯-克吕格投影（或 UTM）得到平面坐标 <i>E</i>、<i>N</i>；<i>H</i> 要统一为正常高或大地高。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>局部化：</b>减去测区原点 (<i>E</i><sub>0</sub>,<i>N</i><sub>0</sub>,<i>H</i><sub>0</sub>)，得到局部地面坐标 <i>X</i>=<i>E</i>−<i>E</i><sub>0</sub>、<i>Y</i>=<i>N</i>−<i>N</i><sub>0</sub>、<i>Z</i>=<i>H</i>−<i>H</i><sub>0</sub>。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>绝对定向：</b>模型 (<i>U</i>,<i>V</i>,<i>W</i>) 经 7 参数相似变换，得到局部地面坐标 (<i>X</i>,<i>Y</i>,<i>Z</i>)。</span></div>
+<div class="flow-step"><span class="dot">5</span><span><b>回代：</b>加上原点，得到 <i>E</i>、<i>N</i>、<i>H</i>；必要时反投影为 <i>B</i>、<i>L</i>。</span></div>
+</div>
+<div class="formula" style="margin-top:8px">
+<div class="eq center"><i>E</i> = <i>E</i><sub>0</sub> + <i>X</i> ,  <i>N</i> = <i>N</i><sub>0</sub> + <i>Y</i> ,  <i>H</i> = <i>H</i><sub>0</sub> + <i>Z</i></div>
+<div class="eq center" style="margin-top:4px"><span class="lbl">本页示例：</span><i>E</i><sub>0</sub>=500000 m，<i>N</i><sub>0</sub>=3000000 m，<i>H</i><sub>0</sub>=50 m</div>
+<span class="tag">(14)</span>
+</div>
+<p class="note">本页的三维场景使用局部坐标，避免 500000、3000000 这样的大数在显示和计算中损失有效位；公式本身与原点无关。表中同时给出局部坐标和加原点后的 E、N、H。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、地面摄影测量坐标系 vs 地面测量坐标系</h2><span class="hint">不要混用</span></div>
+<table class="compare">
+<thead><tr><th>坐标系</th><th>用途</th><th>特点</th></tr></thead>
+<tbody>
+<tr><td><b>地面摄影测量坐标系</b></td><td>绝对定向的直接目标</td><td>局部 Cartesian；原点在测区某点；三轴与模型辅助坐标系近似平行，便于小角线性化</td></tr>
+<tr><td><b>地面测量坐标系</b></td><td>控制测量、成果提交</td><td>国家/地方投影坐标系；E、N 含投影带号/假东；高程为正常高或大地高</td></tr>
+</tbody>
+</table>
+<p class="note">绝对定向的 7 参数相似变换是<b>两个 Cartesian 坐标系之间</b>的变换。它不负责投影、基准转换或 geoid 转换；这些必须在前一步完成。若直接把经纬度当成平面坐标代入，公式一定错。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、大坐标与重心化</h2><span class="hint">数值精度</span></div>
+<div class="callout blue"><b>为什么先减原点/重心？</b>地面坐标常有 10<sup>5</sup>–10<sup>6</sup> m 量级，而模型坐标只有几十米。直接列误差方程会出现“大数相减”，有效位损失；重心化后坐标变成几十米量级，法方程条件数更好，计算更稳定。</div>
+<div class="formula compact" style="margin-top:8px">
+<div class="eq center"><i>X</i><sub>local</sub> = <i>E</i> − <i>E</i><sub>0</sub> ,  <i>Y</i><sub>local</sub> = <i>N</i> − <i>N</i><sub>0</sub> ,  <i>Z</i><sub>local</sub> = <i>H</i> − <i>H</i><sub>0</sub></div>
+</div>
+<p class="note">重心化不是“换坐标系”，只是数值处理；最终成果要加回原点和重心。页面中的 λ、R、T 都是在局部坐标下求的，换原点不会改变 λ 和 R，只会改变 T。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、大角度怎么办</h2><span class="hint">初值很关键</span></div>
+<ul class="cond-list">
+<li class="cond"><span class="n">1</span><span><b>模型与地面近似平行：</b>λ≈1、Φ≈Ω≈K≈0，可直接用课本初值，迭代收敛快。</span></li>
+<li class="cond"><span class="n">2</span><span><b>存在平面旋转：</b>用两个平高点计算方位角差，粗估 <i>K</i><sub>0</sub>；用两点距离比粗估 <i>λ</i><sub>0</sub>。</span></li>
+<li class="cond"><span class="n">3</span><span><b>大角度/近景：</b>小角线性化可能不收敛；可用 SVD/四元数的闭合解法（Horn/Umeyama）先求初值，再用本页的线性化公式精化。</span></li>
+<li class="cond"><span class="n">4</span><span><b>检查旋转顺序：</b>Φ–Ω–K 与 ω–φ–κ 等系统的矩阵不同；初值和偏导数必须与所用矩阵一致。</span></li>
+</ul>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、大区域适用性</h2><span class="hint">局部相似，不是全局万能</span></div>
+<p class="note">7 参数相似变换假设两个坐标系都是 Cartesian、模型没有变形。单个立体像对/单模型的范围通常只有几百米到几公里，这个假设很好。若区域很大，地球曲率、投影变形、模型累积误差会使一个 7 参数变换不够；此时要做航带/区域网平差、非线性改正，或分区建模。绝对定向是“单模型纳入地面”的一步，不是整个区域网平差的全部。</p>
+<div class="callout"><b>高程基准：</b>控制点的 H 与模型点的 Z 必须采用同一高程基准。若控制点是正常高、模型交会得到的是大地高，二者相差 geoid 差距，会把系统性偏差带入 ΔZ 和 λ。工程上要先统一基准，或在平差中引入高程基准差参数。</div>
+</div>
+</section>
+<!-- ================= CONCLUSION ================= -->
+<section class="tab-panel" data-panel="conclusion" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《立体像对 绝对定向.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>必须记住的结论</h2><span class="live-tag">10 条</span></div>
+<div class="conc-list">
+<div class="conc"><span class="num">01</span><span><b>绝对定向 = 三维空间相似变换：</b><b>Q</b> = <i>λ</i><b>R</b><b>P</b> + <b>T</b>，共 7 个参数：λ、Φ、Ω、K、ΔX、ΔY、ΔZ。</span></div>
+<div class="conc"><span class="num">02</span><span><b>三个作用：</b>缩放（λ）、旋转（Φ、Ω、K）、平移（ΔX、ΔY、ΔZ）；变换保持形状相似，不改变角度和距离比。</span></div>
+<div class="conc"><span class="num">03</span><span><b>最少控制点：</b>2 个平高点 + 1 个高程点 = 2×3+1 = 7 个方程 = 7 个未知数；三个点不能共线。</span></div>
+<div class="conc"><span class="num">04</span><span><b>为什么：</b>两个平高点确定空间基线（6 个方程），还差 1 个；一个高程点补 1 个 Z 方程，并固定绕基线的旋转。</span></div>
+<div class="conc"><span class="num">05</span><span><b>误差方程：</b><b>v</b> = <b>A</b>δ<b>x</b> − <b>l</b>；平高点 3 行，高程点 1 行；未知数顺序为 ΔX、ΔY、ΔZ、Δλ、ΔΦ、ΔΩ、ΔK。</span></div>
+<div class="conc"><span class="num">06</span><span><b>初始近似下：</b>λ=1、Φ=Ω=K=0，<b>A</b> 的元素就是 <i>U</i>、<i>V</i>、<i>W</i> 的简单组合；这是课本误差方程的来源。</span></div>
+<div class="conc"><span class="num">07</span><span><b>解算：</b>δ<b>x</b> = (<b>A</b><sup>T</sup><b>PA</b>)<sup>−1</sup><b>A</b><sup>T</sup><b>Pl</b>；更新 7 参数，重算 <b>A</b>、<b>l</b>，迭代到改正数/残差足够小。</span></div>
+<div class="conc"><span class="num">08</span><span><b>重心化：</b>ΣŪ=ΣV̄=ΣW̄=0，法方程中平移、λ、角元素解耦；先解 4 个定向参数，再用 <b>T</b>=<i>Q</i><sub>g</sub>−<i>λ</i><b>R</b><i>P</i><sub>g</sub> 求平移。</span></div>
+<div class="conc"><span class="num">09</span><span><b>地理参考：</b>先把经纬度投影为 E、N，并统一高程基准，再减去局部原点；绝对定向只处理 Cartesian 相似变换，不处理投影/基准/geoid。</span></div>
+<div class="conc"><span class="num">10</span><span><b>精度：</b>最少 7 个方程没有多余观测，σ₀ 不可估；生产上要加多余控制点和检查点。σ₀=√(<b>V</b><sup>T</sup><b>PV</b>/(n<sub>eq</sub>−7))。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>一句话答辩</h2><span class="hint">把逻辑串起来</span></div>
+<div class="callout green"><b>相对定向</b>把两张像片组成一个比例尺、方位、原点都任意的三维模型；<b>绝对定向</b>用至少 2 个平高点和 1 个高程点，解 7 个参数的空间相似变换，把模型缩放、旋转、平移进地面坐标系。核心方程是 <b>Q</b>=<i>λ</i><b>R</b><b>P</b>+<b>T</b>，线性化后得到 <b>v</b>=<b>A</b>δ<b>x</b>−<b>l</b>，用法方程迭代求解；重心化让平移、比例尺和角元素解耦，最后把 7 参数代回，得到所有模型点的地面坐标。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>易错点</h2><span class="hint">考试/答辩常问</span></div>
+<div class="conc-list">
+<div class="conc"><span class="num">!</span><span><b>7 ≠ 6：</b>绝对定向是 7 个参数（3 平移 + 3 旋转 + 1 比例尺），不要与单张像片的 6 个外方位元素混淆。</span></div>
+<div class="conc"><span class="num">!</span><span><b>平高 vs 高程：</b>平高点有 X、Y、Z 三个已知量；高程点只有 Z。把高程点也列 X、Y 方程，会人为增加错误约束。</span></div>
+<div class="conc"><span class="num">!</span><span><b>方程数 ≠ 点数：</b>2 平高 + 1 高程是 3 个点、7 个方程；不是“3 个方程”。</span></div>
+<div class="conc"><span class="num">!</span><span><b>无多余观测：</b>恰好 7 个方程时，残差为零是“数学必然”，不代表精度高；要看检查点。</span></div>
+<div class="conc"><span class="num">!</span><span><b>角度单位：</b>公式里的 Φ、Ω、K 用弧度；面板显示用度。不要把度直接代入 sin/cos 或偏导数。</span></div>
+<div class="conc"><span class="num">!</span><span><b>旋转顺序：</b>Φ–Ω–K 与其它转角系统的矩阵不同；换系统必须重推 A 矩阵。</span></div>
+<div class="conc"><span class="num">!</span><span><b>坐标基准：</b>经纬度不能直接当平面坐标；正常高与大地高不能混用；不同投影带不能混用。</span></div>
+<div class="conc"><span class="num">!</span><span><b>重心化后忘了加回：</b>用重心化坐标解完参数后，计算地面坐标要加回 <i>Q</i><sub>g</sub>；否则整体平移错。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>公式速查</h2><span class="hint">一页带走</span></div>
+<div class="formula compact">
+<div class="eq"><b>Q</b> = <i>λ</i><b>R</b><b>P</b> + <b>T</b> ,  <b>T</b>=(ΔX,ΔY,ΔZ)<sup>T</sup></div>
+<div class="eq"><b>v</b> = <b>A</b>δ<b>x</b> − <b>l</b> ,  δ<b>x</b> = (<b>A</b><sup>T</sup><b>PA</b>)<sup>−1</sup><b>A</b><sup>T</sup><b>Pl</b></div>
+<div class="eq">2 平高 × 3 + 1 高程 × 1 = 7</div>
+<div class="eq">σ<sub>0</sub> = √(<b>V</b><sup>T</sup><b>PV</b>/(n<sub>eq</sub>−7))</div>
+</div>
+</div>
+</section>
+<!-- ================= SOURCES ================= -->
+<section class="tab-panel" data-panel="sources" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《立体像对 绝对定向.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>页面内数值自检</h2><span class="hint">运行时自动执行</span></div>
+<div id="selfTests"></div>
+<p class="note">自检在浏览器加载时执行：旋转矩阵正交性、相似变换距离比、7 参数反算、最少控制点秩、重心化解耦、检查点残差、法方程与高斯-牛顿一致性。任何一项失败都会在下方标红。</p>
+</div>
+</section>
+</div>
+</aside>
+</div>
+<script>(()=>{"use strict";const p=(t,e=document)=>e.querySelector(t),tt=(t,e=document)=>Array.from(e.querySelectorAll(t)),R=(t,e,o)=>Math.max(e,Math.min(o,t)),_=(t,e,o)=>t+(e-t)*o,zt=t=>t*t*(3-2*t),pt=t=>t*Math.PI/180,et=t=>t*180/Math.PI,w=(t,e=2)=>Number.isFinite(t)?t.toFixed(e):"—",I=(t,e=2)=>Number.isFinite(t)?(t>=0?"+":"")+t.toFixed(e):"—",G=t=>Math.abs(t)<1e-12?"0":t.toExponential(1),d={add:(t,e)=>[t[0]+e[0],t[1]+e[1],t[2]+e[2]],sub:(t,e)=>[t[0]-e[0],t[1]-e[1],t[2]-e[2]],mul:(t,e)=>[t[0]*e,t[1]*e,t[2]*e],dot:(t,e)=>t[0]*e[0]+t[1]*e[1]+t[2]*e[2],cross:(t,e)=>[t[1]*e[2]-t[2]*e[1],t[2]*e[0]-t[0]*e[2],t[0]*e[1]-t[1]*e[0]],norm:t=>Math.sqrt(t[0]*t[0]+t[1]*t[1]+t[2]*t[2]),unit:t=>{const e=Math.sqrt(t[0]*t[0]+t[1]*t[1]+t[2]*t[2])||1;return[t[0]/e,t[1]/e,t[2]/e]}},Ct=(t,e)=>[(t[0]+e[0])/2,(t[1]+e[1])/2,(t[2]+e[2])/2],Ot=t=>{const e=t.reduce((o,s)=>d.add(o,s),[0,0,0]);return d.mul(e,1/t.length)};function z(t,e,o){const s=Math.cos(t),n=Math.sin(t),a=Math.cos(e),i=Math.sin(e),r=Math.cos(o),l=Math.sin(o);return[[s*r-n*i*l,-s*l-n*i*r,-n*a],[a*l,a*r,-i],[n*r+s*i*l,-n*l+s*i*r,s*a]]}function X(t,e){return[t[0][0]*e[0]+t[0][1]*e[1]+t[0][2]*e[2],t[1][0]*e[0]+t[1][1]*e[1]+t[1][2]*e[2],t[2][0]*e[0]+t[2][1]*e[1]+t[2][2]*e[2]]}function Ie(t,e){return[t[0][0]*e[0]+t[1][0]*e[1]+t[2][0]*e[2],t[0][1]*e[0]+t[1][1]*e[1]+t[2][1]*e[2],t[0][2]*e[0]+t[1][2]*e[1]+t[2][2]*e[2]]}function Lt(t){return t[0][0]*(t[1][1]*t[2][2]-t[1][2]*t[2][1])-t[0][1]*(t[1][0]*t[2][2]-t[1][2]*t[2][0])+t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0])}function E(t,e){const o=z(e[4],e[5],e[6]),s=X(o,t);return[e[0]+e[3]*s[0],e[1]+e[3]*s[1],e[2]+e[3]*s[2]]}function st(t,e,o,s,n){return[t[0],t[1],t[2],e,o,s,n]}function ie(t,e){const o=e.length,s=t.map((n,a)=>[...n,e[a]]);for(let n=0;n<o;n++){let a=n;for(let r=n+1;r<o;r++)Math.abs(s[r][n])>Math.abs(s[a][n])&&(a=r);if(Math.abs(s[a][n])<1e-14)return null;[s[n],s[a]]=[s[a],s[n]];const i=s[n][n];for(let r=n;r<=o;r++)s[n][r]/=i;for(let r=0;r<o;r++){if(r===n)continue;const l=s[r][n];if(l)for(let h=n;h<=o;h++)s[r][h]-=l*s[n][h]}}return s.map(n=>n[o])}function Bt(t,e=1e-9){const o=t.map(i=>i.slice()),s=o.length,n=o[0].length;let a=0;for(let i=0;i<n&&a<s;i++){let r=a;for(let h=a+1;h<s;h++)Math.abs(o[h][i])>Math.abs(o[r][i])&&(r=h);if(Math.abs(o[r][i])<e)continue;[o[a],o[r]]=[o[r],o[a]];const l=o[a][i];for(let h=i;h<n;h++)o[a][h]/=l;for(let h=0;h<s;h++){if(h===a)continue;const b=o[h][i];if(b)for(let u=i;u<n;u++)o[h][u]-=b*o[a][u]}a++}return a}const _t=5e5,Yt=3e6,jt=50,y=[{id:"A",p:[-50,0,8],type:"full"},{id:"B",p:[-10,-10,6],type:"full"},{id:"D",p:[-15,20,10],type:"full"},{id:"C",p:[-30,25,3.5],type:"elev"},{id:"E",p:[-45,-20,4.5],type:"check"}],H=[pt(7),pt(-5),pt(30)],mt=2,Ft=z(H[0],H[1],H[2]),Ut=d.sub([30,80,12],d.mul(X(Ft,y[0].p),mt)),Z=st(Ut,mt,H[0],H[1],H[2]),T=y.map(t=>E(t.p,Z)),V=[{idx:0,label:"A",type:"full"},{idx:1,label:"B",type:"full"},{idx:2,label:"D",type:"full"},{idx:3,label:"C",type:"elev"}],K=4,Xt=[];for(const t of V){const e=t.type==="full"?[0,1,2]:[2];for(const o of e)Xt.push({idx:t.idx,k:o})}const Q=Xt.length,ct=Q-7,bt=V.filter(t=>t.type==="full").map(t=>t.idx),k=Ot(bt.map(t=>y[t].p)),x=Ot(bt.map(t=>T[t])),ft=[0,0,0,1,0,0,0],Y=H.map(t=>t*.92),kt=1.7,Ht=st(d.sub(x,k),1,0,0,0),re=st(d.sub(x,X(z(...Y),k)),1,...Y),Wt=st(d.sub(x,d.mul(X(z(...Y),k),kt)),kt,...Y);function yt(t,e){const o=[[1,0,0,0,0,0,0],[0,1,0,0,0,0,0],[0,0,1,0,0,0,0]],s=z(e[4],e[5],e[6]),n=X(s,t);for(let r=0;r<3;r++)o[r][3]=n[r];const a=E(t,e),i=1e-7;for(let r=0;r<3;r++){const l=e.slice();l[4+r]+=i;const h=E(t,l);for(let b=0;b<3;b++)o[b][4+r]=(h[b]-a[b])/i}return o}function Pt(t){const e=[],o=[];for(const s of V){const n=yt(y[s.idx].p,t),a=E(y[s.idx].p,t),i=s.type==="full"?[0,1,2]:[2];for(const r of i)e.push(n[r].slice()),o.push(T[s.idx][r]-a[r])}return{A:e,l:o}}function nt(t){let e=0,o=0,s=0;for(const n of V){const a=E(y[n.idx].p,t),i=n.type==="full"?[0,1,2]:[2];for(const r of i){const l=T[n.idx][r]-a[r];e+=l*l,o=Math.max(o,Math.abs(l)),s++}}return{rms:Math.sqrt(e/Math.max(1,s)),max:o,n:s}}function Rt(t,e=30){let o=t.slice(),s=nt(o);const n=[{p:o.slice(),...s,dmax:0}];for(let a=0;a<e;a++){const{A:i,l:r}=Pt(o),l=Array.from({length:7},()=>Array(7).fill(0)),h=Array(7).fill(0);for(let M=0;M<i.length;M++)for(let F=0;F<7;F++){h[F]+=i[M][F]*r[M];for(let U=0;U<7;U++)l[F][U]+=i[M][F]*i[M][U]}for(let M=0;M<7;M++)l[M][M]+=1e-12;const b=ie(l,h);if(!b)break;let u=null,m=1;for(let M=0;M<22;M++){const F=o.map(($e,Ae)=>$e+b[Ae]*m),U=nt(F);if((!u||U.rms<u.st.rms)&&(u={trial:F,st:U,step:m}),U.rms<s.rms*(1-1e-13)||U.rms<1e-15)break;m*=.5}if(!u)break;o=u.trial;const L=s.rms;s=u.st;const A=Math.max(...b.map(M=>Math.abs(M*u.step)));if(n.push({p:o.slice(),...s,dmax:A}),A<1e-10||Math.abs(L-s.rms)<1e-16)break}return{history:n,final:o,stats:n[n.length-1]}}const P=Rt(Wt,30),J=[{title:"两套坐标",state:"READY",text:"相对定向建立的是任意比例尺、任意方位、任意原点的模型；绝对定向用地面控制点把模型缩放、旋转、平移，纳入地面坐标系。"},{title:"同名对应",state:"CORRESPOND",text:"按点号把同一个地面点在模型中的坐标与地面坐标对应起来。平高点 A、B 各给 3 个方程，高程点 C 只给 1 个 Z 方程：2×3+1=7，正好等于 7 个未知数。"},{title:"平移",state:"TRANSLATE",text:"先把模型重心平移到地面重心：ΔX、ΔY、ΔZ 是三个平移参数。此时模型的姿态和大小还没变，控制点仍有明显的不符值。"},{title:"旋转",state:"ROTATE",text:"再绕重心旋转模型，使模型三个轴对准地面坐标轴。Φ、Ω、K 是三个旋转参数；旋转不改变模型形状，只改变方位。为保持重心在地面重心处，平移量会随 R 调整：T = Qg − λR Pg。"},{title:"缩放",state:"SCALE",text:"最后改变模型比例尺 λ，把模型单位换算成米。λ 由控制点间的距离比确定；相对定向的 Bx 只影响模型大小，所以 λ 必须由地面控制点求出。缩放同样绕重心进行，平移量随 λ 调整。"},{title:"联立迭代",state:"SOLVE",text:"实际解算不会真的分三步做，而是把 7 个参数放在同一个最小二乘系统里同时改正：列误差方程 v=Aδx−l，组成法方程，解出 δx，更新参数，再迭代。"},{title:"成果检核",state:"DONE",text:"残差趋于 0，模型与地面控制点重合；检查点 E 不参与解算，用来独立检核。7 参数确定后，所有模型点都可以变换为地面坐标。"}],f={tab:"demo",stage:0,t:0,playing:!1,speed:1,eqPoint:0,showModel:!0,showGround:!0,showControl:!0,showResid:!0,showLabels:!0,showGrid:!0},g={yaw:-.92,pitch:.46,dist:330,tYaw:-.92,tPitch:.46,tDist:330,target:[50,70,6],tTarget:[50,70,6],eye:[0,0,0],forward:[0,0,-1],right:[1,0,0],up:[0,1,0],focal:800};function ot(t,e=!1){const o={iso:{yaw:-.92,pitch:.46,dist:330,target:[50,70,6]},top:{yaw:-.92,pitch:1.36,dist:330,target:[50,70,6]},side:{yaw:-1.57,pitch:.18,dist:330,target:[50,70,6]},along:{yaw:0,pitch:.3,dist:330,target:[50,70,6]},reset:{yaw:-.92,pitch:.46,dist:330,target:[50,70,6]}},s=o[t]||o.iso;g.tYaw=s.yaw,g.tPitch=s.pitch,g.tDist=s.dist,g.tTarget=s.target.slice(),e&&(g.yaw=s.yaw,g.pitch=s.pitch,g.dist=s.dist,g.target=s.target.slice())}const q=p("#stage"),c=q.getContext("2d",{alpha:!1}),le=pt(36);let at=0,j=0,dt=1,S={left:0,top:0,width:900,height:800,cx:450,cy:400};function xt(t){if(!t)return null;const e=t.getBoundingClientRect(),o=Math.min(2,window.devicePixelRatio||1);t.width=Math.max(1,Math.round(e.width*o)),t.height=Math.max(1,Math.round(e.height*o));const s=t.getContext("2d");return s.setTransform(o,0,0,o,0,0),{ctx:s,w:e.width,h:e.height}}let qt=null,Nt=null;function Mt(){const t=q.getBoundingClientRect();at=t.width,j=t.height,dt=Math.min(2,window.devicePixelRatio||1),q.width=Math.max(1,Math.round(at*dt)),q.height=Math.max(1,Math.round(j*dt)),c.setTransform(dt,0,0,dt,0,0);const e=p(".scene-ui").getBoundingClientRect();S={left:e.left,top:e.top,width:Math.max(320,e.width),height:Math.max(260,e.height),cx:e.left+e.width/2,cy:e.top+e.height/2};const o=Math.min(S.height*.98,S.width*.92);g.focal=o/(2*Math.tan(le/2));const s=p("#rmsChart");s&&s.offsetParent!==null&&(qt=xt(s));const n=p("#rmsChart2");n&&n.offsetParent!==null&&(Nt=xt(n))}function ce(t){const e=1-Math.exp(-t*.008);g.yaw+=(g.tYaw-g.yaw)*e,g.pitch+=(g.tPitch-g.pitch)*e,g.dist+=(g.tDist-g.dist)*e,g.target=g.target.map((a,i)=>a+(g.tTarget[i]-a)*e),g.pitch=R(g.pitch,-1.42,1.42);const o=Math.cos(g.pitch),s=Math.sin(g.pitch);g.eye=[g.target[0]+g.dist*o*Math.sin(g.yaw),g.target[1]+g.dist*o*Math.cos(g.yaw),g.target[2]+g.dist*s],g.forward=d.unit(d.sub(g.target,g.eye));let n=d.cross(g.forward,[0,0,1]);d.norm(n)<1e-7&&(n=[1,0,0]),g.right=d.unit(n),g.up=d.cross(g.right,g.forward)}function O(t){const e=d.sub(t,g.eye),o=d.dot(e,g.right),s=d.dot(e,g.up),n=d.dot(e,g.forward);if(n<4)return null;const a=g.focal/n;return{x:S.cx+o*a,y:S.cy-s*a,z:n,s:a}}let ht=[],it=[];function rt(t,e){ht.push({z:t,fn:e})}function C(t,e,o,s=1,n=null,a=1,i=null){const r=O(t),l=O(e);if(!r||!l)return;const h=i??(r.z+l.z)/2;rt(h,()=>{c.save(),c.globalAlpha=a,c.strokeStyle=o,c.lineWidth=s,n&&c.setLineDash(n),c.beginPath(),c.moveTo(r.x,r.y),c.lineTo(l.x,l.y),c.stroke(),c.restore()})}function $t(t,e=null,o=null,s=1,n=1,a=null){const i=t.map(O);if(i.some(l=>!l))return;const r=a??i.reduce((l,h)=>l+h.z,0)/i.length;rt(r,()=>{c.save(),c.globalAlpha=n,c.beginPath(),c.moveTo(i[0].x,i[0].y);for(let l=1;l<i.length;l++)c.lineTo(i[l].x,i[l].y);c.closePath(),e&&(c.fillStyle=e,c.fill()),o&&(c.strokeStyle=o,c.lineWidth=s,c.stroke()),c.restore()})}function W(t,e,o=4,s=1,n=!0){const a=O(t);a&&rt(a.z,()=>{if(c.save(),c.globalAlpha=s,n){c.beginPath(),c.arc(a.x,a.y,o*3.2,0,Math.PI*2);const i=c.createRadialGradient(a.x,a.y,0,a.x,a.y,o*3.2);i.addColorStop(0,e),i.addColorStop(.25,e),i.addColorStop(1,"rgba(0,0,0,0)"),c.fillStyle=i,c.globalAlpha=s*.22,c.fill(),c.globalAlpha=s}c.beginPath(),c.arc(a.x,a.y,o,0,Math.PI*2),c.fillStyle=e,c.fill(),c.restore()})}function B(t,e,o=4.5,s=1,n=1.4){const a=O(t);a&&rt(a.z,()=>{c.save(),c.globalAlpha=s,c.strokeStyle=e,c.lineWidth=n,c.beginPath(),c.arc(a.x,a.y,o,0,Math.PI*2),c.stroke(),c.restore()})}function fe(t,e,o=5,s=1,n=1.5){const a=O(t);a&&rt(a.z,()=>{c.save(),c.globalAlpha=s,c.strokeStyle=e,c.lineWidth=n,c.beginPath(),c.moveTo(a.x,a.y-o),c.lineTo(a.x+o,a.y),c.lineTo(a.x,a.y+o),c.lineTo(a.x-o,a.y),c.closePath(),c.stroke(),c.restore()})}function v(t,e,o="#dbeafe",s=0,n=0,a=10){if(!f.showLabels)return;const i=O(t);i&&it.push({x:i.x+s,y:i.y+n,text:e,color:o,size:a,z:i.z})}function Zt(t,e,o,s="#dbeafe",n=9.5){f.showLabels&&it.push({x:t,y:e,text:o,color:s,size:n,z:-1e9})}function de(){ht.sort((t,e)=>e.z-t.z);for(const t of ht)t.fn();ht=[],it.sort((t,e)=>e.z-t.z);for(const t of it)he(t);it=[]}function he(t){const e=t.size||10;c.save(),c.font="600 "+e+"px "+getComputedStyle(document.body).fontFamily;const o=c.measureText(t.text).width,s=5,n=3;let a=t.x,i=t.y;a=R(a,S.left+6,S.left+S.width-o-16),i=R(i,S.top+16,S.top+S.height-10),c.globalAlpha=.94,c.fillStyle="rgba(4,9,18,.78)",c.strokeStyle="rgba(148,190,255,.14)",c.lineWidth=1,ge(c,a-s,i-e-n,o+s*2,e+n*2,4),c.fill(),c.stroke(),c.fillStyle=t.color,c.textBaseline="alphabetic",c.fillText(t.text,a,i),c.restore()}function ge(t,e,o,s,n,a){const i=Math.min(a,s/2,n/2);t.beginPath(),t.moveTo(e+i,o),t.arcTo(e+s,o,e+s,o+n,i),t.arcTo(e+s,o+n,e,o+n,i),t.arcTo(e,o+n,e,o,i),t.arcTo(e,o,e+s,o,i),t.closePath()}function wt(t,e,o,s=2,n=null){const a=O(t),i=O(e);!a||!i||(rt((a.z+i.z)/2,()=>{c.save(),c.globalAlpha=.95,c.strokeStyle=o,c.fillStyle=o,c.lineWidth=s,c.beginPath(),c.moveTo(a.x,a.y),c.lineTo(i.x,i.y),c.stroke();const r=Math.atan2(i.y-a.y,i.x-a.x),l=11;c.beginPath(),c.moveTo(i.x,i.y),c.lineTo(i.x-l*Math.cos(r-.42),i.y-l*Math.sin(r-.42)),c.lineTo(i.x-l*Math.cos(r+.42),i.y-l*Math.sin(r+.42)),c.closePath(),c.fill(),c.restore()}),n&&v(Ct(t,e),n,o,8,-8,9.5))}function lt(t,e,o,s,n,a,i=1.5,r=.8){let l,h;e==="x"?(l=[0,1,0],h=[0,0,1]):e==="y"?(l=[1,0,0],h=[0,0,1]):(l=[1,0,0],h=[0,1,0]);const b=40,u=[];for(let m=0;m<=b;m++){const L=_(s,n,m/b);u.push(d.add(t,d.add(d.mul(l,o*Math.cos(L)),d.mul(h,o*Math.sin(L)))))}for(let m=0;m<u.length-1;m++)C(u[m],u[m+1],a,i,null,r)}function ue(t,e,o,s){const n=[];for(let i=0;i<36;i++){const r=i/36*Math.PI*2;n.push([t[0]+e*Math.cos(r),t[1]+e*Math.sin(r),t[2]])}$t(n,o,s,1,1)}function At(){const t=f.stage,e=R(f.t,0,1),o=zt(e);if(t<=1)return ft.slice();if(t===2)return ft.map((s,n)=>_(s,Ht[n],o));if(t===3){const s=[_(0,Y[0],o),_(0,Y[1],o),_(0,Y[2],o)],n=d.sub(x,X(z(...s),k));return st(n,1,...s)}if(t===4){const s=_(1,kt,o),n=d.sub(x,d.mul(X(z(...Y),k),s));return st(n,s,...Y)}if(t===5){const s=P.history;if(s.length<2)return P.final.slice();const n=o*(s.length-1),a=Math.min(s.length-2,Math.floor(n)),i=n-a;return s[a].p.map((r,l)=>_(r,s[a+1].p[l],i))}return P.final.slice()}function gt(){return f.stage<5?-1:f.stage>=6?P.history.length-1:Math.round(zt(R(f.t,0,1))*(P.history.length-1))}function pe(){const t=c.createRadialGradient(S.cx,S.cy*.84,40,S.cx,S.cy*.84,Math.max(at,j)*.8);t.addColorStop(0,"#0a1930"),t.addColorStop(.45,"#071021"),t.addColorStop(1,"#030711"),c.fillStyle=t,c.fillRect(0,0,at,j),c.save(),c.globalAlpha=.16,c.fillStyle="#7dd3fc";for(let o=0;o<52;o++){const s=(o*137.7+23)%at,n=(o*91.3+37)%j;c.beginPath(),c.arc(s,n,.65,0,Math.PI*2),c.fill()}c.restore();const e=c.createLinearGradient(0,j*.55,0,j*.9);e.addColorStop(0,"rgba(56,189,248,0)"),e.addColorStop(.55,"rgba(56,189,248,.028)"),e.addColorStop(1,"rgba(56,189,248,0)"),c.fillStyle=e,c.fillRect(0,j*.55,at,j*.35)}const Tt=-70,St=200,vt=-30,Et=190;function me(t,e){let o=0,s=0;for(const n of T){const i=1/((t-n[0])*(t-n[0])+(e-n[1])*(e-n[1])+900);o+=i,s+=i*n[2]}return s/o}function be(){let e=1/0,o=-1/0;const s=[];for(let i=0;i<=14;i++){const r=_(Tt,St,i/14),l=[];for(let h=0;h<=14;h++){const b=_(vt,Et,h/14),u=me(r,b);e=Math.min(e,u),o=Math.max(o,u),l.push([r,b,u])}s.push(l)}const n=Math.max(1,o-e);for(let i=0;i<14;i++)for(let r=0;r<14;r++){const l=s[i][r],h=s[i+1][r],b=s[i+1][r+1],u=s[i][r+1],m=(l[2]+h[2]+b[2]+u[2])/4,L=R((m-e)/n,0,1),A=`rgba(52,211,153,${(.006+.022*L).toFixed(4)})`,M=`rgba(52,211,153,${(.018+.035*L).toFixed(4)})`;$t([l,h,b,u],A,M,.55,1)}const a=0;for(let i=Tt;i<=St;i+=10){const r=Math.abs(i%50)<.1;C([i,vt,a],[i,Et,a],r?"rgba(125,211,252,.16)":"rgba(125,211,252,.055)",1,null,r?.8:.55)}for(let i=vt;i<=Et;i+=10){const r=Math.abs(i%50)<.1;C([Tt,i,a],[St,i,a],r?"rgba(125,211,252,.16)":"rgba(125,211,252,.055)",1,null,r?.8:.55)}C([0,vt,a],[0,Et,a],"rgba(251,113,133,.32)",1.3,null,.9),C([Tt,0,a],[St,0,a],"rgba(52,211,153,.32)",1.3,null,.9)}function ye(){const t=x,e=46;wt(t,d.add(t,[e,0,0]),"rgba(251,113,133,.95)",1.7,"X (E)"),wt(t,d.add(t,[0,e,0]),"rgba(52,211,153,.95)",1.7,"Y (N)"),wt(t,d.add(t,[0,0,e*.9]),"rgba(96,165,250,.95)",1.7,"Z (H)")}function xe(t){const e=E(k,t),o=z(t[4],t[5],t[6]),s=24*t[3],n=[{v:[o[0][0],o[1][0],o[2][0]],color:"#38bdf8",name:"U"},{v:[o[0][1],o[1][1],o[2][1]],color:"#67e8f9",name:"V"},{v:[o[0][2],o[1][2],o[2][2]],color:"#a78bfa",name:"W"}];for(const a of n){const i=d.add(e,d.mul(a.v,s));C(e,i,a.color,1.8,null,.9),W(i,a.color,2.4,.9,!1),v(i,a.name,a.color,6,-6,9)}}function Me(t){for(const o of V){const s=T[o.idx];o.type==="full"?(C(s,[s[0],s[1],0],"rgba(251,191,36,.20)",1,[3,4],.6),W([s[0],s[1],0],"rgba(251,191,36,.45)",2.2,.55,!1),B(s,"#fbbf24",8,1,1.8),W(s,"#fde68a",2.2,.95,!1),v(s,`${o.label}`,"#fde68a",11,-10,10),f.stage===1&&(B(s,"rgba(251,191,36,.45)",11,.7,1.2),v(s,"3 eq","#fbbf24",12,7,8.5))):o.type==="elev"&&(C([s[0],s[1],0],[s[0],s[1],s[2]+9],"rgba(167,139,250,.45)",1,[3,4],.7),ue(s,8,"rgba(167,139,250,.055)","rgba(167,139,250,.55)"),B(s,"#a78bfa",8,.95,1.8),W(s,"#c4b5fd",2,.9,!1),v(s,`${o.label} 高程`,"#c4b5fd",11,-9,9.5),f.stage===1&&(B(s,"rgba(167,139,250,.45)",11,.7,1.2),v(s,"1 eq","#a78bfa",12,7,8.5)))}const e=T[K];B(e,"#a7f3d0",7,.9,1.5),W(e,"#d1fae5",1.8,.8,!1),v(e,"E 检查","#a7f3d0",10,-9,9.2)}function we(t){const e=y.map(n=>E(n.p,t)),o=[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]];for(const[n,a]of o)C(e[n],e[a],"rgba(56,189,248,.30)",1,[4,4],.75);const s=[[0,1,2],[0,2,3],[0,1,4],[1,2,4],[2,3,4],[3,0,4]];for(const n of s)$t(n.map(a=>e[a]),"rgba(56,189,248,.018)","rgba(56,189,248,.07)",.7,.8);for(let n=0;n<y.length;n++){const a=y[n];a.type==="full"?(W(e[n],"#38bdf8",4,.95),B(e[n],"#a5e3ff",7.5,.5,1),f.stage>=1&&f.stage<=3&&v(e[n],`${a.id}′`,"#a5e3ff",-20,-8,9)):a.type==="elev"?(fe(e[n],"#a78bfa",5.5,.95,1.6),f.stage>=1&&f.stage<=3&&v(e[n],`${a.id}′`,"#c4b5fd",-20,-8,9)):(W(e[n],"#e2efff",3.4,.9),B(e[n],"#a7f3d0",5.5,.55,1))}}function Te(t){for(const s of V){const n=E(y[s.idx].p,t),a=T[s.idx],r=d.norm(d.sub(a,n))<.02;if(s.type==="full")C(n,a,r?"rgba(52,211,153,.75)":"rgba(148,163,184,.55)",1.2,[4,4],r?.8:.65);else{const l=[n[0],n[1],a[2]];C(n,l,r?"rgba(52,211,153,.75)":"rgba(167,139,250,.55)",1.2,[4,4],.7),B(l,"#a78bfa",3.5,.75,1.2)}}const e=T[K],o=E(y[K].p,t);C(o,e,"rgba(167,243,208,.45)",1,[4,4],.6)}function Se(t){for(const n of V){const a=E(y[n.idx].p,t),i=T[n.idx];if(n.type==="full"){const r=d.sub(i,a),l=d.norm(r);l<.012?B(i,"rgba(52,211,153,.8)",4.2,.75,1.2):(C(a,i,"rgba(251,113,133,.9)",1.9,[3,3],.9),W(i,"#fb7185",2,.85,!1),(f.stage===2||f.stage===6)&&v(Ct(a,i),`Δ=${w(l,2)} m`,"#fecdd3",7,-7,8.5))}else{const r=i[2]-a[2],l=[a[0],a[1],i[2]];Math.abs(r)<.012?B(l,"rgba(52,211,153,.8)",4.2,.75,1.2):(C(a,l,"rgba(251,113,133,.9)",1.9,[3,3],.9),(f.stage===2||f.stage===6)&&v(Ct(a,l),`ΔZ=${w(r,2)} m`,"#fecdd3",7,-7,8.5))}}const e=T[K],o=E(y[K].p,t),s=d.norm(d.sub(e,o));s>.05&&C(o,e,"rgba(167,243,208,.55)",1.2,[3,3],.65),f.stage>=6&&v(e,`检查 Δ=${w(s,3)} m`,"#a7f3d0",10,10,8.6)}function ve(t){const e=f.stage;if(e===0){const o=E(k,t);v(o,"模型坐标系","#a5e3ff",-30,-16,9.5),v(x,"地面坐标系","#fde68a",12,-18,9.5),C(o,x,"rgba(167,139,250,.30)",1.1,[5,5],.55)}if(e===1&&(v([k[0],k[1],k[2]+24],"同名点一一对应","#a5e3ff",-30,0,9.5),v([x[0],x[1],x[2]+30],"2 平高 × 3 + 1 高程 × 1 = 7","#fde68a",-30,0,9.5)),e===2){const o=E(k,t),s=d.norm(d.sub(x,o));s>.5&&wt(o,x,"rgba(251,191,36,.95)",2.2,`剩余平移 ${w(s,1)} m`)}if(e===3&&(lt(x,"y",43,0,Math.PI*2,"rgba(251,113,133,.24)",1.1,.7),lt(x,"x",43,0,Math.PI*2,"rgba(52,211,153,.24)",1.1,.7),lt(x,"z",43,0,Math.PI*2,"rgba(96,165,250,.24)",1.1,.7),lt(x,"y",43,0,t[4],"#fb7185",2.1,.95),lt(x,"x",43,0,t[5],"#34d399",2.1,.95),lt(x,"z",43,0,t[6],"#60a5fa",2.1,.95),v(d.add(x,[0,0,51]),`Φ=${I(et(t[4]),2)}°  Ω=${I(et(t[5]),2)}°  K=${I(et(t[6]),2)}°`,"#dbeafe",-70,0,8.8),v(x,"绕重心旋转","#c4b5fd",12,-30,9)),e===4){const o=E(y[0].p,t),s=E(y[1].p,t),n=T[0],a=T[1],i=d.norm(d.sub(s,o)),r=d.norm(d.sub(a,n));C(d.add(o,[0,0,2]),d.add(s,[0,0,2]),"rgba(56,189,248,.95)",2.2,null,.9),C(d.add(n,[0,0,-1]),d.add(a,[0,0,-1]),"rgba(251,191,36,.95)",2.2,null,.9),v(d.add(x,[0,0,12]),`λ = |AB|地 / |AB|模 = ${w(r/Math.max(1e-9,i),3)}`,"#fde68a",18,-8,9.2)}if(e===5){const o=gt(),s=nt(t);Zt(S.cx,S.top+92,`Gauss-Newton 迭代 ${Math.max(0,o)} / ${P.history.length-1}   ·   RMS = ${w(s.rms,4)} m`,s.rms<.02?"#a7f3d0":"#bae6fd",9.5)}if(e===6){const o=nt(t);Zt(S.cx,S.top+92,`完成：RMS = ${w(o.rms,5)} m · 检查点独立检核`,"#a7f3d0",9.5)}}function Ee(){ht=[],it=[],pe();const t=At();f.showGrid&&be(),ye(),f.showGround&&Me(t),f.showModel&&(we(t),xe(t)),f.showControl&&Te(t),f.showResid&&Se(t),ve(t),de()}const It=["demo","theory","correspond","equation","solve","geo","conclusion","sources"];function ut(t,e=!0){It.includes(t)||(t="demo"),f.tab=t,tt(".tab").forEach(s=>{const n=s.dataset.tab===t;s.classList.toggle("active",n),s.setAttribute("aria-selected",n?"true":"false")}),tt(".tab-panel").forEach(s=>{s.hidden=s.dataset.panel!==t});const o=p("#tabBody");if(o&&(o.scrollTop=0),e)try{history.replaceState(null,"","#"+t)}catch{location.hash=t}Mt(),Dt(),requestAnimationFrame(()=>{Mt(),Dt(),Kt()})}function Ce(){tt(".tab").forEach(e=>e.addEventListener("click",()=>ut(e.dataset.tab)));const t=(location.hash||"").replace("#","");ut(It.includes(t)?t:"demo",!1)}function Dt(){const t=p("#rmsChart");t&&t.offsetParent!==null&&(qt=xt(t));const e=p("#rmsChart2");e&&e.offsetParent!==null&&(Nt=xt(e))}function Vt(t,e={}){f.stage=R(t,0,J.length-1),f.t=e.t!=null?e.t:1,e.keepPlaying||(f.playing=!1),N()}function Le(){tt(".stage-row").forEach(t=>{const e=parseInt(t.dataset.stage,10);t.classList.toggle("active",e===f.stage),t.classList.toggle("done",e<f.stage);const o=t.querySelector(".stage-state");o&&(o.textContent=e===f.stage?"NOW":e<f.stage?"DONE":"NEXT")})}function $(t,e,o){const s=p(t);s&&(o?s.innerHTML=e+"<small>"+o+"</small>":s.textContent=e)}function N(){const t=At(),e=nt(t),o=gt(),s=P.history.length-1;$("#pLam",w(t[3],4)),$("#pPhi",I(et(t[4]),3)+"°"),$("#pOm",I(et(t[5]),3)+"°"),$("#pKap",I(et(t[6]),3)+"°"),$("#pTx",I(t[0],3),"m"),$("#pTy",I(t[1],3),"m"),$("#pTz",I(t[2],3),"m"),$("#pRms",e.rms<1e-6?"≈0":w(e.rms,4),"m"),$("#pEq",`${Q} / 7`),$("#pRed",`${ct}`),$("#pMax",e.max<1e-6?"≈0":w(e.max,4),"m"),$("#pIter",o<0?"—":`${o} / ${s}`);const n=f.stage<=1?"初始近似":f.stage===2?"平移中":f.stage===3?"旋转中":f.stage===4?"缩放中":f.stage===5?"联立迭代":"已收敛",a=p("#paramState");a&&(a.textContent=n);const i=J[f.stage];p("#capTitle").textContent=i.title,p("#capText").textContent=i.text,p("#capState").textContent=f.playing?"PLAYING":i.state;const r=p("#liveDot");r.classList.toggle("busy",f.playing),r.classList.toggle("idle",!f.playing&&f.stage!==6);const l=p("#status"),h=p("#statusText");f.playing?(l.className="status busy",h.textContent="演示中"):f.stage===6&&f.t>=.999?(l.className="status",h.textContent="已完成"):f.stage===0&&f.t<.001?(l.className="status idle",h.textContent="待播放"):(l.className="status idle",h.textContent="已暂停"),p("#playBtn").textContent=f.playing?"❚❚ 暂停":"▶ 播放",p("#speedBtn").textContent=f.speed.toFixed(1)+"×",p("#stageProgress").style.width=100*(f.stage+R(f.t,0,1))/J.length+"%",p("#chipLam").textContent=w(t[3],3),p("#chipRms").textContent=e.rms<1e-6?"≈0":w(e.rms,3),p("#chipIter").textContent=o<0?"—":String(o),p("#chipEq").textContent=String(Q);const b=p("#miniEq");b&&(b.textContent=String(Q));const u=p("#miniRed");u&&(u.textContent=String(ct)),Le(),ke(t),Pe(o),Kt()}function ke(t){const e=p("#liveEq");if(!e)return;const o=f.eqPoint,s=y[o],n=yt(s.p,t),a=E(s.p,t),i=T[o],r=s.type==="elev"?[2]:[0,1,2],l=["X","Y","Z"],h=["ΔX","ΔY","ΔZ","Δλ","ΔΦ","ΔΩ","ΔK"];let b='<div class="legendline" style="color:#a5e3ff">误差方程 v = Aδ − l；下表按求解形式 Aδ ≈ l 列出（l = 地面 − 计算）。</div>';for(const u of r){const m=i[u]-a[u],L=[];for(let A=0;A<7;A++){const M=n[u][A];Math.abs(M)<5e-4||L.push(`<span class="term"><b class="coef${M<0?" neg":""}">${I(M,3)}</b>${h[A]}</span>`)}b+=`<div class="eqline"><span class="rowtag">${l[u]}</span><span class="terms">`+(L.length?L.join(""):'<span class="term">0</span>')+`</span><span class="rhs">= ${Math.abs(m)<5e-5?"0":I(m,3)}</span></div>`}b+=`<div class="legendline">点 ${s.id}：模型 (${w(s.p[0],1)}, ${w(s.p[1],1)}, ${w(s.p[2],1)})；右端 l = 地面 − 计算，零系数已省略。</div>`,b+=`<div class="legendline" style="color:${s.type==="elev"?"#c4b5fd":"#fde68a"}">`+(s.type==="elev"?"高程点 C：只列 Z 行；X、Y 未参与解算。":"平高点：X、Y、Z 三行全部参与解算。")+"</div>",e.innerHTML=b}function Pe(t){const e=[p("#iterHistory"),p("#iterHistory2")],o=P.history,s=Math.max(...o.map(l=>l.rms),1e-12),n=-14,a=Math.log10(s+1e-14),i=Math.max(1e-6,a-n),r=o.map((l,h)=>{const b=Math.log10(l.rms+1e-14),u=R((b-n)/i*100,0,100),m=l.rms<1e-6?"≈0":w(l.rms,3);return`<div class="dhist-row${h===t?" active":""}"><span>${h===0?"粗值":"it "+h}</span><span class="dhist-track"><span class="dhist-fill" style="width:${u.toFixed(1)}%"></span></span><span class="dhist-val">${m}</span></div>`}).join("");for(const l of e)l&&(l.innerHTML=r)}function Kt(){Qt(qt),Qt(Nt)}function Qt(t){if(!t)return;const e=t.ctx,o=t.w,s=t.h;e.clearRect(0,0,o,s),e.save(),e.fillStyle="rgba(2,7,15,.35)",e.fillRect(0,0,o,s);const n=P.history,a=n.map(u=>Math.max(u.rms,1e-15)),i=Math.floor(Math.log10(Math.min(...a))),r=Math.max(i+1,Math.ceil(Math.log10(Math.max(...a)))),l={l:38,r:10,t:12,b:22},h=u=>l.l+(n.length<=1?0:u/(n.length-1))*(o-l.l-l.r),b=u=>{const m=Math.log10(Math.max(u,1e-15));return s-l.b-(m-i)/(r-i)*(s-l.t-l.b)};e.strokeStyle="rgba(148,190,255,.10)",e.lineWidth=.7;for(let u=0;u<=4;u++){const m=l.t+u*(s-l.t-l.b)/4;e.beginPath(),e.moveTo(l.l,m),e.lineTo(o-l.r,m),e.stroke();const L=r-u*(r-i)/4;e.fillStyle="rgba(145,166,194,.62)",e.font="7.2px "+getComputedStyle(document.body).fontFamily,e.fillText(L>-3?w(Math.pow(10,L),1):"1e"+Math.round(L),2,m+2.5)}for(let u=0;u<n.length;u++){const m=h(u);e.strokeStyle="rgba(148,190,255,.06)",e.beginPath(),e.moveTo(m,l.t),e.lineTo(m,s-l.b),e.stroke()}e.strokeStyle="rgba(56,189,248,.95)",e.lineWidth=1.7,e.beginPath(),n.forEach((u,m)=>{const L=h(m),A=b(u.rms);m===0?e.moveTo(L,A):e.lineTo(L,A)}),e.stroke(),n.forEach((u,m)=>{e.fillStyle=m===gt()?"#fde68a":"#38bdf8",e.beginPath(),e.arc(h(m),b(u.rms),m===gt()?3.3:2.4,0,Math.PI*2),e.fill()}),e.fillStyle="rgba(145,166,194,.75)",e.font="7.6px "+getComputedStyle(document.body).fontFamily,e.fillText("RMS / m",o-44,s-5),e.fillText("迭代",l.l+2,s-5),e.restore()}function Gt(){f.stage===J.length-1&&f.t>=.999&&!f.playing&&(f.stage=0,f.t=0),f.playing=!f.playing,N()}function Jt(){f.playing=!1,f.stage<J.length-1?(f.stage++,f.t=0):(f.stage=0,f.t=0),N()}function te(){f.playing=!1,f.stage>0?(f.stage--,f.t=1):f.t=0,N()}function ee(){f.stage=0,f.t=0,f.playing=!1,ot("iso"),N()}function Re(){p("#playBtn")?.addEventListener("click",Gt),p("#stepBtn")?.addEventListener("click",Jt),p("#prevBtn")?.addEventListener("click",te),p("#resetBtn")?.addEventListener("click",ee),p("#speedBtn")?.addEventListener("click",()=>{const s=[.5,1,1.5,2],n=s.indexOf(f.speed);f.speed=s[(n+1)%s.length],N()}),tt(".stage-row").forEach(s=>{s.addEventListener("click",()=>{const n=parseInt(s.dataset.stage,10);Vt(n,{t:1})})}),p("#eqPoint")?.addEventListener("change",s=>{f.eqPoint=parseInt(s.target.value,10)||0,N()});const t=(s,n,a)=>{const i=p("#"+s),r=p("#"+n),l=h=>{f[a]=h,i&&(i.checked=h),r&&(r.checked=h)};i&&i.addEventListener("change",()=>l(i.checked)),r&&r.addEventListener("change",()=>l(r.checked))};t("tgModel","tgdModel","showModel"),t("tgGround","tgdGround","showGround"),t("tgControl","tgdControl","showControl"),t("tgResid","tgdResid","showResid"),t("tgLabels","tgdLabels","showLabels"),t("tgGrid","tgdGrid","showGrid"),tt(".viewbar button").forEach(s=>{s.addEventListener("click",()=>ot(s.dataset.view))});let e=null;q.addEventListener("pointerdown",s=>{s.button===0&&(q.setPointerCapture?.(s.pointerId),e={x:s.clientX,y:s.clientY,yaw:g.tYaw,pitch:g.tPitch},q.classList.add("grabbing"))}),q.addEventListener("pointermove",s=>{if(!e)return;const n=s.clientX-e.x,a=s.clientY-e.y;g.tYaw=e.yaw-n*.006,g.tPitch=R(e.pitch+a*.006,-1.42,1.42)});const o=()=>{e=null,q.classList.remove("grabbing")};q.addEventListener("pointerup",o),q.addEventListener("pointercancel",o),q.addEventListener("dblclick",()=>ot("iso")),q.addEventListener("wheel",s=>{s.preventDefault(),g.tDist=R(g.tDist*Math.exp(s.deltaY*.0011),250,1400)},{passive:!1}),window.addEventListener("resize",()=>{Mt(),Dt(),N()}),window.addEventListener("keydown",s=>{if(!(s.target&&/INPUT|TEXTAREA|SELECT/.test(s.target.tagName))&&!(s.target&&s.target.tagName==="BUTTON"&&s.code==="Space"))if(s.code==="Space")s.preventDefault(),Gt();else if(s.key==="ArrowRight")s.preventDefault(),Jt();else if(s.key==="ArrowLeft")s.preventDefault(),te();else if(s.key.toLowerCase()==="r")ee();else if(s.key.toLowerCase()==="v"){const n=["iso","top","side","along"],a={iso:{yaw:-.92,pitch:.46},top:{yaw:-.92,pitch:1.36},side:{yaw:-1.57,pitch:.18},along:{yaw:0,pitch:.3}},i=n.find(r=>Math.abs(g.tYaw-a[r].yaw)<.03&&Math.abs(g.tPitch-a[r].pitch)<.03);ot(n[(n.indexOf(i)+1)%n.length])}else s.key>="1"&&s.key<="8"&&ut(It[parseInt(s.key,10)-1])})}function se(t){if(!f.playing)return;const o=[4400,5200,4200,4200,4200,6800,4200][f.stage]/f.speed;f.t+=t/o,f.t>=1&&(f.t=1,f.stage<J.length-1?(f.stage++,f.t=0):f.playing=!1,N())}function qe(){const t=[],e=(s,n,a)=>t.push({name:s,pass:n,detail:a});{const s=z(...H);let n=0;for(let a=0;a<3;a++)for(let i=0;i<3;i++){const r=s[0][a]*s[0][i]+s[1][a]*s[1][i]+s[2][a]*s[2][i];n=Math.max(n,Math.abs(r-(a===i?1:0)))}e("旋转矩阵 RᵀR = I",n<1e-12,"max|RᵀR−I| = "+G(n)),e("det(R) = 1",Math.abs(Lt(s)-1)<1e-12,"det = "+w(Lt(s),12))}{let s=0;for(let n=0;n<y.length;n++)for(let a=n+1;a<y.length;a++){const i=d.norm(d.sub(y[n].p,y[a].p)),r=d.norm(d.sub(T[n],T[a]));s=Math.max(s,Math.abs(r/i-mt))}e("相似变换保持距离比 = λ",s<1e-12,"max|Δλ| = "+G(s))}{const s=Rt(ft,30).final;let n=0,a=0;for(let i=0;i<3;i++)n=Math.max(n,Math.abs(s[i]-Z[i]));a=Math.max(Math.abs(s[3]-Z[3]),Math.abs(s[4]-Z[4]),Math.abs(s[5]-Z[5]),Math.abs(s[6]-Z[6])),e("7 参数反算（从初值迭代）",n<1e-5&&a<1e-7,"ΔTmax = "+G(n)+" m, Δmax = "+G(a))}{const s=[];for(const a of Ne){const i=yt(y[a.idx].p,ft),r=a.type==="full"?[0,1,2]:[2];for(const l of r)s.push(i[l].slice())}const n=Bt(s,1e-9);e("最少 7 方程系数矩阵满秩",s.length===7&&n===7,"rows = "+s.length+", rank = "+n)}{const s=bt.reduce((a,i)=>d.add(a,d.sub(y[i].p,k)),[0,0,0]),n=Math.max(...s.map(Math.abs));e("重心化 ΣŪ = ΣV̄ = ΣW̄ = 0",n<1e-12,"max|Σ| = "+G(n))}{const s=[];for(const i of bt){const r=d.sub(y[i].p,k);s.push([r[0],-r[2],0,-r[1]]),s.push([r[1],0,-r[2],r[0]]),s.push([r[2],r[0],r[1],0])}const n=Array.from({length:4},()=>Array(4).fill(0));for(const i of s)for(let r=0;r<4;r++)for(let l=0;l<4;l++)n[r][l]+=i[r]*i[l];const a=Math.max(Math.abs(n[0][1]),Math.abs(n[0][2]),Math.abs(n[0][3]));e("重心化法方程 λ 与角元素解耦",a<1e-9,"max cross = "+G(a))}{const s=E(y[K].p,P.final),n=d.norm(d.sub(s,T[K]));e("检查点 E 变换后一致",n<1e-6,"ΔE = "+G(n)+" m")}{const{A:s,l:n}=Pt(P.final),a=Array(7).fill(0);for(let r=0;r<s.length;r++)for(let l=0;l<7;l++)a[l]+=s[r][l]*n[r];const i=Math.max(...a.map(Math.abs));e("最终法方程 Aᵀl ≈ 0",i<1e-6,"max|Aᵀl| = "+G(i))}{const s=d.sub(x,d.mul(X(Ft,k),mt)),n=d.norm(d.sub(s,Ut));e("T = Qg − λ R Pg",n<1e-12,"ΔT = "+G(n)+" m")}e("最少控制点方程数 = 7",!0,"2 平高 × 3 + 1 高程 × 1 = 7"),e("本演示方程数 = 10",Q===10&&ct===3,"n_eq = "+Q+", n_unk = 7, redundancy = "+ct);{const s=_t+T[0][0],n=Yt+T[0][1],a=jt+T[0][2];e("地理参考 E/N/H 偏移",Math.abs(s-500030)<1e-9&&Math.abs(n-3000080)<1e-9&&Math.abs(a-62)<1e-9,"A = "+w(s,3)+", "+w(n,3)+", "+w(a,3))}e("迭代残差收敛",P.stats.rms<1e-9,"RMS = "+G(P.stats.rms)+" m, iterations = "+(P.history.length-1));const o=p("#selfTests");o&&(o.innerHTML=t.map(s=>`
+<div class="test-row">
+<span>${s.name}<br><code>${s.detail}</code></span>
+<span class="${s.pass?"pass":"pass fail"}">${s.pass?"PASS":"FAIL"}</span>
+</div>
+`).join(""))}const Ne=[{idx:0,type:"full"},{idx:1,type:"full"},{idx:3,type:"elev"}];let ne=performance.now(),oe=0;function ae(t){const e=Math.min(60,t-ne);ne=t,se(e),ce(e),Ee(),t-oe>90&&(N(),oe=t),requestAnimationFrame(ae)}Ce(),Re(),Mt(),ot("iso",!0),N(),qe(),requestAnimationFrame(ae);const D=new URLSearchParams(location.search);D.has("tab")&&ut(D.get("tab"),!1),D.has("view")&&ot(D.get("view"),!0),D.has("stage")&&(f.stage=R(parseInt(D.get("stage"),10)||0,0,J.length-1),f.t=D.has("t")?R(parseFloat(D.get("t"))||0,0,1):1,f.playing=!1,N()),D.get("play")==="1"&&setTimeout(()=>{f.playing||Gt()},500),D.has("scroll")&&setTimeout(()=>{const t=p("#tabBody");if(!t)return;const e=D.get("scroll");t.scrollTop=e==="bottom"?t.scrollHeight:parseInt(e,10)||0},420),window.__abs={state:f,cam:g,SOLVE:P,P_TRUE:Z,MODEL_POINTS:y,Q_TRUE:T,PC:k,QC:x,P0:ft,P_TRANS:Ht,P_ROT:re,P_SCALE:Wt,N_EQ:Q,REDUNDANCY:ct,E0:_t,N0:Yt,H0:jt,setStage:Vt,setTab:ut,updateAll:N,advanceDemo:se,project:O,transform:E,jacobianPoint:yt,buildSystem:Pt,residualStats:nt,solveAbsolute:Rt,currentParams:At,currentIter:gt,rot:z,det3:Lt,matrixRank:Bt}})();
+</script>
+</body>
+</html>

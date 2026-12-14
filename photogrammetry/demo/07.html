@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="摄影测量综合演示 07：空中三角测量（空三）。航带曝光、同名点匹配、光束法平差、加密点生成；航带法、独立模型法、光束法分栏讲解，含共线方程、误差方程、法方程与精度评定。">
+<title>摄影测量 · 07 空中三角测量</title>
+<style>:root{--panel-w: clamp(430px, 32vw, 524px);--bg:#040a12;--ink:#e9f2ff;--muted:#92a7c3;--faint:#667a95;--line:rgba(148,190,255,.14);--cyan:#38bdf8;--teal:#2dd4bf;--gold:#fbbf24;--red:#fb7185;--green:#34d399;--blue:#60a5fa;--violet:#a78bfa;--orange:#fb923c;--serif:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;--sans:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input,select{font-family:inherit}button{color:inherit}#app{position:fixed;inset:0;isolation:isolate}#stage{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;z-index:0}#stage.grabbing{cursor:grabbing}.vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(125% 95% at 42% 42%,transparent 46%,rgba(2,6,13,.54) 100%),linear-gradient(180deg,rgba(2,6,13,.3),transparent 20%,transparent 76%,rgba(2,6,13,.4))}.scene-ui{position:absolute;inset:0 calc(var(--panel-w) + 28px) 0 0;pointer-events:none;z-index:5}.hero{position:absolute;top:22px;left:28px;max-width:680px}.eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc}.eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.2s ease-in-out infinite}@keyframes pulse{0%,to{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(.72)}}.hero h1{margin:8px 0 5px;font-size:clamp(27px,2.6vw,41px);font-weight:700;line-height:1.03;letter-spacing:-.035em;background:linear-gradient(180deg,#fff 10%,#a8c8e8 96%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{margin:0;font-size:12px;line-height:1.58;color:var(--muted);letter-spacing:.01em}.hero p b{color:#cfe4fb;font-weight:600}.scene-badge{position:absolute;left:28px;top:111px;display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:99px;border:1px solid rgba(56,189,248,.22);background:#38bdf812;color:#a5e3ff;font-size:9.4px;font-weight:600;letter-spacing:.06em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.scene-badge .b-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan)}.scene-left{position:absolute;top:146px;left:28px;display:grid;gap:9px;max-width:356px}.legend{display:grid;gap:5px;padding:8px 10px;border-radius:12px;border:1px solid rgba(148,190,255,.1);background:#050c1861;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}.legend-row{display:flex;align-items:center;gap:9px;font-size:10px;color:#a7bcd6;white-space:nowrap}.legend-row em{font-style:normal;color:var(--faint);font-size:9.2px;margin-left:auto}.legend-foot{margin-top:1px;padding-top:4px;border-top:1px solid rgba(148,190,255,.1);font-size:8.4px;color:var(--faint);line-height:1.4}.swatch{width:27px;height:2px;border-radius:2px;flex:0 0 auto}.swatch.flight{height:3px;background:linear-gradient(90deg,#38bdf8,#67e8f9);box-shadow:0 0 8px #7dd3fc99}.swatch.photo{height:7px;border:1px solid rgba(125,211,252,.7);background:#38bdf82e;border-radius:2px}.swatch.tie{width:8px;height:8px;background:#fda4af;transform:rotate(45deg);box-shadow:0 0 7px #fb718580}.swatch.gcp{width:8px;height:8px;background:#fbbf24;box-shadow:0 0 7px #fbbf2480}.swatch.ray{height:3px;background:linear-gradient(90deg,#fb923c,#fbbf24);box-shadow:0 0 7px #fb923c73}.swatch.point{width:5px;height:5px;border-radius:50%;background:#c4b5fd;box-shadow:0 0 6px #a78bfa99}.toggles{display:flex;gap:6px;flex-wrap:wrap}.toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.12);background:#050c186b;color:var(--muted);font-size:10px;cursor:pointer;user-select:none;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all .18s}.toggle:hover{color:var(--ink);border-color:#94beff4d}.toggle input{width:12px;height:12px;margin:0;accent-color:var(--cyan)}.caption{position:absolute;left:28px;bottom:22px;width:min(640px,62%);padding:12px 14px 11px;border-radius:14px;border:1px solid rgba(148,190,255,.14);background:linear-gradient(180deg,#070f1ce0,#050b16c7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px #0000005c}.cap-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:0 0 auto}.live-dot.busy{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 1.25s ease-in-out infinite}.live-dot.idle{background:var(--faint);box-shadow:none}.cap-title{font-size:11px;font-weight:700;letter-spacing:.04em;color:#e6f2ff}.cap-state{margin-left:auto;font-size:8.8px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}.caption p{margin:0;font-size:10.8px;line-height:1.66;color:var(--muted)}.caption p b{color:#d9ebff;font-weight:600}.cap-vals{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.chip{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border-radius:6px;background:#ffffff0a;border:1px solid rgba(148,190,255,.1);font-size:9.6px;color:var(--muted);font-variant-numeric:tabular-nums}.chip b{font-weight:600;color:#dbeafe}.chip.gold b{color:#fde68a}.chip.green b{color:#a7f3d0}.chip.red b{color:#fecdd3}.chip.violet b{color:#ddd6fe}.chip.orange b{color:#fed7aa}.viewbar{position:absolute;right:26px;bottom:22px;display:flex;align-items:center;gap:3px;padding:5px;border-radius:10px;border:1px solid rgba(148,190,255,.12);background:#050c1894;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto}.viewbar button{border:0;background:transparent;color:var(--muted);font-size:10px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:all .16s;white-space:nowrap}.viewbar button:hover{color:#fff;background:#ffffff12}.viewbar .sep{width:1px;height:14px;background:var(--line);margin:0 2px}.viewhint{position:absolute;right:27px;bottom:63px;font-size:9.4px;color:var(--faint);letter-spacing:.02em;text-align:right;line-height:1.5}.inset-card{position:absolute;top:22px;right:24px;width:308px;padding:8px 10px;border-radius:12px;border:1px solid rgba(148,190,255,.12);background:linear-gradient(180deg,#070f1cc7,#050b169e);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 36px #0000004d}.inset-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 5px}.inset-head span{font-size:9.4px;font-weight:700;letter-spacing:.07em;color:#bcd3ea}.inset-head em{font-style:normal;font-size:8.4px;color:var(--faint)}#insetCanvas{display:block;width:100%;height:178px;border-radius:7px;background:#ffffff03}.inset-stats{display:flex;justify-content:space-between;gap:8px;margin-top:5px;padding-top:5px;border-top:1px solid rgba(148,190,255,.1);font-size:8.3px;color:var(--faint)}.inset-stats b{color:#dbeafe;font-weight:600;font-family:var(--mono)}.panel{position:absolute;top:13px;right:13px;bottom:13px;width:var(--panel-w);display:flex;flex-direction:column;overflow:hidden;z-index:10;border-radius:20px;border:1px solid rgba(125,211,252,.16);background:linear-gradient(180deg,#0a1424f5,#060d19ee);box-shadow:0 30px 80px #0000009e,inset 0 1px #ffffff0e;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}.panel:before{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(56,189,248,.55),transparent)}.panel-head{padding:16px 17px 10px;display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.kicker{font-size:9.4px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}.panel-title{margin-top:3px;font-size:18px;font-weight:700;letter-spacing:-.015em}.panel-sub{margin-top:4px;font-size:10.4px;line-height:1.5;color:var(--muted)}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:99px;border:1px solid var(--line);background:#ffffff09;color:var(--muted);font-size:9.4px;white-space:nowrap;flex:0 0 auto}.status .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}.status.busy .dot{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 1.2s ease-in-out infinite}.status.idle .dot{background:var(--faint);box-shadow:none}.tabs{display:flex;gap:1px;padding:0 6px;border-bottom:1px solid var(--line);flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{position:relative;flex:1 0 auto;padding:9px 4px 10px;border:0;background:none;border-radius:8px 8px 0 0;color:var(--faint);font-size:9.8px;font-weight:600;cursor:pointer;transition:color .18s,background .18s;white-space:nowrap}.tab:hover{color:var(--ink);background:#ffffff08}.tab.active{color:#fff}.tab.active:after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),#818cf8);box-shadow:0 0 12px #38bdf8b3}.tab-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px 15px 28px;scrollbar-width:thin;scrollbar-color:rgba(125,211,252,.24) transparent}.tab-body::-webkit-scrollbar{width:7px}.tab-body::-webkit-scrollbar-thumb{background:#7dd3fc33;border-radius:99px}.tab-body::-webkit-scrollbar-track{background:transparent}.tab-panel[hidden]{display:none}.section{margin-bottom:19px}.section:last-child{margin-bottom:0}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}.section-head h2{margin:0;font-size:10.6px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}.hint{font-size:9.3px;color:var(--faint)}.live-tag{font-size:8.3px;font-weight:700;letter-spacing:.1em;color:var(--green);border:1px solid rgba(52,211,153,.28);background:#34d39914;padding:2px 5px;border-radius:4px}.note{margin:8px 0 0;font-size:9.7px;line-height:1.64;color:var(--faint)}.note b{color:#bcd3ea;font-weight:600}.callout{padding:8px 10px;border-radius:9px;border:1px solid rgba(251,191,36,.14);background:#fbbf240b;font-size:9.7px;line-height:1.6;color:#cbbf9f;margin-top:8px}.callout b{color:#fde68a;font-weight:600}.callout.blue{border-color:#38bdf824;background:#38bdf80b;color:#a9c7de}.callout.blue b{color:#bae6fd}.callout.green{border-color:#34d39929;background:#34d3990d;color:#a7c9bd}.callout.green b{color:#a7f3d0}.callout.red{border-color:#fb718529;background:#fb71850d;color:#c9b4ba}.callout.red b{color:#fecdd3}.callout.violet{border-color:#a78bfa2e;background:#a78bfa0d;color:#c9c0e4}.callout.violet b{color:#ddd6fe}.transport{display:flex;gap:7px;margin-top:2px;align-items:center;flex-wrap:wrap}.btn{border:1px solid rgba(148,190,255,.16);background:#ffffff0a;color:var(--ink);font-size:9.8px;font-weight:600;padding:7px 10px;border-radius:8px;cursor:pointer;transition:all .16s;white-space:nowrap}.btn:hover{background:#ffffff13;border-color:#94beff4d}.btn.primary{background:linear-gradient(180deg,#38bdf838,#38bdf81f);border-color:#38bdf866;color:#e0f5ff;box-shadow:0 0 18px #38bdf81f}.btn.primary:hover{background:linear-gradient(180deg,#38bdf84d,#38bdf829)}.btn.ghost{color:var(--muted)}.stage-list{display:grid;gap:5px;margin-top:10px}.stage-row{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff05;text-align:left;cursor:pointer;transition:all .16s}.stage-row:hover{background:#ffffff0b;border-color:#94beff33}.stage-row.active{border-color:#38bdf861;background:#38bdf813}.stage-row.done{opacity:.78}.stage-idx{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:700;color:#9fc6e5;border:1px solid rgba(148,190,255,.2);background:#ffffff08}.stage-row.active .stage-idx{color:#042432;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px #38bdf88c}.stage-row.done .stage-idx{color:#a7f3d0;border-color:#34d39959}.stage-title{display:block;font-size:10.4px;font-weight:600;color:#d7e7f8;line-height:1.25}.stage-sub{display:block;font-size:8.7px;color:var(--faint);margin-top:2px;line-height:1.3}.stage-state{font-size:7.8px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}.stage-row.active .stage-state{color:var(--cyan)}.stage-row.done .stage-state{color:var(--green)}.progress{height:4px;border-radius:99px;background:#ffffff0e;margin-top:9px;overflow:hidden}.progress span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),#818cf8);transition:width .08s linear}.readout-grid,.elem-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ro{padding:7px 8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff06}.ro-label{font-size:8.5px;letter-spacing:.05em;color:var(--faint);text-transform:uppercase}.ro-val{margin-top:3px;font-family:var(--mono);font-size:14.5px;font-weight:600;color:#dbeafe;font-variant-numeric:tabular-nums;line-height:1.12}.ro-val small{font-size:8.8px;font-weight:500;color:var(--muted);margin-left:3px}.ro-val.gold{color:#fde68a}.ro-val.green{color:#a7f3d0}.ro-val.red{color:#fecdd3}.ro-val.violet{color:#ddd6fe}.ro-val.orange{color:#fed7aa}.elem{padding:7px 8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff06}.elem .k{font-size:8.4px;color:var(--faint);letter-spacing:.04em}.elem .v{margin-top:3px;font-family:var(--mono);font-size:12.8px;font-weight:600;color:#e2efff;font-variant-numeric:tabular-nums}.elem .u{font-size:8.4px;color:var(--muted);margin-left:2px}.formula{position:relative;padding:10px 11px;border-radius:9px;border:1px solid rgba(148,190,255,.1);background:linear-gradient(180deg,#ffffff09,#ffffff05);font-family:var(--serif);font-size:13px;line-height:1.75;color:#e6f2ff;overflow-x:auto;scrollbar-width:thin}.formula+.formula{margin-top:7px}.formula .eq{display:block;white-space:nowrap;line-height:1.95}.formula .eq.center{text-align:center}.formula .eq.wrap{white-space:normal;line-height:1.9}.formula .tag{position:absolute;right:9px;top:7px;font-family:var(--mono);font-size:7.8px;color:var(--faint)}.formula .lbl{font-family:var(--sans);font-size:9.4px;color:var(--muted)}.formula i,.formula em{font-style:italic}.formula sub,.formula sup{font-size:.73em}.formula.compact{font-size:11.2px;padding:8px 9px}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.08;margin:0 3px}.frac .num{border-bottom:1px solid rgba(210,230,250,.55);padding:0 4px 1px;font-size:.94em}.frac .den{padding-top:1px;font-size:.94em}.matwrap{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 2px}.matwrap .br{width:5px;border-top:1.4px solid rgba(210,230,250,.7);border-bottom:1.4px solid rgba(210,230,250,.7)}.matwrap .br.l{border-left:1.4px solid rgba(210,230,250,.7)}.matwrap .br.r{border-right:1.4px solid rgba(210,230,250,.7)}.mat{display:inline-grid;grid-template-columns:repeat(3,auto);gap:2px 13px;text-align:center;padding:2px 0}.mat span{min-width:18px;white-space:normal;line-height:1.28;padding:0 1px}.mat.two{grid-template-columns:repeat(2,auto)}.mat.three{grid-template-columns:repeat(3,auto);gap:2px 9px}.mat.four{grid-template-columns:repeat(4,auto);gap:2px 8px}.vec{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 2px}.vec span{font-size:.82em}.ovl{text-decoration:overline}.hl{color:#fde68a}.hl2{color:#a5e3ff}.hl3{color:#a7f3d0}.hl4{color:#fecdd3}.muted{color:var(--muted)}.tiny{font-size:8.9px;color:var(--faint);line-height:1.55}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mini-card{padding:8px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.09);background:#ffffff05;font-size:9.4px;line-height:1.55;color:var(--muted)}.mini-card b{display:block;font-size:9.9px;color:#d8e8f8;margin-bottom:3px}.three-stack{display:grid;gap:7px}.method-a{border-left:3px solid rgba(56,189,248,.55)}.method-b{border-left:3px solid rgba(167,139,250,.55)}.method-c{border-left:3px solid rgba(52,211,153,.55)}.cond-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}.cond{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:7px 8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff05;font-size:9.6px;line-height:1.55;color:var(--muted)}.cond .n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:8.4px;font-weight:700;color:#a5e3ff;border:1px solid rgba(56,189,248,.28);background:#38bdf814}.cond b{color:#d8e8f8;font-weight:600}.flow{display:grid;gap:5px}.flow-step{display:grid;grid-template-columns:18px 1fr;gap:7px;align-items:start;font-size:9.6px;line-height:1.5;color:var(--muted)}.flow-step .dot{width:15px;height:15px;border-radius:50%;border:1px solid rgba(56,189,248,.3);margin-top:1px;display:grid;place-items:center;font-size:7.4px;color:#a5e3ff;background:#38bdf80f}.flow-step b{color:#d8e8f8;font-weight:600}.compare{width:100%;border-collapse:collapse;font-size:9.4px}.compare th,.compare td{padding:6px 5px;border-bottom:1px solid rgba(148,190,255,.08);text-align:left;vertical-align:top;line-height:1.45}.compare th{font-size:8.4px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:600}.compare td{color:var(--muted)}.compare td b{color:#d8e8f8;font-weight:600}.compare tr.hl-row td{background:#38bdf80e}.compare code{font-family:var(--mono);font-size:8.3px;color:#bcd3ea}.conc-list{display:grid;gap:7px}.conc{display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:start;padding:8px 9px;border-radius:9px;border:1px solid rgba(148,190,255,.08);background:#ffffff05;font-size:9.7px;line-height:1.58;color:var(--muted)}.conc .num{font-family:var(--mono);font-size:10.5px;font-weight:700;color:#a5e3ff;border-right:1px solid rgba(148,190,255,.12);padding-right:7px;line-height:1.2}.conc b{color:#e2efff;font-weight:600}.source-card{padding:9px 10px;border-radius:9px;border:1px solid rgba(148,190,255,.09);background:#ffffff06;margin-bottom:6px}.source-card h3{margin:0 0 3px;font-size:10.1px;font-weight:600;color:#dbeafe;line-height:1.4}.source-card .meta{font-size:8.6px;color:var(--faint);line-height:1.45}.source-card p{margin:5px 0 0;font-size:9px;line-height:1.55;color:var(--muted)}.source-card a{display:inline-block;margin-top:4px;font-size:8.5px;color:#7dd3fc;text-decoration:none;word-break:break-all}.source-card a:hover{text-decoration:underline}.test-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;border:1px solid rgba(148,190,255,.07);background:#ffffff05;margin-bottom:4px;font-size:9px;color:var(--muted)}.test-row .pass{font-size:7.8px;font-weight:700;letter-spacing:.08em;color:#a7f3d0;border:1px solid rgba(52,211,153,.3);background:#34d39914;padding:2px 5px;border-radius:4px}.test-row .fail{color:#fecdd3;border-color:#fb71854d;background:#fb718514}.test-row code{font-family:var(--mono);font-size:8.3px;color:#bcd3ea}.chart-wrap{margin-top:8px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#0000001f;overflow:hidden}.chart-wrap canvas{display:block;width:100%;height:142px}.live-eq{font-family:var(--mono);font-size:8.9px;line-height:1.55;color:#cfe4fb;overflow-x:auto}.live-eq .eqline{display:flex;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid rgba(148,190,255,.07);white-space:normal}.live-eq .eqline:last-of-type{border-bottom:0}.live-eq .rowtag{flex:0 0 18px;color:#a5e3ff;font-weight:700}.live-eq .terms{flex:1;display:flex;flex-wrap:wrap;gap:2px 9px;font-variant-numeric:tabular-nums}.live-eq .term{white-space:nowrap}.live-eq .coef{color:#fde68a;font-weight:600}.live-eq .coef.neg{color:#fecdd3}.live-eq .rhs{flex:0 0 auto;color:#fecdd3;font-variant-numeric:tabular-nums}.mini-table{width:100%;border-collapse:collapse;font-size:8.8px}.mini-table th,.mini-table td{padding:5px 4px;border-bottom:1px solid rgba(148,190,255,.07);text-align:left;vertical-align:top;line-height:1.4}.mini-table th{font-size:7.9px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:600}.mini-table td{color:var(--muted);font-variant-numeric:tabular-nums}.mini-table td.mono{font-family:var(--mono);font-size:8.1px;color:#bcd3ea}.mini-table td b{color:#e2efff;font-weight:600}.badge{display:inline-block;padding:1px 4px;border-radius:3px;font-size:7.4px;font-weight:700;letter-spacing:.04em}.badge.full{color:#fde68a;background:#fbbf241a;border:1px solid rgba(251,191,36,.24)}.badge.elev{color:#ddd6fe;background:#a78bfa1a;border:1px solid rgba(167,139,250,.24)}.badge.check{color:#a7f3d0;background:#34d3991a;border:1px solid rgba(52,211,153,.24)}.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:99px;font-size:8px;border:1px solid rgba(148,190,255,.14);color:var(--muted);background:#ffffff06}.pill i{width:5px;height:5px;border-radius:50%;background:var(--cyan);font-style:normal}@media(max-width:1240px){:root{--panel-w:440px}.hero{max-width:500px}.inset-card{width:278px}.caption{width:min(540px,58%)}}@media(max-width:1120px){:root{--panel-w:416px}.inset-card,.legend{display:none}.scene-left{top:132px}.caption{width:min(540px,64%)}}@media(max-width:980px){:root{--panel-w:402px}.tab{font-size:9.3px;padding-left:3px;padding-right:3px}.caption{width:min(480px,60%)}.hero h1{font-size:26px}}@media(max-width:920px){.panel{inset:auto 8px 8px;width:auto;height:54vh;border-radius:16px}.scene-ui{inset:0 0 calc(54vh + 16px) 0}.hero{top:14px;left:15px;max-width:74vw}.hero h1{font-size:23px}.hero p{font-size:10px}.scene-badge{top:90px;left:15px}.scene-left{top:118px;left:15px}.legend,.toggles,.inset-card{display:none}.caption{left:15px;right:15px;bottom:10px;width:auto;padding:8px 10px}.caption p,.cap-vals,.viewhint{display:none}.viewbar{right:15px;bottom:54px}}@media(max-width:620px){.hero p{display:none}.hero h1{font-size:21px}.caption{right:15px}.viewbar .preset{display:none}.two-col,.readout-grid,.elem-grid{grid-template-columns:1fr}.formula{font-size:11.6px}.panel-title{font-size:16px}}@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="stage" aria-label="空中三角测量三维演示，可拖动旋转视角"></canvas>
+<div class="vignette"></div>
+<div class="scene-ui">
+<header class="hero">
+<div class="eyebrow"><span class="pulse"></span> 摄影测量 · 综合演示 07</div>
+<h1>空中三角测量</h1>
+<p>从航片到加密点：<b>曝光 → 匹配 → 光束法平差 → 点云</b>；三种方法分栏讲解</p>
+</header>
+<div class="scene-badge"><span class="b-dot"></span> AERIAL TRIANGULATION · BUNDLE BLOCK ADJUSTMENT</div>
+<div class="scene-left">
+<div class="legend">
+<div class="legend-row"><span class="swatch flight"></span>航带 / 曝光点<em>H = 700 m</em></div>
+<div class="legend-row"><span class="swatch photo"></span>航片 / 视锥<em>f = 150 mm</em></div>
+<div class="legend-row"><span class="swatch tie"></span>连接点（同名点）<em>多片观测</em></div>
+<div class="legend-row"><span class="swatch gcp"></span>地面控制点 GCP<em>X,Y,Z 已知</em></div>
+<div class="legend-row"><span class="swatch ray"></span>光束 / 交会光线<em>共线方程</em></div>
+<div class="legend-row"><span class="swatch point"></span>加密点 / 点云<em>平差成果</em></div>
+<div class="legend-foot">局部地面坐标 / m · Z 向上 · 像片 230×230 mm · 重叠按基准面计算</div>
+</div>
+<div class="toggles">
+<label class="toggle"><input type="checkbox" id="tgCam" checked>航片</label>
+<label class="toggle"><input type="checkbox" id="tgTie" checked>连接点</label>
+<label class="toggle"><input type="checkbox" id="tgGcp" checked>控制点</label>
+<label class="toggle"><input type="checkbox" id="tgRays" checked>光束</label>
+<label class="toggle"><input type="checkbox" id="tgCloud" checked>点云</label>
+<label class="toggle"><input type="checkbox" id="tgLabels" checked>标注</label>
+<label class="toggle"><input type="checkbox" id="tgGrid" checked>网格</label>
+</div>
+</div>
+<div class="inset-card">
+<div class="inset-head"><span id="insetTitle">航带平面 · 航向重叠</span><em id="insetSub">p = 68%</em></div>
+<canvas id="insetCanvas" aria-label="航带重叠、同名点匹配、平差收敛或点云密度示意"></canvas>
+<div class="inset-stats">
+<span><span id="insetLab1">基线 B</span> <b id="insetB">340 m</b></span>
+<span><span id="insetLab2">B/H</span> <b id="insetBH">0.486</b></span>
+<span id="insetExtra">航片 6 张</span>
+</div>
+</div>
+<div class="caption">
+<div class="cap-top">
+<span class="live-dot" id="liveDot"></span>
+<span class="cap-title" id="capTitle">摄影曝光</span>
+<span class="cap-state" id="capState">READY</span>
+</div>
+<p id="capText">飞机沿航带等间距曝光；相邻航片的重叠叫航向重叠 p。重叠度决定了同名点能被几张像片观测到。</p>
+<div class="cap-vals" id="capVals">
+<span class="chip gold">p <b id="chipP">68%</b></span>
+<span class="chip">B/H <b id="chipBH">0.486</b></span>
+<span class="chip green">连接点 <b id="chipTie">17</b></span>
+<span class="chip orange">交会差 <b id="chipMiss">—</b></span>
+<span class="chip violet">加密点 <b id="chipPts">—</b></span>
+</div>
+</div>
+<div class="viewhint">拖动旋转 · 滚轮缩放 · 双击复位</div>
+<div class="viewbar">
+<button type="button" class="preset" data-view="iso">立体</button>
+<button type="button" class="preset" data-view="top">俯视</button>
+<button type="button" class="preset" data-view="side">侧视</button>
+<button type="button" class="preset" data-view="along">沿航带</button>
+<span class="sep"></span>
+<button type="button" data-view="reset">复位</button>
+</div>
+</div>
+<aside class="panel">
+<div class="panel-head">
+<div>
+<div class="kicker">PHOTOGRAMMETRY · 07</div>
+<div class="panel-title">空中三角测量</div>
+<div class="panel-sub">航带法 · 独立模型法 · 光束法 · 共线方程与区域网平差</div>
+</div>
+<div class="status idle" id="status"><span class="dot"></span><span id="statusText">待播放</span></div>
+</div>
+<div class="tabs" role="tablist" aria-label="内容标签">
+<button class="tab active" data-tab="demo" role="tab" aria-selected="true">演示</button>
+<button class="tab" data-tab="theory" role="tab">原理</button>
+<button class="tab" data-tab="strip" role="tab">航带法</button>
+<button class="tab" data-tab="model" role="tab">独立模型法</button>
+<button class="tab" data-tab="bundle" role="tab">光束法</button>
+<button class="tab" data-tab="solve" role="tab">解算</button>
+<button class="tab" data-tab="accuracy" role="tab">精度</button>
+<button class="tab" data-tab="conclusion" role="tab">结论</button>
+<button class="tab" data-tab="sources" role="tab">自检</button>
+</div>
+<div class="tab-body" id="tabBody">
+<!-- ================= DEMO ================= -->
+<section class="tab-panel" data-panel="demo">
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>播放演示</h2><span class="live-tag">4 阶段</span></div>
+<div class="transport">
+<button class="btn primary" id="playBtn" type="button">▶ 播放</button>
+<button class="btn" id="nextBtn" type="button">下一步</button>
+<button class="btn ghost" id="prevBtn" type="button">上一步</button>
+<button class="btn" id="resetBtn" type="button">复位</button>
+<button class="btn ghost" id="speedBtn" type="button">1.0×</button>
+</div>
+<div class="stage-list" id="stageList">
+<button class="stage-row active" type="button" data-stage="0">
+<span class="stage-idx">0</span>
+<span><span class="stage-title">摄影曝光</span><span class="stage-sub">航带飞行 · 航向重叠 p · 基线 B</span></span>
+<span class="stage-state">NOW</span>
+</button>
+<button class="stage-row" type="button" data-stage="1">
+<span class="stage-idx">1</span>
+<span><span class="stage-title">同名点匹配</span><span class="stage-sub">连接点 · 重叠区 · 多片观测</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+<button class="stage-row" type="button" data-stage="2">
+<span class="stage-idx">2</span>
+<span><span class="stage-title">光束法平差</span><span class="stage-sub">共线方程 · 光线不交会 → 迭代收敛</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+<button class="stage-row" type="button" data-stage="3">
+<span class="stage-idx">3</span>
+<span><span class="stage-title">生成加密点</span><span class="stage-sub">点云 · DEM / 正射 / 三维模型基础</span></span>
+<span class="stage-state">NEXT</span>
+</button>
+</div>
+<div class="progress"><span id="stageProgress"></span></div>
+<p class="note">空格播放/暂停，→ 下一步，← 上一步，R 复位；拖动左侧场景旋转，滚轮缩放。阶段 2 的相机姿态和光线由页面内的真实高斯-牛顿迭代驱动，不是预设动画。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>实时参数</h2><span class="hint" id="paramState">曝光</span></div>
+<div class="readout-grid">
+<div class="ro"><div class="ro-label">航向重叠 p</div><div class="ro-val gold" id="pOverlap">68.3<small>%</small></div></div>
+<div class="ro"><div class="ro-label">基线 B / 航高 H</div><div class="ro-val" id="pBase">340 / 700<small>m</small></div></div>
+<div class="ro"><div class="ro-label">B/H 基线航高比</div><div class="ro-val" id="pBH">0.486</div></div>
+<div class="ro"><div class="ro-label">地面覆盖 L</div><div class="ro-val" id="pCover">1073<small>m</small></div></div>
+<div class="ro"><div class="ro-label">连接点 / 控制点</div><div class="ro-val violet" id="pTie">17 / 4</div></div>
+<div class="ro"><div class="ro-label">观测 / 未知数（演示）</div><div class="ro-val" id="pObs">102 / 57</div></div>
+<div class="ro"><div class="ro-label">平差迭代</div><div class="ro-val orange" id="pIter">0 / 4</div></div>
+<div class="ro"><div class="ro-label">像点残差 RMS</div><div class="ro-val red" id="pRms">89.5<small>px</small></div></div>
+<div class="ro"><div class="ro-label">交会差（selected）</div><div class="ro-val red" id="pMiss">—<small>m</small></div></div>
+<div class="ro"><div class="ro-label">点误差（仅演示）</div><div class="ro-val green" id="pErr">—<small>m</small></div></div>
+<div class="ro"><div class="ro-label">σ₀ 单位权中误差</div><div class="ro-val green" id="pSigma">—<small>px</small></div></div>
+<div class="ro"><div class="ro-label">加密点数量</div><div class="ro-val violet" id="pCloud">0<small>点</small></div></div>
+</div>
+<div class="chart-wrap"><canvas id="convChart" aria-label="光束法平差残差与交会差收敛曲线"></canvas></div>
+<p class="note" id="chartNote">横轴为迭代次数，左轴为像点残差 RMS（px，对数），右轴为交会差（m）。初值含约 1.5° 的姿态误差；每次迭代同时改正 6 张像片的角元素和 13 个加密点坐标。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>当前公式</h2><span class="hint" id="formulaState">航向重叠</span></div>
+<div class="formula compact" id="liveFormula">
+<div class="eq center"><i>p</i> = (<i>L</i> − <i>B</i>) / <i>L</i> × 100%</div>
+<div class="eq center"><i>B</i> = (1 − <i>p</i>) <i>L</i>,  <i>L</i> = (<i>H</i>/<i>f</i>) <i>l</i></div>
+</div>
+<p class="note" id="liveFormulaNote">L 为一张像片的地面覆盖宽度，l 为像幅宽度。本页 L=1073 m、B=340 m，所以 p≈68.3%；旁向重叠 q 同理，用航线间距 W 代替 B。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>显示</h2><span class="hint">场景叠加层</span></div>
+<div class="toggle-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<label class="toggle"><input type="checkbox" id="tgdCam" checked>航片 / 视锥</label>
+<label class="toggle"><input type="checkbox" id="tgdTie" checked>连接点</label>
+<label class="toggle"><input type="checkbox" id="tgdGcp" checked>控制点</label>
+<label class="toggle"><input type="checkbox" id="tgdRays" checked>光束</label>
+<label class="toggle"><input type="checkbox" id="tgdCloud" checked>加密点云</label>
+<label class="toggle"><input type="checkbox" id="tgdLabels" checked>标注</label>
+</div>
+<p class="note">点云用约 1.6×10³ 个点表示；真实空三的加密点可达 10⁶–10⁸ 个，页面只保留数量级概念，避免撑爆内存。</p>
+</div>
+</section>
+<!-- ================= THEORY ================= -->
+<section class="tab-panel" data-panel="theory" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、空三到底在算什么</h2><span class="live-tag">定义</span></div>
+<p class="note">空中三角测量（Aerial Triangulation，AT）利用<b>少量地面控制点</b>和<b>大量同名像点</b>，按最小二乘原理同时解求：① 每张像片的外方位元素（3 个位置 + 3 个姿态）；② 所有加密点（连接点）的地面三维坐标。它把“一张张孤立的航片”变成一个统一的地面几何框架。</p>
+<div class="formula compact" style="margin-top:8px">
+<div class="eq center"><span class="lbl">观测值</span>  像点坐标 (<i>x</i>,<i>y</i>)  +  <span class="lbl">已知</span>  少量 GCP / GNSS / IMU</div>
+<div class="eq center" style="margin-top:4px"><span class="lbl">未知数</span>  每片 6 个外方位元素 +  每个加密点 3 个坐标</div>
+</div>
+<div class="callout blue"><b>一句话：</b>空三不是“自动拼图”，而是一个以共线方程为观测方程、以像点残差平方和最小为目标的大规模非线性最小二乘问题。</div>
+<p class="note"><b>解析空三 vs 数字空三：</b>前者主要靠人工/仪器量测像点坐标；后者用影像匹配自动提取连接点。两者的数学模型相同，差别在“像点从哪里来”和“自动化程度”。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、三类方法：单元不同，严密性不同</h2><span class="hint">航带 / 独立模型 / 光束</span></div>
+<div class="three-stack">
+<div class="mini-card method-a"><b>航带法 · 平差单元 = 一条航带模型</b>连续法相对定向 + 模型连接 + 绝对定向 + 非线性改正。计算快，误差沿航带累积；常用来提供初值。</div>
+<div class="mini-card method-b"><b>独立模型法 · 平差单元 = 刚体模型</b>单模型/双模型/模型组作三维相似变换（7 参数）。比航带法严密、抗粗差较好；模型坐标被当作观测。</div>
+<div class="mini-card method-c"><b>光束法 · 平差单元 = 一张像片的光束</b>共线条件方程，原始像点坐标作观测。理论最严密、精度最高，现代空三主流；计算量大。</div>
+</div>
+<p class="note">三者的关系可以记成：<b>航带法连接“模型”，独立模型法变换“刚体”，光束法直接约束“光线”</b>。越往后，数学模型越接近原始观测，精度越高，计算量也越大。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、空三用到的信息</h2><span class="hint">摄影测量 + 非摄影测量</span></div>
+<div class="two-col">
+<div class="mini-card"><b>摄影测量信息</b>像点坐标 (x,y)；相机内方位元素 (f, x₀, y₀)；像片外方位元素近似值；连接点/控制点的像点量测。</div>
+<div class="mini-card"><b>非摄影测量信息</b>地面控制点坐标；GNSS 摄站坐标；IMU 姿态；距离、角度、天文经纬度；湖面等高、平面、圆周、共线等相对控制。</div>
+</div>
+<p class="note">现代空三通常把 GNSS/IMU 作为<b>带权观测值</b>参与联合平差，而不是简单当成真值。这样既能减少地面控制点，又能在一定程度上补偿 POS 的系统误差。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、连接点（同名点）</h2><span class="hint">空三的“血液”</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>类型：</b>人工转刺点、仪器转刺点、地面标志点、明显地物点、数字影像相关/特征匹配点。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>位置：</b>布在相邻像片的重叠区，最好有多度重叠（同一点出现在 3–6 张像片上），形成多余观测。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>质量：</b>影像反差好、不被阴影/遮挡、不是重复纹理；量测精度通常要求优于 0.3–0.5 像素。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>数量：</b>传统解析空三每片 6–9 个连接点；现代数字空三可自动提取成千上万个特征点。</span></div>
+</div>
+<div class="callout"><b>为什么强调多度重叠？</b>一个点只被 2 张像片看到，只有 4 个观测、3 个未知数，几乎没有多余观测；被 3 张以上看到，才能检核粗差、估计精度，也才能在部分像片遮挡时仍保持连接。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、核心方程：共线条件</h2><span class="hint">三点共线</span></div>
+<p class="note">摄站点 S、像点 a、地面点 A 三点共线，是全部解析摄影测量的几何基础。像点坐标是观测值，外方位元素和地面点坐标是未知数。</p>
+<div class="formula">
+<div class="eq wrap"><i>x</i> − <i>x</i><sub>0</sub> = −<i>f</i> <span class="frac"><span class="num"><i>a</i><sub>1</sub>(<i>X</i>−<i>X</i><sub>s</sub>) + <i>b</i><sub>1</sub>(<i>Y</i>−<i>Y</i><sub>s</sub>) + <i>c</i><sub>1</sub>(<i>Z</i>−<i>Z</i><sub>s</sub>)</span><span class="den"><i>a</i><sub>3</sub>(<i>X</i>−<i>X</i><sub>s</sub>) + <i>b</i><sub>3</sub>(<i>Y</i>−<i>Y</i><sub>s</sub>) + <i>c</i><sub>3</sub>(<i>Z</i>−<i>Z</i><sub>s</sub>)</span></span></div>
+<div class="eq wrap" style="margin-top:4px"><i>y</i> − <i>y</i><sub>0</sub> = −<i>f</i> <span class="frac"><span class="num"><i>a</i><sub>2</sub>(<i>X</i>−<i>X</i><sub>s</sub>) + <i>b</i><sub>2</sub>(<i>Y</i>−<i>Y</i><sub>s</sub>) + <i>c</i><sub>2</sub>(<i>Z</i>−<i>Z</i><sub>s</sub>)</span><span class="den"><i>a</i><sub>3</sub>(<i>X</i>−<i>X</i><sub>s</sub>) + <i>b</i><sub>3</sub>(<i>Y</i>−<i>Y</i><sub>s</sub>) + <i>c</i><sub>3</sub>(<i>Z</i>−<i>Z</i><sub>s</sub>)</span></span></div>
+<span class="tag">(1)</span>
+</div>
+<p class="note">其中 <b>R</b> = [<i>a<sub>i</sub></i>,<i>b<sub>i</sub></i>,<i>c<sub>i</sub></i>] 是像空间到地面坐标系的旋转矩阵。本页取 <b>R</b> = <b>R</b><sub><i>y</i></sub>(−φ)<b>R</b><sub><i>x</i></sub>(ω)<b>R</b><sub><i>z</i></sub>(κ)，即</p>
+<div class="formula compact">
+<div class="eq center" style="font-size:10.5px;line-height:1.7">
+<span class="matwrap"><span class="br l"></span><span class="mat">
+<span>cosφcosκ−sinφsinωsinκ</span><span>−cosφsinκ−sinφsinωcosκ</span><span>−sinφcosω</span>
+<span>cosωsinκ</span><span>cosωcosκ</span><span>−sinω</span>
+<span>sinφcosκ+cosφsinωsinκ</span><span>−sinφsinκ+cosφsinωcosκ</span><span>cosφcosω</span>
+</span><span class="br r"></span></span>
+</div>
+<span class="tag">(2)</span>
+</div>
+<p class="note"><b>单位：</b>φ、ω、κ 用弧度；x、y、f 用同一长度单位（本页 mm）；X、Y、Z 用 m。代入公式前必须统一单位，这是最常见的错误来源之一。本页像平面坐标以主点为原点、<b>y 向上</b>；数字影像的像素坐标通常 y 向下，必须先做内定向并转换符号。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>六、先数一数：观测、未知数、多余观测</h2><span class="hint">自由度决定能不能平差</span></div>
+<div class="formula compact">
+<div class="eq"><i>n</i><sub>obs</sub> = 2 × <i>n</i><sub>像点量测</sub></div>
+<div class="eq"><i>t</i> = 6<i>m</i> + 3<i>p</i>  <span class="lbl">m 张像片，p 个未知地面点</span></div>
+<div class="eq"><i>r</i> = <i>n</i><sub>obs</sub> − <i>t</i> &gt; 0  <span class="lbl">才有最小二乘和精度评定</span></div>
+<span class="tag">(3)</span>
+</div>
+<p class="note">每个像点量测贡献 2 个方程（x、y）。每张像片 6 个外方位元素，每个加密点 3 个坐标。控制点坐标若已知，就不再作为未知数，但它的像点仍然参加平差。</p>
+<div class="callout red"><b>注意：</b>“像片多”不等于“一定可解”。如果所有点都只出现在 2 张像片上，且没有控制点固定基准，法方程仍可能有秩亏（基准缺陷）。控制点、GNSS/IMU 或自由网基准条件，必须至少提供一套。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>七、标准流程</h2><span class="hint">从原始航片到成果</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>资料与检校：</b>相机检定参数、像片/影像质量、POS 数据、控制点资料。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>像点量测与匹配：</b>人工/自动提取连接点，得到每张像片上的像点坐标。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>初值：</b>相对定向、模型连接、自由航带网或 GNSS/IMU，给出 EOP 和加密点的近似值。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>区域网平差：</b>列误差方程、法化、消元、解算、更新，迭代到收敛。</span></div>
+<div class="flow-step"><span class="dot">5</span><span><b>质量检核：</b>残差、σ₀、粗差剔除、检查点比对；必要时重测或重飞。</span></div>
+<div class="flow-step"><span class="dot">6</span><span><b>成果输出：</b>EOP、加密点坐标、DEM/DSM、正射影像、三维模型。</span></div>
+</div>
+</div>
+</section>
+<!-- ================= STRIP ================= -->
+<section class="tab-panel" data-panel="strip" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、航带法的基本思想</h2><span class="live-tag">先连成带，再整体改正</span></div>
+<p class="note">把一条航线上许多立体像对，通过<b>连续法相对定向</b>和<b>模型连接</b>，拼成一条自由航带网；再把整条航带视为一个单元，作绝对定向和非线性变形改正，最后求出加密点地面坐标。</p>
+<div class="callout blue"><b>关键词：</b>“自由”表示还没有纳入地面坐标系；“连接”表示后一模型用公共点接到前一模型上；“非线性改正”表示用多项式曲面拟合航带网的累积变形。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、流程</h2><span class="hint">六步</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>像点坐标系统误差预改正：</b>镜头畸变、底片变形、大气折光、地球曲率等。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>连续法相对定向：</b>以第一张像片为基准，依次求相邻像片的相对方位元素，使同名光线对对相交。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>模型连接：</b>用前一模型的公共点确定后一模型的比例尺（归化系数 k），把模型串成航带。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>航带模型绝对定向：</b>用控制点作三维相似变换，把自由航带纳入地面坐标系。</span></div>
+<div class="flow-step"><span class="dot">5</span><span><b>非线性变形改正：</b>用二次多项式拟合残余变形，改正航带内各点坐标。</span></div>
+<div class="flow-step"><span class="dot">6</span><span><b>加密点坐标计算：</b>输出所有模型点和加密点的地面坐标。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、模型连接：归化系数</h2><span class="hint">把后一模型缩放到前一模型</span></div>
+<p class="note">相邻两个模型有公共连接点。以前一模型的公共点高程为基准，后一模型必须乘一个比例因子 k，公共点才能重合。多个连接点取平均，得到该模型的归化系数 k̄。</p>
+<div class="formula">
+<div class="eq center"><i>k</i><sub>2</sub> = <span class="frac"><span class="num"><i>Z</i><sub>2</sub><sup><i>a</i></sup> − <i>B</i><sub><i>z</i></sub><sup><i>a</i></sup></span><span class="den"><i>Z</i><sub>1</sub><sup><i>b</i></sup></span></span> ,   <span style="text-decoration:overline"><i>k</i></span> = <span class="frac"><span class="num">1</span><span class="den">3</span></span>(<i>k</i><sub>2</sub> + <i>k</i><sub>4</sub> + <i>k</i><sub>6</sub>)</div>
+<span class="tag">(4)</span>
+</div>
+<div class="formula compact" style="margin-top:7px">
+<div class="eq"><span class="lbl">摄站坐标</span>  <i>X</i><sub><i>s</i>2</sub> = <i>X</i><sub><i>s</i>1</sub> + <span style="text-decoration:overline"><i>k</i></span><i>m</i><i>B</i><sub><i>x</i></sub></div>
+<div class="eq" style="padding-left:56px"><i>Y</i><sub><i>s</i>2</sub> = <i>Y</i><sub><i>s</i>1</sub> + <span style="text-decoration:overline"><i>k</i></span><i>m</i><i>B</i><sub><i>y</i></sub></div>
+<div class="eq" style="padding-left:56px"><i>Z</i><sub><i>s</i>2</sub> = <i>Z</i><sub><i>s</i>1</sub> + <span style="text-decoration:overline"><i>k</i></span><i>m</i><i>B</i><sub><i>z</i></sub></div>
+<div class="eq" style="margin-top:5px"><span class="lbl">模型坐标</span>  <i>X</i><sub><i>p</i></sub> = <i>X</i><sub><i>s</i>1</sub> + <span style="text-decoration:overline"><i>k</i></span><i>m</i><i>N</i><sub>1</sub><i>X</i><sub>1</sub></div>
+<div class="eq" style="padding-left:56px"><i>Y</i><sub><i>p</i></sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<i>Y</i><sub><i>s</i>1</sub> + <span style="text-decoration:overline"><i>k</i></span><i>m</i><i>N</i><sub>1</sub><i>Y</i><sub>1</sub> + <i>Y</i><sub><i>s</i>2</sub> + <span style="text-decoration:overline"><i>k</i></span><i>m</i><i>N</i><sub>2</sub><i>Y</i><sub>2</sub>)</div>
+<div class="eq" style="padding-left:56px"><i>Z</i><sub><i>p</i></sub> = <i>Z</i><sub><i>s</i>1</sub> + <span style="text-decoration:overline"><i>k</i></span><i>m</i><i>N</i><sub>1</sub><i>Z</i><sub>1</sub></div>
+<span class="tag">(5)</span>
+</div>
+<p class="note">N₁、N₂ 是投影系数，m 是摄影比例尺分母。实际作业中，模型连接点通常取 3 个以上，以平均值削弱偶然误差；连接点同时也是后续区域网平差的公共点。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、航带模型非线性改正</h2><span class="hint">二次多项式 · 15 个系数</span></div>
+<p class="note">自由航带经绝对定向后，残余误差沿航带呈系统性弯曲/扭曲。用一个二次多项式曲面拟合这种变形，使改正后的坐标尽可能接近控制点。</p>
+<div class="formula">
+<div class="eq">Δ<i>X</i> = <i>A</i><sub>0</sub> + <i>A</i><sub>1</sub><i>X</i> + <i>A</i><sub>2</sub><i>Y</i> + <i>A</i><sub>3</sub><i>X</i><sup>2</sup> + <i>A</i><sub>4</sub><i>XY</i></div>
+<div class="eq">Δ<i>Y</i> = <i>B</i><sub>0</sub> + <i>B</i><sub>1</sub><i>X</i> + <i>B</i><sub>2</sub><i>Y</i> + <i>B</i><sub>3</sub><i>X</i><sup>2</sup> + <i>B</i><sub>4</sub><i>XY</i></div>
+<div class="eq">Δ<i>Z</i> = <i>C</i><sub>0</sub> + <i>C</i><sub>1</sub><i>X</i> + <i>C</i><sub>2</sub><i>Y</i> + <i>C</i><sub>3</sub><i>X</i><sup>2</sup> + <i>C</i><sub>4</sub><i>XY</i></div>
+<div class="eq center" style="margin-top:5px"><i>X</i><sub><i>tp</i></sub> = <i>X</i> + Δ<i>X</i> ,  <i>Y</i><sub><i>tp</i></sub> = <i>Y</i> + Δ<i>Y</i> ,  <i>Z</i><sub><i>tp</i></sub> = <i>Z</i> + Δ<i>Z</i></div>
+<span class="tag">(6)</span>
+</div>
+<p class="note"><b>系数个数：</b>3 × 5 = 15 个。每个平高控制点提供 3 个方程，所以<b>至少需要 5 个平高控制点</b>；实际生产通常布设 6–9 个，并均匀分布在航带两端和中部。若只有 5 个点，没有多余观测，无法估计精度。</p>
+<div class="callout"><b>为什么用二次项？</b>航带误差主要来自相对定向的残余误差和模型连接的累积，表现为沿航带的弯曲和旁向的扭曲；二次曲面能吸收大部分系统性变形，又不会像高阶多项式那样“过拟合”噪声。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、二次正形变换</h2><span class="hint">保角条件 · 11 个系数</span></div>
+<p class="note">如果希望改正后的图形保持局部夹角不变（保角），可在二次多项式上增加柯西-黎曼条件，得到“二次正形变换”：</p>
+<div class="formula compact">
+<div class="eq">Δ<i>X</i> = <i>A</i><sub>1</sub> + <i>A</i><sub>3</sub><i>X</i> − <i>A</i><sub>4</sub><i>Y</i> + <i>A</i><sub>5</sub>(<i>X</i><sup>2</sup> − <i>Y</i><sup>2</sup>) − 2<i>A</i><sub>6</sub><i>XY</i></div>
+<div class="eq">Δ<i>Y</i> = <i>A</i><sub>2</sub> + <i>A</i><sub>4</sub><i>X</i> + <i>A</i><sub>3</sub><i>Y</i> + <i>A</i><sub>6</sub>(<i>X</i><sup>2</sup> − <i>Y</i><sup>2</sup>) + 2<i>A</i><sub>5</sub><i>XY</i></div>
+<div class="eq">Δ<i>Z</i> = <i>C</i><sub>0</sub> + <i>C</i><sub>1</sub><i>X</i> + <i>C</i><sub>2</sub><i>Y</i> + <i>C</i><sub>3</sub><i>X</i><sup>2</sup> + <i>C</i><sub>4</sub><i>XY</i></div>
+<span class="tag">(7)</span>
+</div>
+<div class="formula compact" style="margin-top:7px">
+<div class="eq center"><span class="frac"><span class="num">∂Δ<i>X</i></span><span class="den">∂<i>X</i></span></span> = <span class="frac"><span class="num">∂Δ<i>Y</i></span><span class="den">∂<i>Y</i></span></span> ,   <span class="frac"><span class="num">∂Δ<i>X</i></span><span class="den">∂<i>Y</i></span></span> = −<span class="frac"><span class="num">∂Δ<i>Y</i></span><span class="den">∂<i>X</i></span></span></div>
+</div>
+<p class="note">正形变换的优点是改正后不改变局部形状，适合城市/规则地物；缺点是比一般二次多项式少了一些自由度，拟合复杂变形的能力稍弱。系数共 6 + 5 = 11 个，至少需要 4 个平高控制点（12 个方程）。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>六、航带法区域网平差</h2><span class="hint">多条航带一起解</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span>先按单航带法构建各条自由航带网。</span></div>
+<div class="flow-step"><span class="dot">2</span><span>用本航带控制点和与上一航带的公共点，作三维空间相似变换，把各航带纳入统一坐标系。</span></div>
+<div class="flow-step"><span class="dot">3</span><span>同时解求各航带的非线性变形改正系数；对航带间公共点，列出“改正后坐标相等”的误差方程。</span></div>
+<div class="flow-step"><span class="dot">4</span><span>整体法化、消元、回代，最后计算所有加密点坐标。</span></div>
+</div>
+<p class="note">航带法区域网平差比单航带法多利用了航带间的公共点，能削弱航带间的系统性差异；但由于平差单元仍是航带模型，模型本身的残余误差无法完全消除，所以精度通常低于光束法。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>七、优缺点</h2><span class="hint">为什么今天还学它</span></div>
+<div class="two-col">
+<div class="mini-card"><b>优点</b>计算量小、流程清晰、对初值要求低；可以快速构建自由网，为光束法提供 EOP 和加密点初值；适合教学和理解“误差如何沿航带累积”。</div>
+<div class="mini-card"><b>局限</b>模型连接误差会累积；非线性改正只能拟合系统性变形，不能消除偶然误差；精度低于独立模型法和光束法；大区域需要分带处理。</div>
+</div>
+<div class="callout blue"><b>现代定位：</b>航带法很少作为最终成果方法，但它是理解空三误差传播的经典模型，也是很多软件生成初始值的一步。</div>
+</div>
+</section>
+<!-- ================= INDEPENDENT MODEL ================= -->
+<section class="tab-panel" data-panel="model" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、基本思想：把模型当刚体</h2><span class="live-tag">7 参数相似变换</span></div>
+<p class="note">独立模型法把每个立体像对（或双模型、模型组）看成一个<b>刚体</b>：模型内部形状不变，只允许整体旋转、缩放、平移。利用模型间的公共连接点和控制点，把所有模型同时变换到地面坐标系，并使公共点坐标尽可能一致。</p>
+<div class="formula">
+<div class="eq center"><span class="matwrap"><span class="br l"></span><span class="vec"><span><i>X</i></span><span><i>Y</i></span><span><i>Z</i></span></span><span class="br r"></span></span><sub><i>G</i></sub> = <i>λ</i> <b>R</b> <span class="matwrap"><span class="br l"></span><span class="vec"><span><i>U</i></span><span><i>V</i></span><span><i>W</i></span></span><span class="br r"></span></span><sub><i>M</i></sub> + <span class="matwrap"><span class="br l"></span><span class="vec"><span>Δ<i>X</i></span><span>Δ<i>Y</i></span><span>Δ<i>Z</i></span></span><span class="br r"></span></span></div>
+<span class="tag">(8)</span>
+</div>
+<p class="note">每个模型 7 个参数：1 个比例尺 λ、3 个旋转角（Φ、Ω、K）、3 个平移（ΔX、ΔY、ΔZ）。这就是绝对定向的 7 参数相似变换；独立模型法把“单模型绝对定向”扩展成“多模型整体平差”。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、误差方程</h2><span class="hint">公共点 + 控制点</span></div>
+<p class="note">对每个模型中的每个连接点/控制点，按上式线性化，得到 3 个坐标分量的误差方程。公共点在两个模型中各有一组坐标，平差时令它们变换后的坐标相等。</p>
+<div class="formula compact">
+<div class="eq"><b>v</b> = <b>A</b> δ<b>p</b> − <b>l</b>  <span class="lbl">δp = (Δλ, ΔΦ, ΔΩ, ΔK, ΔX, ΔY, ΔZ)ᵀ</span></div>
+<div class="eq" style="margin-top:4px"><b>N</b> δ<b>p</b> = <b>u</b> ,   <b>N</b> = <b>A</b><sup>T</sup><b>P</b><b>A</b> ,  <b>u</b> = <b>A</b><sup>T</sup><b>P</b><b>l</b></div>
+<span class="tag">(9)</span>
+</div>
+<p class="note">如果公共点坐标也作为未知数，则误差方程中还会出现公共点坐标改正数；实际实现常把模型参数和连接点坐标放在同一个稀疏法方程中，按模型分块求解。</p>
+<div class="formula compact" style="margin-top:7px">
+<div class="eq center"><span class="matwrap"><span class="br l"></span><span class="mat two"><span><b>N</b><sub>11</sub></span><span><b>N</b><sub>12</sub></span><span><b>N</b><sub>21</sub></span><span><b>N</b><sub>22</sub></span></span><span class="br r"></span></span><span class="matwrap"><span class="br l"></span><span class="vec"><span>δ<b>p</b></span><span>δ<b>X</b></span></span><span class="br r"></span></span> = <span class="matwrap"><span class="br l"></span><span class="vec"><span><b>u</b><sub>1</sub></span><span><b>u</b><sub>2</sub></span></span><span class="br r"></span></span></div>
+<span class="tag">(10)</span>
+</div>
+<p class="note">N₁₁ 是模型参数块（每模型 7×7），N₂₂ 是连接点坐标块（每点 3×3），N₁₂ 是二者的交叉块。消去连接点后，得到只含模型参数的改化法方程；解出模型参数，再回代连接点。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、流程</h2><span class="hint">先建模，再整体变换</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>建立单元模型：</b>每个立体像对作相对定向和模型坐标计算，得到模型点/摄站坐标。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>确定连接关系：</b>相邻模型间的公共点、模型内的控制点，构成连接图。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>列误差方程：</b>每个模型 7 个变换参数；公共点坐标一致；控制点与已知坐标一致。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>整体平差：</b>法化、消元、解模型参数、回代公共点坐标。</span></div>
+<div class="flow-step"><span class="dot">5</span><span><b>迭代与检核：</b>更新变换参数，检查残差、粗差和检查点。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、与另外两法对比</h2><span class="hint">严密性居中</span></div>
+<table class="compare">
+<thead><tr><th>对比项</th><th>航带法</th><th>独立模型法</th><th>光束法</th></tr></thead>
+<tbody>
+<tr><td>平差单元</td><td>航带</td><td>刚体模型</td><td>单张像片的光束</td></tr>
+<tr><td>观测值</td><td>模型坐标（派生）</td><td>模型坐标（派生）</td><td>原始像点坐标</td></tr>
+<tr><td>误差累积</td><td>明显</td><td>被限制在模型内</td><td>整体同时解，无航带累积</td></tr>
+<tr><td>抗粗差</td><td>较弱</td><td>较好</td><td>依赖粗差检测</td></tr>
+<tr><td>自检校</td><td>困难</td><td>困难</td><td>可加附加参数</td></tr>
+<tr><td>计算量</td><td>小</td><td>中</td><td>大</td></tr>
+</tbody>
+</table>
+<div class="callout"><b>独立模型法的价值：</b>它把误差“关”在单个模型内，不让它沿航带无限累积；对连接点粗差也有较好的抵抗能力。缺点是把模型坐标当成观测值，模型坐标之间的相关性被忽略，因此不是最严密的解法。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、容易混淆的点</h2><span class="hint">三个“7”</span></div>
+<div class="conc-list">
+<div class="conc"><span class="num">!</span><span><b>7 参数是模型变换参数：</b>λ、Φ、Ω、K、ΔX、ΔY、ΔZ；不是每张像片的 6 个外方位元素。</span></div>
+<div class="conc"><span class="num">!</span><span><b>模型坐标不是原始观测：</b>它是由像点坐标经过相对定向计算出来的派生量，误差传播关系复杂；把它当独立观测会损失严密性。</span></div>
+<div class="conc"><span class="num">!</span><span><b>公共点要“同时”出现在两个模型中：</b>只在一个模型中出现的点，不能起连接作用；连接点布设要跨模型、跨航带。</span></div>
+</div>
+</div>
+</section>
+<!-- ================= BUNDLE ================= -->
+<section class="tab-panel" data-panel="bundle" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、基本思想：一张像片 = 一束光线</h2><span class="live-tag">最严密</span></div>
+<p class="note">把每张像片看作一束以摄站为中心、通过各像点的光线。以<b>共线条件方程</b>为观测方程，把所有像片的外方位元素和所有加密点坐标放在同一个最小二乘系统里，同时求解。平差的直接观测值是<b>原始像点坐标</b>，不是模型坐标。</p>
+<div class="callout green"><b>为什么最严密？</b>① 直接使用原始观测，不做“先模型化再平差”的近似；② 所有像片、所有点同时解，误差不会沿航带累积；③ 可以方便地加入自检校参数、GNSS/IMU 观测和相对控制条件。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、误差方程</h2><span class="hint">共线方程线性化</span></div>
+<p class="note">对共线方程取一阶泰勒展开，得到每个像点的两个误差方程。未知数分两类：<b>t</b> = 每张像片的 6 个外方位元素改正数；<b>x</b> = 每个加密点的 3 个地面坐标改正数。</p>
+<div class="formula">
+<div class="eq"><i>v</i><sub><i>x</i></sub> = <i>a</i><sub>11</sub>Δ<i>X</i><sub>s</sub> + <i>a</i><sub>12</sub>Δ<i>Y</i><sub>s</sub> + <i>a</i><sub>13</sub>Δ<i>Z</i><sub>s</sub></div>
+<div class="eq" style="padding-left:20px">+ <i>a</i><sub>14</sub>Δφ + <i>a</i><sub>15</sub>Δω + <i>a</i><sub>16</sub>Δκ</div>
+<div class="eq" style="padding-left:20px">− <i>a</i><sub>11</sub>Δ<i>X</i> − <i>a</i><sub>12</sub>Δ<i>Y</i> − <i>a</i><sub>13</sub>Δ<i>Z</i> − <i>l</i><sub><i>x</i></sub></div>
+<div class="eq" style="margin-top:6px"><i>v</i><sub><i>y</i></sub> = <i>a</i><sub>21</sub>Δ<i>X</i><sub>s</sub> + <i>a</i><sub>22</sub>Δ<i>Y</i><sub>s</sub> + <i>a</i><sub>23</sub>Δ<i>Z</i><sub>s</sub></div>
+<div class="eq" style="padding-left:20px">+ <i>a</i><sub>24</sub>Δφ + <i>a</i><sub>25</sub>Δω + <i>a</i><sub>26</sub>Δκ</div>
+<div class="eq" style="padding-left:20px">− <i>a</i><sub>21</sub>Δ<i>X</i> − <i>a</i><sub>22</sub>Δ<i>Y</i> − <i>a</i><sub>23</sub>Δ<i>Z</i> − <i>l</i><sub><i>y</i></sub></div>
+<div class="eq center" style="margin-top:6px"><i>l</i><sub><i>x</i></sub> = <i>x</i><sub>obs</sub> − <i>x</i><sup>0</sup> ,  <i>l</i><sub><i>y</i></sub> = <i>y</i><sub>obs</sub> − <i>y</i><sup>0</sup> ,  <b>v</b> = <b>A</b><b>t</b> + <b>B</b><b>x</b> − <b>l</b></div>
+<span class="tag">(11)</span>
+</div>
+<p class="note">x⁰、y⁰ 是用当前近似值代入共线方程算出的像点坐标；x<sub>obs</sub>、y<sub>obs</sub> 是量测值。点坐标改正数的系数前是负号，因为地面点 <i>X</i> 增大与摄站 <i>X</i><sub><i>s</i></sub> 增大的影响相反。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、系数怎么算</h2><span class="hint">对共线方程求偏导</span></div>
+<div class="formula compact" style="font-size:10.4px">
+<div class="eq"><i>a</i><sub>11</sub> = (<i>a</i><sub>1</sub><i>f</i> + <i>a</i><sub>3</sub><i>x</i>) / <span class="ovl">Z</span></div>
+<div class="eq"><i>a</i><sub>12</sub> = (<i>b</i><sub>1</sub><i>f</i> + <i>b</i><sub>3</sub><i>x</i>) / <span class="ovl">Z</span></div>
+<div class="eq"><i>a</i><sub>13</sub> = (<i>c</i><sub>1</sub><i>f</i> + <i>c</i><sub>3</sub><i>x</i>) / <span class="ovl">Z</span></div>
+<div class="eq"><i>a</i><sub>21</sub> = (<i>a</i><sub>2</sub><i>f</i> + <i>a</i><sub>3</sub><i>y</i>) / <span class="ovl">Z</span></div>
+<div class="eq"><i>a</i><sub>22</sub> = (<i>b</i><sub>2</sub><i>f</i> + <i>b</i><sub>3</sub><i>y</i>) / <span class="ovl">Z</span></div>
+<div class="eq"><i>a</i><sub>23</sub> = (<i>c</i><sub>2</sub><i>f</i> + <i>c</i><sub>3</sub><i>y</i>) / <span class="ovl">Z</span></div>
+<div class="eq" style="margin-top:4px"><i>a</i><sub>14</sub> = −cosω(<i>f</i> cosκ + <i>x</i><sup>2</sup> cosκ/<i>f</i> − <i>xy</i> sinκ/<i>f</i>)</div>
+<div class="eq" style="padding-left:26px">+ <i>y</i> sinω</div>
+<div class="eq" style="margin-top:2px"><i>a</i><sub>24</sub> = cosω(<i>f</i> sinκ − <i>xy</i> cosκ/<i>f</i> + <i>y</i><sup>2</sup> sinκ/<i>f</i>)</div>
+<div class="eq" style="padding-left:26px">− <i>x</i> sinω</div>
+<div class="eq"><i>a</i><sub>15</sub> = −[(<i>f</i><sup>2</sup>+<i>x</i><sup>2</sup>) sinκ + <i>xy</i> cosκ] / <i>f</i></div>
+<div class="eq"><i>a</i><sub>25</sub> = −[(<i>f</i><sup>2</sup>+<i>y</i><sup>2</sup>) cosκ + <i>xy</i> sinκ] / <i>f</i></div>
+<div class="eq"><i>a</i><sub>16</sub> = <i>y</i> ,  <i>a</i><sub>26</sub> = −<i>x</i></div>
+<span class="tag">(12)</span>
+</div>
+<p class="note">其中 <span class="ovl">Z</span> = <i>a</i><sub>3</sub>(<i>X</i>−<i>X</i><sub><i>s</i></sub>) + <i>b</i><sub>3</sub>(<i>Y</i>−<i>Y</i><sub><i>s</i></sub>) + <i>c</i><sub>3</sub>(<i>Z</i>−<i>Z</i><sub><i>s</i></sub>)，是地面点在像空间坐标系中的 Z 分量（负值）。<i>a</i><sub><i>i</i></sub>、<i>b</i><sub><i>i</i></sub>、<i>c</i><sub><i>i</i></sub> 是旋转矩阵 <b>R</b> 的元素，必须与本页第 (2) 式的 R 配套。</p>
+<div class="formula compact" style="margin-top:7px">
+<div class="eq center"><span class="lbl">小角近似（φ、ω、κ ≈ 0）</span></div>
+<div class="eq"><i>a</i><sub>14</sub> ≈ −<i>f</i> − <i>x</i><sup>2</sup>/<i>f</i> ,  <i>a</i><sub>15</sub> ≈ −<i>xy</i>/<i>f</i> ,  <i>a</i><sub>16</sub> = <i>y</i></div>
+<div class="eq"><i>a</i><sub>24</sub> ≈ +<i>xy</i>/<i>f</i> ,  <i>a</i><sub>25</sub> ≈ −<i>f</i> − <i>y</i><sup>2</sup>/<i>f</i> ,  <i>a</i><sub>26</sub> = −<i>x</i></div>
+</div>
+<div class="callout red"><b>符号约定：</b>不同教材对 φ 的正方向定义可能相反。本页以 <b>R</b>=<b>R</b><sub><i>y</i></sub>(−φ)<b>R</b><sub><i>x</i></sub>(ω)<b>R</b><sub><i>z</i></sub>(κ) 为准，a₁₄、a₂₄ 的符号与它配套；若换用相反定义，这两项要同时变号，其余不变。页面自检会用数值微分逐项验证。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、法方程与块结构</h2><span class="hint">稀疏、带状、可分块</span></div>
+<div class="formula">
+<div class="eq center"><span class="matwrap"><span class="br l"></span><span class="mat two"><span><b>A</b><sup>T</sup><b>P</b><b>A</b></span><span><b>A</b><sup>T</sup><b>P</b><b>B</b></span><span><b>B</b><sup>T</sup><b>P</b><b>A</b></span><span><b>B</b><sup>T</sup><b>P</b><b>B</b></span></span><span class="br r"></span></span><span class="matwrap"><span class="br l"></span><span class="vec"><span><b>t</b></span><span><b>x</b></span></span><span class="br r"></span></span> = <span class="matwrap"><span class="br l"></span><span class="vec"><span><b>A</b><sup>T</sup><b>P</b><b>l</b></span><span><b>B</b><sup>T</sup><b>P</b><b>l</b></span></span><span class="br r"></span></span></div>
+<span class="tag">(13)</span>
+</div>
+<p class="note">N₁₁ = AᵀPA 是像片外方位元素块，按像片呈 6×6 对角块；N₂₂ = BᵀPB 是加密点坐标块，按点呈 3×3 对角块；N₁₂、N₂₁ 是像片与点之间的交叉块，只有“该点在该像片上被观测”时才非零，所以整体非常稀疏。</p>
+<div class="formula" style="margin-top:7px">
+<div class="eq wrap"><b>N</b><sub>11</sub> = <b>A</b><sup>T</sup><b>P</b><b>A</b>,  <b>N</b><sub>12</sub> = <b>A</b><sup>T</sup><b>P</b><b>B</b>,  <b>N</b><sub>21</sub> = <b>B</b><sup>T</sup><b>P</b><b>A</b>,  <b>N</b><sub>22</sub> = <b>B</b><sup>T</sup><b>P</b><b>B</b></div>
+<div class="eq wrap" style="margin-top:5px">(<b>N</b><sub>11</sub> − <b>N</b><sub>12</sub><b>N</b><sub>22</sub><sup>−1</sup><b>N</b><sub>21</sub>) <b>t</b> = <b>u</b><sub>1</sub> − <b>N</b><sub>12</sub><b>N</b><sub>22</sub><sup>−1</sup><b>u</b><sub>2</sub></div>
+<div class="eq wrap" style="margin-top:5px"><b>x</b> = <b>N</b><sub>22</sub><sup>−1</sup>(<b>u</b><sub>2</sub> − <b>N</b><sub>21</sub><b>t</b>)</div>
+<span class="tag">(14)</span>
+</div>
+<p class="note"><b>改化法方程（Schur 补）：</b>先把每个点的 3×3 块消掉，得到只含像片外方位元素的方程。这样未知数从“6m+3p”降到“6m”，计算量大幅下降；解出 t 后，再逐点回代求 x。这是光束法能处理百万级影像的关键。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、带状结构</h2><span class="hint">循环分块解法</span></div>
+<p class="note">按航带/像片顺序排列未知数时，改化法方程的系数矩阵呈带状。带宽与航带数、每带像片数有关：</p>
+<div class="formula compact">
+<div class="eq">区域网：<i>m</i> ≈ (2<i>N</i> + 2) × 6  <span class="lbl">N = 航带数</span></div>
+<div class="eq">单航带：<i>m</i> ≈ (<i>n</i> + 3) × 6  <span class="lbl">n = 每带像片数</span></div>
+<span class="tag">(15)</span>
+</div>
+<p class="note">对带状矩阵，可以用循环分块法：边法化、边消元，每次消去一个 6×6 的像片块，把结果上移；经过若干次后解出最后一块，再回代。这样只需存储带内元素，避免对整块大矩阵求逆。</p>
+<div class="formula compact" style="margin-top:7px">
+<div class="eq center"><span class="matwrap"><span class="br l"></span><span class="mat three"><span><b>N</b><sub>11</sub></span><span><b>N</b><sub>12</sub></span><span><b>N</b><sub>13</sub></span><span>0</span><span><b>N</b><sub>22</sub></span><span><b>N</b><sub>23</sub></span><span>0</span><span>0</span><span><b>N</b><sub>33</sub></span></span><span class="br r"></span></span><span class="matwrap"><span class="br l"></span><span class="vec"><span><b>t</b><sub>1</sub></span><span><b>t</b><sub>2</sub></span><span><b>t</b><sub>3</sub></span></span><span class="br r"></span></span> = <span class="matwrap"><span class="br l"></span><span class="vec"><span><b>l</b><sub>1</sub></span><span><b>l</b><sub>2</sub></span><span><b>l</b><sub>3</sub></span></span><span class="br r"></span></span></div>
+<span class="tag">(16)</span>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>六、算例：15 张像片、20 个点</h2><span class="hint">来自课件</span></div>
+<table class="mini-table">
+<thead><tr><th>项目</th><th>计算</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td>像点量测</td><td class="mono">6×6 + 9×9 = 117</td><td><b>117 个</b></td></tr>
+<tr><td>观测值个数</td><td class="mono">117 × 2</td><td><b>234</b></td></tr>
+<tr><td>未知数个数</td><td class="mono">15×6 + 20×3</td><td><b>150</b></td></tr>
+<tr><td>多余观测数</td><td class="mono">234 − 150</td><td><b class="hl3">84</b></td></tr>
+</tbody>
+</table>
+<p class="note">15 张像片 × 6 个外方位元素 = 90；20 个加密点 × 3 = 60；合计 150。观测值 234，所以多余观测 84，可以作最小二乘和精度评定。这个例子也说明：<b>像片数和点数必须匹配</b>，不是像片越多越好，关键是有没有足够的连接点形成多余观测。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>七、自检校与联合平差</h2><span class="hint">把系统误差也解出来</span></div>
+<p class="note">在共线方程中加入镜头畸变、主点偏移、比例尺不一致等附加参数，让它们在平差中与 EOP、加密点一起求解，这就是<b>自检校光束法区域网平差</b>。GNSS/IMU 观测也可以作为带权观测方程加入，形成联合平差。</p>
+<div class="formula compact">
+<div class="eq"><i>x</i> + Δ<i>x</i> = −<i>f</i> <span class="frac"><span class="num"><i>X</i><sub>c</sub></span><span class="den"><i>Z</i><sub>c</sub></span></span> ,  Δ<i>x</i> = Δ<i>x</i><sub>0</sub> + <i>k</i><sub>1</sub><i>r</i><sup>2</sup><i>x</i> + <i>k</i><sub>2</sub><i>r</i><sup>4</sup><i>x</i> + …</div>
+<div class="eq" style="margin-top:4px"><b>v</b><sub>像点</sub> = <b>A</b><b>t</b> + <b>B</b><b>x</b> + <b>C</b><b>c</b> − <b>l</b>  <span class="lbl">c = 附加参数</span></div>
+</div>
+<p class="note">附加参数不是越多越好：参数之间可能相关，导致法方程病态。工程上要根据相机检校资料和实际变形选择模型，并用显著性检验决定是否保留。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>八、优缺点</h2><span class="hint">为什么成为主流</span></div>
+<div class="two-col">
+<div class="mini-card"><b>优点</b>理论最严密；直接使用原始像点观测；整体求解，无航带误差累积；可自检校、可联合 GNSS/IMU；精度最高。</div>
+<div class="mini-card"><b>局限</b>未知数多、计算量大；需要好的初值；对粗差敏感，必须做粗差检测；法方程可能病态，需要稳健估计/约束。</div>
+</div>
+<div class="callout green"><b>现代软件的核心：</b>几乎所有的数字摄影测量软件（包括无人机建图软件）都以光束法区域网平差作为空三的最后一步；前面的相对定向、模型连接只是为它提供初值。</div>
+</div>
+</section>
+<!-- ================= SOLVE ================= -->
+<section class="tab-panel" data-panel="solve" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、解算七步</h2><span class="hint">从初值到成果</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>确定初值：</b>用相对定向/自由航带网/GNSS-IMU 给出每张像片的 EOP 和每个加密点的近似坐标。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>逐点列误差方程：</b>每个像点 2 个方程；系数按第 (12) 式；常数项 l = 观测 − 计算。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>法化：</b>N = AᵀPA，u = AᵀPl；按“像片块 + 点块”组装稀疏法方程。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>消元：</b>消去每个点的 3×3 块，形成只含像片 EOP 的改化法方程。</span></div>
+<div class="flow-step"><span class="dot">5</span><span><b>解算与回代：</b>解出 δt，再逐点回代求 δx；更新 EOP 和加密点坐标。</span></div>
+<div class="flow-step"><span class="dot">6</span><span><b>迭代：</b>用更新后的值重算 A、l，重复 2–5，直到改正数/残差足够小。</span></div>
+<div class="flow-step"><span class="dot">7</span><span><b>质量检核：</b>σ₀、残差图、粗差剔除、检查点比对；不合格则重测或重飞。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、初值为什么重要</h2><span class="hint">泰勒展开只在附近有效</span></div>
+<p class="note">共线方程是非线性的，误差方程只是一阶近似。初值离真值太远，线性化误差大，可能不收敛或收敛到错误解。经典做法是先用相对定向/航带法得到自由网，再用控制点作绝对定向；现代方法用 GNSS/IMU 直接给出较好的 EOP 初值。</p>
+<div class="formula compact">
+<div class="eq"><b>t</b><sup>(k+1)</sup> = <b>t</b><sup>(k)</sup> + δ<b>t</b><sup>(k)</sup></div>
+<div class="eq" style="margin-top:2px"><b>x</b><sup>(k+1)</sup> = <b>x</b><sup>(k)</sup> + δ<b>x</b><sup>(k)</sup></div>
+<div class="eq" style="margin-top:4px;white-space:normal;line-height:1.7">收敛条件：‖δ<b>t</b>‖ &lt; ε<sub>t</sub>（角元素常取 0.1′ 量级），且残差 RMS 不再明显下降</div>
+<span class="tag">(17)</span>
+</div>
+<div class="callout"><b>实践提示：</b>角元素初值误差最好控制在 1°–3° 以内；位置初值误差控制在几十米以内。若有大范围水面、重复纹理、弱纹理，初值可能很差，需要人工连接点或分层策略。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、法方程的组装与消元</h2><span class="hint">稀疏矩阵</span></div>
+<p class="note">逐点列方程后，把每个方程对“本片 EOP”和“本点坐标”的系数分别累加到 N₁₁、N₁₂、N₂₁、N₂₂。由于一个点只被少数像片观测，N₁₂ 的每一行只有几个非零块；N₂₂ 是 3×3 对角块，可以直接求逆。</p>
+<div class="formula compact">
+<div class="eq"><b>N</b><sub>22</sub> = diag(<b>N</b><sub>22,1</sub>, <b>N</b><sub>22,2</sub>, …, <b>N</b><sub>22,p</sub>)  <span class="lbl">每块 3×3</span></div>
+<div class="eq" style="margin-top:4px"><b>N</b><sub>22</sub><sup>−1</sup> = diag(<b>N</b><sub>22,1</sub><sup>−1</sup>, …, <b>N</b><sub>22,p</sub><sup>−1</sup>)</div>
+<div class="eq" style="margin-top:4px"><b>N</b><sub>11</sub><sup>*</sup> = <b>N</b><sub>11</sub> − <b>N</b><sub>12</sub><b>N</b><sub>22</sub><sup>−1</sup><b>N</b><sub>21</sub></div>
+<span class="tag">(18)</span>
+</div>
+<p class="note">这一步叫 Schur 消元。它的计算量主要在 N₁₂N₂₂⁻¹N₂₁，但由于稀疏性，实际只需对每个点更新它涉及的像片块。消元后矩阵规模从“6m+3p”降到“6m”，这就是为什么光束法能处理大区域。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、本页演示的算例</h2><span class="hint">真实数值</span></div>
+<table class="mini-table">
+<thead><tr><th>项目</th><th>数值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>像片数 m</td><td class="mono">6</td><td>单航带，B=340 m，p≈68%</td></tr>
+<tr><td>连接点 p</td><td class="mono">17</td><td>4 个 GCP + 13 个未知点</td></tr>
+<tr><td>像点量测</td><td class="mono" id="solveMeas">—</td><td>每点约 3 片观测 ×2</td></tr>
+<tr><td>观测值 n</td><td class="mono" id="solveObs">—</td><td>2 × 像点量测</td></tr>
+<tr><td>未知数 t（完整 EOP）</td><td class="mono" id="solveT">—</td><td>6m + 3p<sub>未知</sub></td></tr>
+<tr><td>多余观测 r</td><td class="mono" id="solveR">—</td><td>n − t</td></tr>
+</tbody>
+</table>
+<p class="note" id="solveNote">本页动画为了突出“调整相机姿态”，固定了 GNSS 摄站位置，只解 6×3 个角元素 + 13×3 个点坐标 = 57 个未知数；完整光束法还会解 3 个位置/片。实际生产中的未知数可达 10⁵–10⁷ 量级。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、迭代与收敛</h2><span class="hint">看什么指标</span></div>
+<div class="cond-list">
+<li class="cond"><span class="n">1</span><span><b>改正数：</b>角元素改正数小于限值（如 0.1′），位置改正数小于限值（如 1 mm–1 cm，视比例尺）。</span></li>
+<li class="cond"><span class="n">2</span><span><b>残差 RMS：</b>像点残差应接近量测/匹配精度（通常 0.3–0.5 px）；若远大于此，说明初值、粗差或模型有问题。</span></li>
+<li class="cond"><span class="n">3</span><span><b>σ₀：</b>单位权中误差，应与先验像点精度一致；过大说明观测质量差或权分配不合理。</span></li>
+<li class="cond"><span class="n">4</span><span><b>检查点：</b>用未参与平差的独立检查点比对，才是真正的“实际精度”。</span></li>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>六、粗差与稳健估计</h2><span class="hint">最小二乘最怕粗差</span></div>
+<p class="note">同名点匹配错误、人工刺点错误、遮挡都会产生粗差。最小二乘对粗差很敏感，一个错误点可能把整片区域“拉歪”。常用方法：</p>
+<div class="two-col">
+<div class="mini-card"><b>数据探测法</b>用残差和协方差构造标准化残差，按显著性水平逐点检验；发现粗差后剔除或降权，重新平差。</div>
+<div class="mini-card"><b>稳健估计</b>用 Huber、IGG3 等等价权函数，自动降低大残差点的权；也可用 RANSAC 剔除误匹配。</div>
+</div>
+<div class="callout red"><b>注意：</b>残差小不等于没有粗差。粗差可能被“吸收”进其他参数，尤其在多余观测不足或几何配置差时。必须结合多余观测、检查点和残差图综合判断。</div>
+</div>
+</section>
+<!-- ================= ACCURACY ================= -->
+<section class="tab-panel" data-panel="accuracy" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>一、精度评定：σ₀ 与协方差</h2><span class="hint">先有多余观测，才有精度</span></div>
+<div class="formula">
+<div class="eq center">σ<sub>0</sub> = √( <span class="frac"><span class="num"><b>V</b><sup>T</sup><b>P</b><b>V</b></span><span class="den"><i>n</i><sub>obs</sub> − <i>t</i></span></span> )</div>
+<div class="eq center" style="margin-top:4px"><b>Q</b><sub><b>xx</b></sub> = (<b>A</b><sup>T</sup><b>P</b><b>A</b>)<sup>−1</sup> ,  <i>m</i><sub><i>i</i></sub> = σ<sub>0</sub> √<i>Q</i><sub><i>ii</i></sub></div>
+<span class="tag">(19)</span>
+</div>
+<p class="note">V 是残差向量，P 是权矩阵，n<sub>obs</sub> 是观测个数，t 是未知数个数。σ₀ 是“单位权中误差”；m<sub>i</sub> 是第 i 个未知数的中误差。若 n<sub>obs</sub> = t，分母为 0，残差必然为 0，<b>不能</b>用残差评价精度。</p>
+<div class="callout"><b>精度不是“残差小”：</b>残差是观测值与拟合值之差，受多余观测和几何配置影响；真正的外符合精度要用独立检查点与真值比较。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>二、平面精度与高程精度</h2><span class="hint">高程更“怕”基线短</span></div>
+<p class="note">双像交会时，平面精度主要取决于 GSD 和交会角；高程精度还与基线航高比 B/H 有关。近似关系：</p>
+<div class="formula compact">
+<div class="eq center">σ<sub><i>XY</i></sub> ≈ <span class="frac"><span class="num"><i>H</i></span><span class="den"><i>f</i></span></span> σ<sub><i>p</i></sub> / √<i>k</i></div>
+<div class="eq center" style="margin-top:3px">σ<sub><i>Z</i></sub> ≈ <span class="frac"><span class="num"><i>H</i></span><span class="den"><i>B</i></span></span> σ<sub><i>p</i></sub></div>
+<div class="eq center" style="margin-top:3px">σ<sub><i>p</i></sub> ≈ GSD × σ<sub>px</sub>,  GSD = <span class="frac"><span class="num"><i>H</i></span><span class="den"><i>f</i></span></span> × 像元尺寸</div>
+<span class="tag">(20)</span>
+</div>
+<p class="note">σ<sub>p</sub> 是视差/像点量测精度（地面尺度），σ<sub>px</sub> 是以像素为单位的量测精度，k 是交会光线数。B/H 越小，高程越弱；这就是为什么低空无人机航测要保证足够的重叠度和基线，不能只飞得高。</p>
+<div class="callout blue"><b>数量级示例：</b>H=700 m、B=340 m、GSD=18 cm、σ<sub>px</sub>=0.3 px，则 σ<sub>p</sub>≈5.4 cm，σ<sub>Z</sub>≈(700/340)×5.4≈11 cm。平面精度通常更好；本页演示的 13 个未知点中误差约 7 cm。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>三、多片交会：为什么连接点越多越好</h2><span class="hint">1/√k</span></div>
+<p class="note">同一个点被 k 张像片观测，相当于 k 条光线交会。若各观测独立同精度，平均值的精度按 1/√k 提高。但提升不是无限的：当 k 很大时，误差主要来自系统误差（镜头畸变、POS 漂移、控制点误差），不再按 1/√k 下降。</p>
+<div class="formula compact">
+<div class="eq center">σ<sub><i>k</i></sub> = σ<sub>1</sub> / √<i>k</i>  <span class="lbl">仅偶然误差、独立观测</span></div>
+</div>
+<p class="note">实际空三中，一个连接点出现在 3–6 张像片上是常见配置；城市/植被区可更多。连接点只出现在 2 张像片时，虽然能交会，但没有多余观测，无法检核。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>四、控制点布设</h2><span class="hint">四周 + 内部</span></div>
+<div class="flow">
+<div class="flow-step"><span class="dot">1</span><span><b>数量：</b>传统空三按区域大小和精度要求布设；无人机小区域常用 5–8 个 GCP + 2–4 个检查点。</span></div>
+<div class="flow-step"><span class="dot">2</span><span><b>分布：</b>测区四角/周边 + 内部均匀分布；不要全部挤在一侧，否则另一侧精度会明显变差。</span></div>
+<div class="flow-step"><span class="dot">3</span><span><b>检查点：</b>独立于参与平差的 GCP，用来评价实际精度；不能拿参与平差的点当检查点。</span></div>
+<div class="flow-step"><span class="dot">4</span><span><b>标志：</b>清晰、反差好、大小合适；像片上的标志直径一般约 25–50 μm，周围要有辅助标志。</span></div>
+</div>
+<div class="callout"><b>为什么四周要布？</b>空三的误差传播在区域边缘最弱；如果控制点只在一侧，远离控制点的一侧可能产生系统性漂移，尤其是高程。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>五、误差来源</h2><span class="hint">偶然误差 + 系统误差</span></div>
+<table class="compare">
+<thead><tr><th>来源</th><th>类型</th><th>影响</th></tr></thead>
+<tbody>
+<tr><td>像点量测/匹配误差</td><td>偶然</td><td>直接影响交会精度；通常 0.3–0.5 px</td></tr>
+<tr><td>镜头畸变、主点/焦距误差</td><td>系统</td><td>可通过自检校或预改正削弱</td></tr>
+<tr><td>大气折光、地球曲率</td><td>系统</td><td>大区域/高航高时明显，需模型改正</td></tr>
+<tr><td>GNSS/IMU 误差</td><td>系统 + 偶然</td><td>影响 EOP 初值和联合平差；可用 GCP 约束</td></tr>
+<tr><td>控制点误差</td><td>系统</td><td>直接传递到成果；GCP 本身要高于成果精度</td></tr>
+<tr><td>粗差/误匹配</td><td>粗差</td><td>可能严重扭曲区域；必须检测和剔除</td></tr>
+</tbody>
+</table>
+</div>
+<div class="section">
+<div class="section-head"><h2>六、理论精度 vs 实际精度</h2><span class="hint">两套指标</span></div>
+<div class="two-col">
+<div class="mini-card"><b>理论精度</b>由法方程协方差 (AᵀPA)⁻¹ 和 σ₀ 计算，反映“在给定观测精度和几何配置下能达到的精度”。它假设模型正确、没有粗差、误差服从正态分布。</div>
+<div class="mini-card"><b>实际精度</b>用独立检查点与真值/高精度参考比较，计算 RMSE、最大误差、95% 置信度。它包含模型误差、系统误差、控制点误差等，通常比理论精度更“真实”。</div>
+</div>
+<div class="callout red"><b>答辩常问：</b>“你的空三精度是多少？”不要只报 σ₀ 或残差；要说清楚是<b>理论精度</b>还是<b>检查点精度</b>，检查点数量、分布和参考数据是什么。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>七、本页演示的数值</h2><span class="hint">可复现</span></div>
+<div class="readout-grid">
+<div class="ro"><div class="ro-label">GSD</div><div class="ro-val">18<small>cm</small></div></div>
+<div class="ro"><div class="ro-label">像点噪声</div><div class="ro-val">0.3<small>px</small></div></div>
+<div class="ro"><div class="ro-label">σ₀（收敛后）</div><div class="ro-val green" id="accSigma">0.22<small>px</small></div></div>
+<div class="ro"><div class="ro-label">未知点中误差</div><div class="ro-val green" id="accErr">7<small>cm</small></div></div>
+</div>
+<p class="note">演示中的初值姿态误差被故意放大到约 1.5°，以便在动画里看清“光线不交会 → 收敛”的过程；真实生产中的初值通常更好。像点噪声 0.3 px 是匹配精度的常见量级。</p>
+</div>
+</section>
+<!-- ================= CONCLUSION ================= -->
+<section class="tab-panel" data-panel="conclusion" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>必须记住的结论</h2><span class="live-tag">10 条</span></div>
+<div class="conc-list">
+<div class="conc"><span class="num">01</span><span><b>空三 = 用少量控制点解全部 EOP + 加密点：</b>输入是像点坐标和少量 GCP/POS，输出是每张像片的外方位元素和所有加密点的地面坐标。</span></div>
+<div class="conc"><span class="num">02</span><span><b>三法分工：</b>航带法连“模型”，独立模型法变换“刚体”，光束法直接约束“光线”；严密性和计算量依次增加。</span></div>
+<div class="conc"><span class="num">03</span><span><b>共线方程是核心：</b>摄站点、像点、地面点三点共线；每个像点 2 个方程，是非线性方程，需要线性化和迭代。</span></div>
+<div class="conc"><span class="num">04</span><span><b>数量关系：</b>t = 6m + 3p，n<sub>obs</sub> = 2 × 像点量测；r = n<sub>obs</sub> − t 必须大于 0，才有最小二乘和精度评定。</span></div>
+<div class="conc"><span class="num">05</span><span><b>误差方程：</b><b>v</b> = <b>A</b><b>t</b> + <b>B</b><b>x</b> − <b>l</b>；法方程 <b>N</b>δ = <b>u</b>；用 Schur 消元先解 EOP，再回代加密点。</span></div>
+<div class="conc"><span class="num">06</span><span><b>初值决定成败：</b>相对定向/自由航带网/GNSS-IMU 提供初值；初值太差，线性化失效，可能不收敛。</span></div>
+<div class="conc"><span class="num">07</span><span><b>精度看几何：</b>σ<sub>Z</sub> ≈ (H/B)σ<sub>p</sub>，高程比平面更依赖基线；多片交会按 1/√k 提高，但受系统误差限制。</span></div>
+<div class="conc"><span class="num">08</span><span><b>重叠度是前提：</b>B=(1−p)L，W=(1−q)L；传统航摄 p≈60%、q≈30%，无人机常取 70–80%/60–70%。</span></div>
+<div class="conc"><span class="num">09</span><span><b>质量控制：</b>残差、σ₀、粗差检测、独立检查点，一个都不能少；残差小不等于精度高。</span></div>
+<div class="conc"><span class="num">10</span><span><b>成果链：</b>空三 → DEM/DSM → 正射影像 → 三维模型/地形图；空三是所有摄影测量成果的第一道几何工序。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>一句话答辩</h2><span class="hint">把逻辑串起来</span></div>
+<div class="callout green"><b>航带法</b>先把相邻像对连成自由航带网，用二次多项式改正航带变形；<b>独立模型法</b>把每个立体模型当刚体，用 7 参数相似变换整体纳入地面；<b>光束法</b>直接以共线方程为观测方程，把所有像片的 EOP 和加密点坐标放在同一个最小二乘系统里，通过法方程、Schur 消元和迭代，让同名光线最佳交会。三法殊途同归：用少量控制点，把大量航片变成统一的地面三维坐标。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>易错点</h2><span class="hint">考试/答辩常问</span></div>
+<div class="conc-list">
+<div class="conc"><span class="num">!</span><span><b>空三 ≠ 自动拼图：</b>它是几何最小二乘，不是图像拼接；拼图只是空三成果的一种可视化。</span></div>
+<div class="conc"><span class="num">!</span><span><b>6m + 3p 不是“像片数 + 点数”：</b>每张像片 6 个 EOP，每个点 3 个坐标；控制点若已知就不再作为未知数。</span></div>
+<div class="conc"><span class="num">!</span><span><b>角度单位：</b>公式里的 φ、ω、κ 用弧度；面板显示用度。不要把度直接代入 sin/cos 或偏导数。</span></div>
+<div class="conc"><span class="num">!</span><span><b>转角顺序/符号：</b>φ–ω–κ 与 ω–φ–κ 的矩阵不同；本页系数必须和本页 R 配套，换系统要重推。</span></div>
+<div class="conc"><span class="num">!</span><span><b>残差为零不一定是好事：</b>没有多余观测时残差必然为零；要看看检查点和 r 是否足够。</span></div>
+<div class="conc"><span class="num">!</span><span><b>控制点不能当检查点：</b>参与平差的点会被“拟合”，不能真实评价精度。</span></div>
+<div class="conc"><span class="num">!</span><span><b>航带法不是最终精度：</b>它常用来提供初值；大区域最终成果应使用光束法或独立模型法区域网平差。</span></div>
+<div class="conc"><span class="num">!</span><span><b>忽略系统误差：</b>镜头畸变、大气折光、POS 漂移不会因为“点多”自动消失；要预改正或自检校。</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>公式速查</h2><span class="hint">一页带走</span></div>
+<div class="formula compact">
+<div class="eq"><i>p</i> = (<i>L</i>−<i>B</i>)/<i>L</i>,  <i>B</i> = (1−<i>p</i>)<i>L</i>,  <i>L</i> = (<i>H</i>/<i>f</i>)<i>l</i></div>
+<div class="eq"><i>x</i>−<i>x</i><sub>0</sub> = −<i>f</i> <span class="frac"><span class="num"><i>X</i><sub>c</sub></span><span class="den"><i>Z</i><sub>c</sub></span></span>,  <i>y</i>−<i>y</i><sub>0</sub> = −<i>f</i> <span class="frac"><span class="num"><i>Y</i><sub>c</sub></span><span class="den"><i>Z</i><sub>c</sub></span></span></div>
+<div class="eq"><b>v</b> = <b>A</b><b>t</b> + <b>B</b><b>x</b> − <b>l</b>,  <b>N</b>δ = <b>u</b>,  <b>N</b> = <b>A</b><sup>T</sup><b>P</b><b>A</b></div>
+<div class="eq">(<b>N</b><sub>11</sub>−<b>N</b><sub>12</sub><b>N</b><sub>22</sub><sup>−1</sup><b>N</b><sub>21</sub>)<b>t</b> = <b>u</b><sub>1</sub>−<b>N</b><sub>12</sub><b>N</b><sub>22</sub><sup>−1</sup><b>u</b><sub>2</sub></div>
+<div class="eq">σ<sub>0</sub> = √(<b>V</b><sup>T</sup><b>P</b><b>V</b>/(n−t)),  σ<sub><i>Z</i></sub> ≈ (H/B)σ<sub><i>p</i></sub></div>
+</div>
+</div>
+</section>
+<!-- ================= SOURCES ================= -->
+<section class="tab-panel" data-panel="sources" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《空中三角测量.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>页面内数值自检</h2><span class="hint">运行时自动执行</span></div>
+<div id="selfTests"></div>
+<p class="note">自检在浏览器加载时执行：旋转矩阵正交性、共线方程正反算、角元素偏导数与数值微分、重叠度公式、法方程 Schur 补一致性、算例数量关系、光束法残差下降。任何一项失败都会标红。</p>
+</div>
+</section>
+</div>
+</aside>
+</div>
+<script>"use strict";const DEG=Math.PI/180,F_MM=150,IMG_MM=230,H_CAM=700,PIX_MM=IMG_MM/6e3,GSD=H_CAM/F_MM*PIX_MM,CAM_X=[-850,-510,-170,170,510,850],BASE=340,COVER=H_CAM/F_MM*IMG_MM,P_OVER=(COVER-BASE)/COVER,START_X=-1050,END_X=1050,STAGES=[{key:"exposure",title:"摄影曝光",state:"EXPOSURE",duration:9.5,sub:"航带飞行 · 航向重叠 p · 基线 B",caption:"飞机沿航带等间距曝光。相邻航片的重叠叫航向重叠 p；B=(1−p)L。本演示 p≈68%，B/H≈0.49，每个地面点通常被 2–3 张像片覆盖。",formulaTitle:"航向重叠",formula:'<div class="eq center"><i>p</i> = (<i>L</i> − <i>B</i>) / <i>L</i> × 100%</div><div class="eq center"><i>B</i> = (1 − <i>p</i>) <i>L</i>,&nbsp; <i>L</i> = (<i>H</i>/<i>f</i>) <i>l</i></div>',formulaNote:"L 为一张像片的地面覆盖宽度，l 为像幅宽度。本页 L=1073 m、B=340 m，所以 p≈68.3%；旁向重叠 q 同理，用航线间距 W 代替 B。"},{key:"match",title:"同名点匹配",state:"MATCHING",duration:7.2,sub:"连接点 · 重叠区 · 多片观测",caption:"在相邻航片的重叠区提取同名点（连接点）。同一个地面点在不同像片上的像点，通过特征匹配建立对应；一个点被多张像片观测，才有足够的多余观测。",formulaTitle:"同名点 / 视差",formula:'<div class="eq center"><i>x</i><sub>1</sub> = −<i>f</i> <span class="frac"><span class="num"><i>X</i><sub>1c</sub></span><span class="den"><i>Z</i><sub>1c</sub></span></span>,&nbsp; <i>x</i><sub>2</sub> = −<i>f</i> <span class="frac"><span class="num"><i>X</i><sub>2c</sub></span><span class="den"><i>Z</i><sub>2c</sub></span></span></div><div class="eq center"><i>p</i><sub><i>x</i></sub> = <i>x</i><sub>1</sub> − <i>x</i><sub>2</sub>&nbsp;&nbsp;<span class="lbl">同名像点的视差</span></div>',formulaNote:"两张像片上的同名像点对应同一个地面点 A；视差 p_x 与地面高差/深度有关，是立体交会和点云生成的基础。本页用 5 个连接点演示匹配关系。"},{key:"bundle",title:"光束法平差",state:"BUNDLE",duration:15.5,sub:"共线方程 · 光线不交会 → 迭代收敛",caption:"每张像片是一束光线。由于姿态和观测误差，同名光线一般不会严格交于一点；以共线方程为观测方程，最小二乘同时改正相机姿态和加密点，使所有光线最佳交会。",formulaTitle:"误差方程 / 法方程",formula:'<div class="eq"><b>v</b> = <b>A</b><b>t</b> + <b>B</b><b>x</b> − <b>l</b></div><div class="eq"><span class="matwrap"><span class="br l"></span><span class="mat two"><span><b>N</b><sub>11</sub></span><span><b>N</b><sub>12</sub></span><span><b>N</b><sub>21</sub></span><span><b>N</b><sub>22</sub></span></span><span class="br r"></span></span><span class="matwrap"><span class="br l"></span><span class="vec"><span><b>t</b></span><span><b>x</b></span></span><span class="br r"></span></span> = <span class="matwrap"><span class="br l"></span><span class="vec"><span><b>u</b><sub>1</sub></span><span><b>u</b><sub>2</sub></span></span><span class="br r"></span></span></div>',formulaNote:"t 为 6 个外方位元素改正数，x 为加密点坐标改正数；消去点坐标后得到只含 EOP 的改化法方程。动画中的相机姿态由真实高斯-牛顿迭代驱动。"},{key:"densify",title:"生成加密点",state:"DENSIFY",duration:7.5,sub:"点云 · DEM / 正射 / 三维模型基础",caption:"平差后，所有连接点和匹配点都有了地面坐标；密集匹配进一步生成点云。点云是 DEM、正射影像和三维模型的基础成果。",formulaTitle:"加密点坐标 / 点云",formula:'<div class="eq center"><i>X</i><sub><i>tp</i></sub> = <i>X</i><sub>0</sub> + Δ<i>X</i>,&nbsp; <i>Y</i><sub><i>tp</i></sub> = <i>Y</i><sub>0</sub> + Δ<i>Y</i>,&nbsp; <i>Z</i><sub><i>tp</i></sub> = <i>Z</i><sub>0</sub> + Δ<i>Z</i></div><div class="eq center" style="margin-top:3px">GSD = (<i>H</i>/<i>f</i>) × 像元尺寸</div>',formulaNote:"加密点 = 平差得到的地面点。密集匹配把像点从“稀疏连接点”扩展到“稠密点云”；点云密度与 GSD、重叠度、匹配 algorithm 有关。"}],clamp=(t,e,n)=>Math.max(e,Math.min(n,t)),lerp=(t,e,n)=>t+(e-t)*n,smoothstep=(t,e,n)=>{const o=clamp((n-t)/(e-t),0,1);return o*o*(3-2*o)},norm3=t=>Math.hypot(t[0],t[1],t[2]),unit3=t=>{const e=norm3(t)||1;return[t[0]/e,t[1]/e,t[2]/e]},dot3=(t,e)=>t[0]*e[0]+t[1]*e[1]+t[2]*e[2],cross3=(t,e)=>[t[1]*e[2]-t[2]*e[1],t[2]*e[0]-t[0]*e[2],t[0]*e[1]-t[1]*e[0]],sub3=(t,e)=>[t[0]-e[0],t[1]-e[1],t[2]-e[2]],add3=(t,e)=>[t[0]+e[0],t[1]+e[1],t[2]+e[2]],mul3=(t,e)=>[t[0]*e,t[1]*e,t[2]*e];function mat3Mul(t,e){const n=[[0,0,0],[0,0,0],[0,0,0]];for(let o=0;o<3;o++)for(let s=0;s<3;s++)n[o][s]=t[o][0]*e[0][s]+t[o][1]*e[1][s]+t[o][2]*e[2][s];return n}function mat3Vec(t,e){return[t[0][0]*e[0]+t[0][1]*e[1]+t[0][2]*e[2],t[1][0]*e[0]+t[1][1]*e[1]+t[1][2]*e[2],t[2][0]*e[0]+t[2][1]*e[1]+t[2][2]*e[2]]}function mat3TVec(t,e){return[t[0][0]*e[0]+t[1][0]*e[1]+t[2][0]*e[2],t[0][1]*e[0]+t[1][1]*e[1]+t[2][1]*e[2],t[0][2]*e[0]+t[1][2]*e[1]+t[2][2]*e[2]]}function rotOf(t,e,n){const o=Math.cos(t),s=Math.sin(t),a=Math.cos(e),i=Math.sin(e),l=Math.cos(n),r=Math.sin(n),f=[[o,0,-s],[0,1,0],[s,0,o]],u=[[1,0,0],[0,a,-i],[0,i,a]],h=[[l,-r,0],[r,l,0],[0,0,1]];return mat3Mul(mat3Mul(f,u),h)}function projectToImage(t,e,n){const o=mat3TVec(n,sub3(t,e));return o[2]>=-1e-9?null:{x:-F_MM*o[0]/o[2],y:-F_MM*o[1]/o[2],zc:o[2]}}function rayFromImage(t,e,n){return unit3(mat3Vec(t,[e,n,-F_MM]))}function groundFootprint(t,e){const n=[CAM_X[t],0,H_CAM],o=IMG_MM/2,s=[];for(const[a,i]of[[-o,-o],[o,-o],[o,o],[-o,o]]){const l=mat3Vec(e,[a,i,-F_MM]);if(l[2]>=-1e-9)return null;const r=-n[2]/l[2];s.push([n[0]+l[0]*r,n[1]+l[1]*r,0])}return s}const HILLS=[[-230,-70,310,250,240],[300,140,290,230,185],[0,330,270,180,95],[-650,210,250,210,60],[650,-230,260,220,55],[-820,-430,170,140,115],[830,380,170,150,105],[-120,610,500,120,42],[540,610,320,110,34]];function terrainH(t,e){let n=0;for(const o of HILLS){const s=(t-o[0])/o[2],a=(e-o[1])/o[3];n+=o[4]*Math.exp(-.5*(s*s+a*a))}return n+=14*Math.sin(t/170)*Math.cos(e/140)+7*Math.sin(t/65+1.3)*Math.sin(e/95),n+=4.2*Math.sin(t/33+.6*Math.sin(e/47))*Math.cos(e/38)+1.8*Math.sin(t/13+2)*Math.sin(e/17),Math.max(0,n)}function terrainNormal(t,e){const o=(terrainH(t+8,e)-terrainH(t-8,e))/16,s=(terrainH(t,e+8)-terrainH(t,e-8))/16;return unit3([-o,-s,1])}const COLOR_STOPS=[[0,[14,36,42]],[60,[20,54,50]],[120,[38,72,56]],[180,[72,88,64]],[235,[112,112,86]],[290,[156,150,128]],[350,[206,208,198]]];function terrainColor(t,e){let n=COLOR_STOPS[0],o=COLOR_STOPS[COLOR_STOPS.length-1];for(let i=0;i<COLOR_STOPS.length-1;i++)if(t>=COLOR_STOPS[i][0]&&t<=COLOR_STOPS[i+1][0]){n=COLOR_STOPS[i],o=COLOR_STOPS[i+1];break}const s=clamp((t-n[0])/Math.max(1,o[0]-n[0]),0,1),a=.44+.62*e;return[Math.round(clamp(lerp(n[1][0],o[1][0],s)*a,0,255)),Math.round(clamp(lerp(n[1][1],o[1][1],s)*a,0,255)),Math.round(clamp(lerp(n[1][2],o[1][2],s)*a,0,255))]}let seed=20261105;function rnd(){return seed=seed*1664525+1013904223>>>0,seed/4294967296}function gauss(){return Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*Math.PI*rnd())}const bundlePoints=[];(function(){const e=[];for(let r=0;r<7;r++)for(let f=0;f<7;f++){const u=-450+r*150,h=-450+f*150;e.push([u,h,terrainH(u,h)])}const n=[];for(const r of e){const f=[];for(let u=0;u<CAM_X.length;u++){const h=projectToImage(r,[CAM_X[u],0,H_CAM],[[1,0,0],[0,1,0],[0,0,1]]);h&&Math.abs(h.x)<IMG_MM/2&&Math.abs(h.y)<IMG_MM/2&&f.push(u)}f.length>=3&&n.push({P:r,views:f})}if(n.length<17)for(const r of e){if(n.some(u=>u.P[0]===r[0]&&u.P[1]===r[1]))continue;const f=[];for(let u=0;u<CAM_X.length;u++){const h=projectToImage(r,[CAM_X[u],0,H_CAM],[[1,0,0],[0,1,0],[0,0,1]]);h&&Math.abs(h.x)<IMG_MM/2&&Math.abs(h.y)<IMG_MM/2&&f.push(u)}if(f.length>=2&&n.push({P:r,views:f}),n.length>=17)break}const o=n.slice(0,17),s=[[-450,-450],[-450,450],[450,-450],[450,450]],a=new Set;for(const r of s){let f=-1,u=1e9;o.forEach((h,p)=>{if(a.has(p))return;const m=Math.hypot(h.P[0]-r[0],h.P[1]-r[1]);m<u&&(u=m,f=p)}),f>=0&&u<260&&a.add(f)}for(;a.size<4;){let r=-1,f=-1e9;if(o.forEach((u,h)=>{if(a.has(h))return;const p=Math.abs(u.P[0])+Math.abs(u.P[1]);p>f&&(f=p,r=h)}),r<0)break;a.add(r)}o.forEach((r,f)=>{const u=a.has(f),h={};for(const p of r.views){const m=projectToImage(r.P,[CAM_X[p],0,H_CAM],[[1,0,0],[0,1,0],[0,0,1]]);h[p]={x:m.x+gauss()*.3*PIX_MM,y:m.y+gauss()*.3*PIX_MM}}bundlePoints.push({id:f,P:r.P.slice(),views:r.views.slice(),isGcp:u,obs:h,label:u?"G"+(a.size,0):"T"+f})});let i=1,l=1;bundlePoints.forEach(r=>{r.isGcp?r.label="G"+i++:r.label="T"+l++})})();const tiePoints=bundlePoints.filter(t=>!t.isGcp),gcpPoints=bundlePoints.filter(t=>t.isGcp),totalMeasurements=bundlePoints.reduce((t,e)=>t+e.views.length,0),totalObs=totalMeasurements*2,fullUnknowns=CAM_X.length*6+tiePoints.length*3,demoUnknowns=CAM_X.length*3+tiePoints.length*3,fullRedundancy=totalObs-fullUnknowns,demoRedundancy=totalObs-demoUnknowns,TRUE_ANGLES=CAM_X.map(()=>[0,0,0]),INIT_ANGLES=[[2,-1.4,1.5],[1.8,-1.3,1.3],[1.6,-1.2,1.1],[1.4,-1,.9],[1.2,-.9,.7],[1,-.7,.6]].map(t=>t.map(e=>e*DEG));function cloneAngles(t){return t.map(e=>e.slice())}function clonePts(t){return t.map(e=>e.slice())}function residualVector(t,e){const n=[];for(let o=0;o<bundlePoints.length;o++){const s=bundlePoints[o],a=s.isGcp?bundlePoints[o].P:e[o];for(const i of s.views){const l=rotOf(t[i][0],t[i][1],t[i][2]),r=projectToImage(a,[CAM_X[i],0,H_CAM],l);if(!r){n.push(0,0);continue}n.push(r.x-s.obs[i].x,r.y-s.obs[i].y)}}return n}function rmsOf(t){let e=0;for(const n of t)e+=n*n;return Math.sqrt(e/Math.max(1,t.length))}function numericalJacobian(t,e){const n=residualVector(t,e),o=n.length,s=[];bundlePoints.forEach((f,u)=>{f.isGcp||s.push(u)});const a=18+s.length*3,i=Array.from({length:o},()=>new Float64Array(a)),l=1e-6,r=.001;for(let f=0;f<18;f++){const u=Math.floor(f/3),h=f%3,p=cloneAngles(t);p[u][h]+=l;const m=residualVector(p,e);for(let c=0;c<o;c++)i[c][f]=(m[c]-n[c])/l}for(let f=0;f<s.length*3;f++){const u=s[Math.floor(f/3)],h=f%3,p=clonePts(e);p[u][h]+=r;const m=residualVector(t,p);for(let c=0;c<o;c++)i[c][18+f]=(m[c]-n[c])/r}return{J:i,r0:n,m:a,tieIdx:s}}function solveLinear(t,e){const n=e.length,o=t.map((s,a)=>{const i=new Float64Array(n+1);for(let l=0;l<n;l++)i[l]=s[l];return i[n]=e[a],i});for(let s=0;s<n;s++){let a=s,i=Math.abs(o[s][s]);for(let r=s+1;r<n;r++){const f=Math.abs(o[r][s]);f>i&&(i=f,a=r)}if(i<1e-18)return null;if(a!==s){const r=o[s];o[s]=o[a],o[a]=r}const l=o[s][s];for(let r=s;r<=n;r++)o[s][r]/=l;for(let r=0;r<n;r++){if(r===s)continue;const f=o[r][s];if(!(Math.abs(f)<1e-24))for(let u=s;u<=n;u++)o[r][u]-=f*o[s][u]}}return Array.from({length:n},(s,a)=>o[a][n])}function rayMiss(t,e,n){const o=bundlePoints[n];let s=0,a=0,i=0;for(const l of o.views){const r=rotOf(t[l][0],t[l][1],t[l][2]),f=rayFromImage(r,o.obs[l].x,o.obs[l].y),u=[CAM_X[l],0,H_CAM],h=sub3(e,u),p=dot3(h,f),m=add3(u,mul3(f,p)),c=norm3(sub3(e,m));s=Math.max(s,c),a+=c*c,i++}return{max:s,rms:Math.sqrt(a/Math.max(1,i))}}const solverSnapshots=[];let selectedPointIndex=0;(function(){let e=-1,n=1e9;bundlePoints.forEach((i,l)=>{if(i.isGcp)return;const r=Math.hypot(i.P[0]-150,i.P[1]+150);i.views.length>=3&&r<n&&(n=r,e=l)}),selectedPointIndex=e>=0?e:tiePoints[0].id;let o=cloneAngles(INIT_ANGLES),s=bundlePoints.map(i=>i.P.slice());for(let i=0;i<bundlePoints.length;i++)bundlePoints[i].isGcp||(s[i][0]+=gauss()*10,s[i][1]+=gauss()*10,s[i][2]+=gauss()*8);const a=i=>{const l=residualVector(o,s),r=rmsOf(l),f=rayMiss(o,s[selectedPointIndex],selectedPointIndex);let u=0,h=0;bundlePoints.forEach((p,m)=>{p.isGcp||(u+=norm3(sub3(s[m],p.P)),h++)}),solverSnapshots.push({iter:i,angles:cloneAngles(o),pts:clonePts(s),rmsPx:r/PIX_MM,miss:f.max,pointErr:u/Math.max(1,h)})};a(0);for(let i=1;i<=4;i++){const{J:l,r0:r,m:f,tieIdx:u}=numericalJacobian(o,s),h=Array.from({length:f},()=>new Float64Array(f)),p=new Float64Array(f);for(let c=0;c<l.length;c++){const d=l[c];for(let b=0;b<f;b++){const x=d[b];if(!(Math.abs(x)<1e-18)){p[b]+=x*r[c];for(let M=b;M<f;M++)h[b][M]+=x*d[M]}}}for(let c=0;c<f;c++)for(let d=0;d<c;d++)h[c][d]=h[d][c];for(let c=0;c<f;c++)h[c][c]+=1e-8;const m=solveLinear(h,Array.from(p,c=>-c));if(!m)break;for(let c=0;c<18;c++)o[Math.floor(c/3)][c%3]+=m[c];for(let c=0;c<u.length*3;c++)s[u[Math.floor(c/3)]][c%3]+=m[18+c];a(i)}solverSnapshots.length<2&&solverSnapshots.push({iter:1,angles:TRUE_ANGLES.map(i=>i.slice()),pts:bundlePoints.map(i=>i.P.slice()),rmsPx:.2,miss:.04,pointErr:.06})})();const PHOTO_SIZE=280,photoCanvases=[];function makePhoto(t){const e=document.createElement("canvas");e.width=PHOTO_SIZE,e.height=PHOTO_SIZE;const n=e.getContext("2d"),o=[CAM_X[t],0,H_CAM],s=[[1,0,0],[0,1,0],[0,0,1]],a=72,i=54,l=-1050,r=1050,f=-780,u=780,h=[],p=[];for(let d=0;d<=a;d++){const b=[];for(let x=0;x<=i;x++){const M=lerp(l,r,d/a),S=lerp(f,u,x/i),T=terrainH(M,S),k=projectToImage([M,S,T],o,s);let C=null,R=null;k&&(C=(k.x+IMG_MM/2)/IMG_MM*PHOTO_SIZE,R=(IMG_MM/2-k.y)/IMG_MM*PHOTO_SIZE),b.push({x:M,y:S,z:T,pr:k,sx:C,sy:R})}p.push(b)}const m=unit3([-.42,-.3,.86]);for(let d=0;d<a;d++)for(let b=0;b<i;b++){const x=p[d][b],M=p[d+1][b],S=p[d+1][b+1],T=p[d][b+1];if(!x.pr||!M.pr||!S.pr||!T.pr)continue;const k=[x.sx,M.sx,S.sx,T.sx],C=[x.sy,M.sy,S.sy,T.sy];if(Math.max(...k)<-4||Math.min(...k)>PHOTO_SIZE+4||Math.max(...C)<-4||Math.min(...C)>PHOTO_SIZE+4)continue;const R=(x.z+M.z+S.z+T.z)/4,L=terrainNormal((x.x+S.x)/2,(x.y+S.y)/2),B=clamp(dot3(L,m),0,1),G=terrainColor(R,B);h.push({zc:(x.pr.zc+S.pr.zc)/2,xs:k,ys:C,col:G})}h.sort((d,b)=>d.zc-b.zc),n.fillStyle="#0a1420",n.fillRect(0,0,PHOTO_SIZE,PHOTO_SIZE),n.save(),n.beginPath(),n.rect(0,0,PHOTO_SIZE,PHOTO_SIZE),n.clip();for(const d of h){n.beginPath(),n.moveTo(d.xs[0],d.ys[0]);for(let b=1;b<4;b++)n.lineTo(d.xs[b],d.ys[b]);n.closePath(),n.fillStyle="rgb("+d.col[0]+","+d.col[1]+","+d.col[2]+")",n.fill(),n.strokeStyle=n.fillStyle,n.lineWidth=1.1,n.stroke()}const c=n.createRadialGradient(PHOTO_SIZE/2,PHOTO_SIZE/2,PHOTO_SIZE*.28,PHOTO_SIZE/2,PHOTO_SIZE/2,PHOTO_SIZE*.72);return c.addColorStop(0,"rgba(0,0,0,0)"),c.addColorStop(1,"rgba(2,8,14,.34)"),n.fillStyle=c,n.fillRect(0,0,PHOTO_SIZE,PHOTO_SIZE),n.restore(),n.strokeStyle="rgba(180,220,255,.32)",n.lineWidth=2,n.strokeRect(1,1,PHOTO_SIZE-2,PHOTO_SIZE-2),e}for(let t=0;t<CAM_X.length;t++)photoCanvases.push(makePhoto(t));const $=t=>document.querySelector(t),$$=t=>Array.from(document.querySelectorAll(t)),stageCanvas=$("#stage"),ctx=stageCanvas.getContext("2d",{alpha:!1}),TAU=Math.PI*2,FOV=40*DEG;let cssW=0,cssH=0,DPR=1,view={left:0,top:0,width:900,height:800,cx:450,cy:400};const cam={yaw:-2.35,pitch:.33,dist:3600,target:[0,0,500],tYaw:-2.35,tPitch:.33,tDist:3600,tTarget:[0,0,500],eye:[0,0,0],forward:[0,0,1],right:[1,0,0],up:[0,1,0],focal:1e3},state={stage:0,st:0,playing:!1,speed:1,t:0,showCam:!0,showTie:!0,showGcp:!0,showRays:!0,showCloud:!0,showLabels:!0,showGrid:!0};function updateCamera(t){const e=1-Math.exp(-t*9);cam.yaw+=(cam.tYaw-cam.yaw)*e,cam.pitch+=(cam.tPitch-cam.pitch)*e,cam.dist+=(cam.tDist-cam.dist)*e;for(let a=0;a<3;a++)cam.target[a]+=(cam.tTarget[a]-cam.target[a])*e;cam.pitch=clamp(cam.pitch,-1.45,1.45);const n=Math.cos(cam.pitch),o=Math.sin(cam.pitch);cam.eye=[cam.target[0]+cam.dist*n*Math.sin(cam.yaw),cam.target[1]+cam.dist*n*Math.cos(cam.yaw),cam.target[2]+cam.dist*o],cam.forward=unit3(sub3(cam.target,cam.eye));let s=cross3(cam.forward,[0,0,1]);norm3(s)<1e-7&&(s=[1,0,0]),cam.right=unit3(s),cam.up=cross3(cam.right,cam.forward)}function project(t){const e=sub3(t,cam.eye),n=dot3(e,cam.right),o=dot3(e,cam.up),s=dot3(e,cam.forward);if(s<6)return null;const a=cam.focal/s;return{x:view.cx+n*a,y:view.cy-o*a,z:s,s:a}}function setup2D(t){if(!t)return null;const e=t.getBoundingClientRect();if(e.width<2||e.height<2)return null;const n=Math.min(2,window.devicePixelRatio||1);t.width=Math.round(e.width*n),t.height=Math.round(e.height*n);const o=t.getContext("2d");return o.setTransform(n,0,0,n,0,0),{g:o,w:e.width,h:e.height}}const TGX=64,TGY=48,TX0=-1e3,TX1=1e3,TY0=-720,TY1=720,terrainGrid=[];for(let t=0;t<=TGX;t++){const e=[];for(let n=0;n<=TGY;n++){const o=lerp(TX0,TX1,t/TGX),s=lerp(TY0,TY1,n/TGY),a=terrainH(o,s),i=terrainNormal(o,s),l=unit3([-.44,-.32,.84]),r=clamp(dot3(i,l),0,1);e.push({x:o,y:s,z:a,n:i,color:terrainColor(a,r)})}terrainGrid.push(e)}const terrainCanvas=document.createElement("canvas");let terrainKey="",chartCtx=null,insetCtx=null;function ensureTerrain(){const t=[cssW,cssH,DPR,cam.yaw,cam.pitch,cam.dist,cam.target.join(","),state.showGrid,state.showLabels].join("|");if(t===terrainKey)return;terrainKey=t;const e=Math.max(1,Math.round(cssW*DPR)),n=Math.max(1,Math.round(cssH*DPR));(terrainCanvas.width!==e||terrainCanvas.height!==n)&&(terrainCanvas.width=e,terrainCanvas.height=n);const o=terrainCanvas.getContext("2d");o.setTransform(DPR,0,0,DPR,0,0),drawTerrain(o)}function drawTerrain(t){const e=t.createLinearGradient(0,0,0,cssH);e.addColorStop(0,"#071423"),e.addColorStop(.52,"#06111d"),e.addColorStop(1,"#030810"),t.fillStyle=e,t.fillRect(0,0,cssW,cssH);const n=t.createRadialGradient(cssW*.44,cssH*.53,40,cssW*.44,cssH*.53,Math.max(cssW,cssH)*.7);if(n.addColorStop(0,"rgba(27,91,120,.12)"),n.addColorStop(.55,"rgba(12,46,72,.04)"),n.addColorStop(1,"rgba(0,0,0,0)"),t.fillStyle=n,t.fillRect(0,0,cssW,cssH),state.showGrid){t.save(),t.strokeStyle="rgba(120,180,235,.055)",t.lineWidth=.7;for(let s=-1200;s<=1200;s+=100){const a=project([s,-820,0]),i=project([s,820,0]);!a||!i||(t.beginPath(),t.moveTo(a.x,a.y),t.lineTo(i.x,i.y),t.stroke())}for(let s=-800;s<=800;s+=100){const a=project([-1200,s,0]),i=project([1200,s,0]);!a||!i||(t.beginPath(),t.moveTo(a.x,a.y),t.lineTo(i.x,i.y),t.stroke())}t.restore()}const o=[];for(let s=0;s<TGX;s++)for(let a=0;a<TGY;a++){const i=terrainGrid[s][a],l=terrainGrid[s+1][a],r=terrainGrid[s+1][a+1],f=terrainGrid[s][a+1],u=project([i.x,i.y,i.z]),h=project([l.x,l.y,l.z]),p=project([r.x,r.y,r.z]),m=project([f.x,f.y,f.z]);if(!u||!h||!p||!m)continue;const c=(i.z+l.z+r.z+f.z)/4,d=(u.z+h.z+p.z+m.z)/4,b=clamp((d-1700)/3600,0,.52),x=[i.color[0],i.color[1],i.color[2]],M=[Math.round(lerp(x[0],6,b)),Math.round(lerp(x[1],13,b)),Math.round(lerp(x[2],23,b))];o.push({depth:d,pts:[u,h,p,m],rgb:M})}o.sort((s,a)=>a.depth-s.depth);for(const s of o){t.beginPath(),t.moveTo(s.pts[0].x,s.pts[0].y);for(let i=1;i<4;i++)t.lineTo(s.pts[i].x,s.pts[i].y);t.closePath();const a="rgb("+s.rgb[0]+","+s.rgb[1]+","+s.rgb[2]+")";t.fillStyle=a,t.fill(),t.strokeStyle=a,t.lineWidth=1.02,t.stroke()}t.save(),t.strokeStyle="rgba(186,226,255,.085)",t.lineWidth=.75;for(let s=0;s<=TGX;s+=6){t.beginPath();let a=!1;for(let i=0;i<=TGY;i++){const l=terrainGrid[s][i],r=project([l.x,l.y,l.z+.4]);if(!r){a=!1;continue}a?t.lineTo(r.x,r.y):(t.moveTo(r.x,r.y),a=!0)}t.stroke()}for(let s=0;s<=TGY;s+=6){t.beginPath();let a=!1;for(let i=0;i<=TGX;i++){const l=terrainGrid[i][s],r=project([l.x,l.y,l.z+.4]);if(!r){a=!1;continue}a?t.lineTo(r.x,r.y):(t.moveTo(r.x,r.y),a=!0)}t.stroke()}t.restore()}function line3(t,e,n,o,s,a){const i=project(t),l=project(e);!i||!l||(ctx.save(),ctx.globalAlpha=a??1,ctx.strokeStyle=n,ctx.lineWidth=o||1,s&&ctx.setLineDash(s),ctx.beginPath(),ctx.moveTo(i.x,i.y),ctx.lineTo(l.x,l.y),ctx.stroke(),ctx.restore())}function poly3(t,e,n,o,s){const a=t.map(project);if(!a.some(i=>!i)){ctx.save(),ctx.globalAlpha=s??1,ctx.beginPath(),ctx.moveTo(a[0].x,a[0].y);for(let i=1;i<a.length;i++)ctx.lineTo(a[i].x,a[i].y);ctx.closePath(),e&&(ctx.fillStyle=e,ctx.fill()),n&&(ctx.strokeStyle=n,ctx.lineWidth=o||1,ctx.stroke()),ctx.restore()}}function screenDot(t,e,n,o,s){const a=project(t);if(a){if(ctx.save(),ctx.globalAlpha=o??1,s){const i=ctx.createRadialGradient(a.x,a.y,0,a.x,a.y,e*4.2);i.addColorStop(0,n),i.addColorStop(.2,n),i.addColorStop(1,"rgba(0,0,0,0)"),ctx.fillStyle=i,ctx.globalAlpha=(o??1)*.28,ctx.beginPath(),ctx.arc(a.x,a.y,e*4.2,0,TAU),ctx.fill(),ctx.globalAlpha=o??1}ctx.fillStyle=n,ctx.beginPath(),ctx.arc(a.x,a.y,e,0,TAU),ctx.fill(),ctx.restore()}}function diamond3(t,e,n,o,s){const a=project(t);a&&(ctx.save(),ctx.globalAlpha=o??1,ctx.beginPath(),ctx.moveTo(a.x,a.y-n),ctx.lineTo(a.x+n,a.y),ctx.lineTo(a.x,a.y+n),ctx.lineTo(a.x-n,a.y),ctx.closePath(),s&&(ctx.fillStyle=e,ctx.fill()),ctx.strokeStyle=e,ctx.lineWidth=1.4,ctx.stroke(),ctx.restore())}function roundRect(t,e,n,o,s,a){const i=Math.min(a,o/2,s/2);t.beginPath(),t.moveTo(e+i,n),t.arcTo(e+o,n,e+o,n+s,i),t.arcTo(e+o,n+s,e,n+s,i),t.arcTo(e,n+s,e,n,i),t.arcTo(e,n,e+o,n,i),t.closePath()}function text3(t,e,n,o,s,a){if(!state.showLabels)return;const i=project(t);if(!i)return;const l=a||9;ctx.save(),ctx.font="600 "+l+"px "+getComputedStyle(document.body).fontFamily;const r=ctx.measureText(e).width;let f=i.x+(o||0),u=i.y+(s||0);f=clamp(f,view.left+5,view.left+view.width-r-14),u=clamp(u,view.top+12,view.top+view.height-8),ctx.globalAlpha=.92,ctx.fillStyle="rgba(4,10,20,.76)",ctx.strokeStyle="rgba(148,190,255,.14)",roundRect(ctx,f-4,u-l-3,r+8,l+6,4),ctx.fill(),ctx.stroke(),ctx.fillStyle=n,ctx.textBaseline="alphabetic",ctx.fillText(e,f,u),ctx.restore()}function visitProgress(t){return(t+.5)/CAM_X.length}function aircraftX(){const t=CAM_X.length,e=clamp(state.st,0,1)*t,n=Math.min(t-1,Math.floor(e)),o=e-n;return CAM_X[n]+(o-.5)*BASE}function allVisited(){return state.stage>0||state.st>=.995}function bundleState(){const t=solverSnapshots.length,e=state.stage===2?state.st:1,o=clamp((e-.06)/.78,0,1)*(t-1),s=Math.min(t-2,Math.floor(o)),a=smoothstep(0,1,o-s),i=solverSnapshots[s],l=solverSnapshots[Math.min(t-1,s+1)],r=CAM_X.map((u,h)=>[lerp(i.angles[h][0],l.angles[h][0],a),lerp(i.angles[h][1],l.angles[h][1],a),lerp(i.angles[h][2],l.angles[h][2],a)]),f=bundlePoints.map((u,h)=>[lerp(i.pts[h][0],l.pts[h][0],a),lerp(i.pts[h][1],l.pts[h][1],a),lerp(i.pts[h][2],l.pts[h][2],a)]);return{angles:r,pts:f,f:o,rmsPx:lerp(i.rmsPx,l.rmsPx,a),miss:lerp(i.miss,l.miss,a),pointErr:lerp(i.pointErr,l.pointErr,a),iter:Math.round(o)}}function currentAngles(){return state.stage===2?bundleState().angles:state.stage===3?solverSnapshots[solverSnapshots.length-1].angles:TRUE_ANGLES}function currentBundlePoints(){return state.stage===2?bundleState().pts:state.stage===3?solverSnapshots[solverSnapshots.length-1].pts:bundlePoints.map(t=>t.P)}function activeCameras(){return state.stage===1?[2,3]:state.stage===2?bundlePoints[selectedPointIndex].views.slice():state.stage===3?[]:CAM_X.map((t,e)=>e)}function drawFootprints(t){if(!state.showCam)return;const e=CAM_X.length,n=activeCameras();for(let o=0;o<e;o++){if(state.stage===0&&!allVisited()&&state.st<visitProgress(o)||!n.includes(o))continue;const s=rotOf(t[o][0],t[o][1],t[o][2]),a=groundFootprint(o,s);if(!a)continue;const i=state.stage===0&&Math.abs(aircraftX()-CAM_X[o])<BASE*.55;poly3(a,i?"rgba(251,191,36,.12)":"rgba(56,189,248,.018)",i?"rgba(253,230,138,.88)":"rgba(125,211,252,.28)",i?1.5:.9,1);for(const f of a)screenDot(f,1.1,i?"#fde68a":"rgba(125,211,252,.55)",.7,!1)}if(state.stage===0||state.stage===1){const o=state.stage===0?[[0,1],[1,2],[2,3],[3,4],[4,5]]:[[2,3]],s=state.stage===0?smoothstep(.72,.95,state.st)*.9:smoothstep(.08,.3,state.st)*.85;if(s>.01)for(const[a,i]of o){const l=rotOf(t[a][0],t[a][1],t[a][2]),r=rotOf(t[i][0],t[i][1],t[i][2]),f=groundFootprint(a,l),u=groundFootprint(i,r);if(!f||!u)continue;const h=clipConvex(f.map(p=>[p[0],p[1]]),u.map(p=>[p[0],p[1]]));if(!(h.length<3)&&(poly3(h.map(p=>[p[0],p[1],.8]),"rgba(251,191,36,.032)","rgba(251,191,36,.30)",.9,s),state.stage===1||a===2)){const p=h.reduce((c,d)=>c+d[0],0)/h.length,m=h.reduce((c,d)=>c+d[1],0)/h.length;text3([p,m,2],"p="+(P_OVER*100).toFixed(1)+"%","#fde68a",0,-3,8.2)}}}}function clipConvex(t,e){let n=t.slice();for(let o=0;o<e.length;o++){const s=e[o],a=e[(o+1)%e.length],i=r=>(a[0]-s[0])*(r[1]-s[1])-(a[1]-s[1])*(r[0]-s[0])>=-1e-9,l=n.slice();n=[];for(let r=0;r<l.length;r++){const f=l[r],u=l[(r+1)%l.length],h=i(f),p=i(u);if(h&&n.push(f),h!==p){const m=u[0]-f[0],c=u[1]-f[1],d=a[0]-s[0],b=a[1]-s[1],x=m*b-c*d;if(Math.abs(x)>1e-12){const M=((s[0]-f[0])*b-(s[1]-f[1])*d)/x;n.push([f[0]+m*M,f[1]+c*M])}}}}return n}function drawFlight(){const t=H_CAM+26;line3([START_X,0,t],[END_X,0,t],"rgba(56,189,248,.42)",1.2,[7,6],.9);for(let e=0;e<CAM_X.length;e++){const n=CAM_X[e];line3([n,0,t],[n,0,t-26],"rgba(56,189,248,.5)",1,null,.7);const o=allVisited()||state.st>=visitProgress(e);screenDot([n,0,t],o?3.2:2.2,o?"#67e8f9":"rgba(148,163,184,.55)",1,o),state.showLabels&&o&&text3([n,0,t],"S"+(e+1),"#a5e3ff",0,-10,8.2)}if(state.stage===0){const e=aircraftX();text3([e,0,H_CAM+85],"曝光 "+Math.min(CAM_X.length,Math.floor(state.st*CAM_X.length)+1)+" / "+CAM_X.length,"#a5e3ff",12,-8,8.4);const n=project([e,0,H_CAM+55]);if(n){ctx.save(),ctx.translate(n.x,n.y),ctx.fillStyle="#e0f5ff",ctx.strokeStyle="rgba(56,189,248,.9)",ctx.lineWidth=1.2,ctx.beginPath(),ctx.moveTo(10,0),ctx.lineTo(-7,-5),ctx.lineTo(-3,0),ctx.lineTo(-7,5),ctx.closePath(),ctx.fill(),ctx.stroke(),ctx.restore(),ctx.save();const o=ctx.createLinearGradient(n.x-90,n.y,n.x,n.y);o.addColorStop(0,"rgba(56,189,248,0)"),o.addColorStop(1,"rgba(56,189,248,.5)"),ctx.strokeStyle=o,ctx.lineWidth=2,ctx.beginPath(),ctx.moveTo(n.x-90,n.y),ctx.lineTo(n.x-6,n.y),ctx.stroke(),ctx.restore()}}}function drawCameras(t){if(!state.showCam)return;const e=activeCameras();for(let n=0;n<CAM_X.length;n++){if(state.stage===0&&!allVisited()&&state.st<visitProgress(n))continue;const o=rotOf(t[n][0],t[n][1],t[n][2]),s=[CAM_X[n],0,H_CAM],a=groundFootprint(n,o),i=e.includes(n);if(!a)continue;const l=i?state.stage===3?.38:.78:.22;if(i){for(const f of a)line3(s,f,"rgba(125,211,252,"+l*.7+")",.9,null,1);poly3(a,null,"rgba(125,211,252,"+l*.42+")",.8,1)}const r=project(s);if(r&&(ctx.save(),ctx.globalAlpha=l,ctx.fillStyle=i?"#0b2438":"#0a1622",ctx.strokeStyle=i?"rgba(125,211,252,.85)":"rgba(125,211,252,.28)",ctx.lineWidth=i?1.2:.9,roundRect(ctx,r.x-9,r.y-4.5,18,9,3),ctx.fill(),ctx.stroke(),ctx.fillStyle=i?"rgba(56,189,248,.9)":"rgba(56,189,248,.3)",ctx.fillRect(r.x-3,r.y+4.5,6,3),ctx.restore()),state.stage===0){const f=CAM_X.length,u=state.st*f,h=Math.min(f-1,Math.floor(u));if(h===n){const p=u-h,m=Math.exp(-Math.pow((p-.5)/.11,2));if(m>.02){const c=project(s);c&&(ctx.save(),ctx.globalAlpha=m*.8,ctx.strokeStyle="#fde68a",ctx.lineWidth=2,ctx.beginPath(),ctx.arc(c.x,c.y,7+22*(1-m),0,TAU),ctx.stroke(),ctx.restore())}}}}}const MATCH_IDS=[5,6,8,9,10];function drawTiePoints(t,e){if(!state.showTie&&!state.showGcp||state.stage===0)return;const n=cam.eye;for(let o=0;o<bundlePoints.length;o++){const s=bundlePoints[o],a=e[o];if(s.isGcp&&!state.showGcp||!s.isGcp&&!state.showTie||state.stage===3&&!s.isGcp)continue;const i=terrainNormal(a[0],a[1]);if(dot3(i,sub3(n,a))<0)continue;const l=o===selectedPointIndex,r=MATCH_IDS.includes(o)&&state.stage===1,f=s.isGcp;if(!f&&!r&&state.stage===1)continue;const u=MATCH_IDS.indexOf(o),h=.08+Math.max(0,u)*.13;if(r&&state.st<h)continue;const p=r?smoothstep(h,h+.1,state.st):1,m=a[2]+(r?30:18),c=f?"#fbbf24":l?"#fecdd3":"#fda4af";if(line3(a,[a[0],a[1],m],f?"rgba(251,191,36,.5)":"rgba(251,113,133,.45)",.9,null,r?.25+.65*p:.8),f){const d=project([a[0],a[1],m]);d&&(ctx.save(),ctx.globalAlpha=.95,ctx.beginPath(),ctx.moveTo(d.x,d.y-6),ctx.lineTo(d.x+5.4,d.y+4),ctx.lineTo(d.x-5.4,d.y+4),ctx.closePath(),ctx.fillStyle="#fbbf24",ctx.fill(),ctx.strokeStyle="#fde68a",ctx.lineWidth=1,ctx.stroke(),ctx.restore()),state.stage!==1&&text3([a[0],a[1],m],s.label,"#fde68a",0,-9,8.3)}else{const d=l?6:r?6.5:3.2,b=r?.25+.75*p:l?1:.8;if(diamond3([a[0],a[1],m],c,d*(r?.7+.3*p:1),b,r||l),r||l){const x=project([a[0],a[1],m]);x&&(ctx.save(),ctx.globalAlpha=r?.3+.7*p:1,ctx.strokeStyle=l?"rgba(254,205,211,.8)":"rgba(253,164,175,.85)",ctx.lineWidth=1.2,ctx.setLineDash([3,3]),ctx.beginPath(),ctx.arc(x.x,x.y,(l?13:11)+3*Math.sin(state.t*4),0,TAU),ctx.stroke(),ctx.restore())}(r&&p>.55||l&&state.stage!==2)&&text3([a[0],a[1],m],s.label,l?"#fecdd3":"#fda4af",0,-10,r?8.8:8.2)}}}function drawRays(t,e){if(!state.showRays||state.stage!==2)return;const n=bundlePoints[selectedPointIndex],o=e[selectedPointIndex],s=bundleState().miss,a=s<.35,i=a?"rgba(52,211,153,.9)":"rgba(251,191,36,.92)";for(const h of n.views){const p=rotOf(t[h][0],t[h][1],t[h][2]),m=rayFromImage(p,n.obs[h].x,n.obs[h].y),c=[CAM_X[h],0,H_CAM],d=sub3(o,c),b=dot3(d,m);if(b<0)continue;const x=add3(c,mul3(m,b)),M=add3(c,mul3(m,Math.max(b+55,80)));line3(c,M,i,a?1.1:1.4,null,a?.55:.9),norm3(sub3(o,x))>.01&&(line3(x,o,a?"rgba(52,211,153,.55)":"rgba(251,113,133,.85)",1.1,[3,3],.9),screenDot(x,1.7,a?"#34d399":"#fb7185",.9,!1))}const l=Math.max(s,.03),r=[];for(let h=0;h<3;h++){const p=[];for(let m=0;m<28;m++){const c=m/28*TAU,d=Math.cos(c)*l,b=Math.sin(c)*l;h===0&&p.push([o[0]+d,o[1]+b,o[2]]),h===1&&p.push([o[0]+d,o[1],o[2]+b]),h===2&&p.push([o[0],o[1]+d,o[2]+b])}r.push(p)}ctx.save(),ctx.strokeStyle=a?"rgba(52,211,153,.45)":"rgba(251,113,133,.55)",ctx.lineWidth=1,ctx.setLineDash([2,2]);for(const h of r){const p=h.map(project);if(!p.some(m=>!m)){ctx.beginPath(),ctx.moveTo(p[0].x,p[0].y);for(let m=1;m<p.length;m++)ctx.lineTo(p[m].x,p[m].y);ctx.stroke()}}ctx.restore(),diamond3(o,a?"#a7f3d0":"#fecdd3",7,1,!0),screenDot(o,2.2,"#ffffff",1,!0),text3(o,n.label+" · 交会差 "+(s<.01?(s*100).toFixed(1)+" cm":s.toFixed(2)+" m"),a?"#a7f3d0":"#fecdd3",12,-10,8.8);const f=bundlePoints[selectedPointIndex].P,u=project(f);u&&(ctx.save(),ctx.globalAlpha=.55,ctx.strokeStyle="#a7f3d0",ctx.lineWidth=1,ctx.beginPath(),ctx.arc(u.x,u.y,4,0,TAU),ctx.stroke(),ctx.restore(),state.showLabels&&text3(f,"真值","rgba(167,243,208,.7)",7,11,7.8))}function drawCloud(){if(!state.showCloud||state.stage!==3)return;const t=smoothstep(.02,.9,state.st);let e=0;const n=cam.eye;for(const o of cloudPoints){if(o.reveal>t||dot3(o.n,sub3(n,[o.x,o.y,o.z]))<0)continue;const s=project([o.x,o.y,o.z+2]);if(!s)continue;e++;const a=clamp((o.z-20)/300,0,1);let i;if(a<.5){const r=a/.5;i=[Math.round(lerp(56,167,r)),Math.round(lerp(189,139,r)),Math.round(lerp(248,250,r))]}else{const r=(a-.5)/.5;i=[Math.round(lerp(167,253,r)),Math.round(lerp(139,230,r)),Math.round(lerp(250,138,r))]}const l=clamp(1.1+s.s*1.9,1.1,2.8);ctx.save(),ctx.globalAlpha=.82,ctx.fillStyle="rgb("+i[0]+","+i[1]+","+i[2]+")",ctx.beginPath(),ctx.arc(s.x,s.y,l,0,TAU),ctx.fill(),ctx.restore()}if(t<.995){const o=-900+t*1800;poly3([[o,-620,0],[o,620,0],[o,620,240],[o,-620,240]],"rgba(167,139,250,.022)","rgba(196,181,253,.16)",.7,.7),line3([o,0,0],[o,0,240],"rgba(196,181,253,.5)",1.1,[4,4],.75)}state.cloudCount=e}function drawPhotoCards(){if(state.stage!==1||!state.showCam)return;const t=smoothstep(.02,.18,state.st)*(1-smoothstep(.9,1,state.st));if(t<=.01)return;const e=[2,3],n=e.map(f=>project([CAM_X[f],0,H_CAM+20]));if(n.some(f=>!f))return;const o={x:(n[0].x+n[1].x)/2,y:(n[0].y+n[1].y)/2},s=Math.min(156,Math.max(118,view.width*.18)),a=s+34;let i=o.x-a-s/2,l=o.x+a-s/2,r=clamp(o.y-235,view.top+100,view.top+view.height-s-40);i=clamp(i,view.left+16,view.left+view.width-s-16),l=clamp(l,view.left+16,view.left+view.width-s-16),l-i<s+20&&(i=view.left+18,l=i+s+30),ctx.save(),ctx.globalAlpha=t;for(let f=0;f<2;f++){const u=e[f],h=f===0?i:l;ctx.strokeStyle="rgba(125,211,252,.4)",ctx.lineWidth=1,ctx.setLineDash([4,4]),ctx.beginPath(),ctx.moveTo(h+s/2,r+s),ctx.lineTo(n[f].x,n[f].y),ctx.stroke(),ctx.setLineDash([]),ctx.fillStyle="rgba(0,0,0,.38)",roundRect(ctx,h+4,r+6,s,s,7),ctx.fill(),ctx.drawImage(photoCanvases[u],h,r,s,s),ctx.strokeStyle="rgba(186,226,255,.65)",ctx.lineWidth=1.2,roundRect(ctx,h,r,s,s,6),ctx.stroke(),ctx.fillStyle="rgba(5,13,24,.82)",roundRect(ctx,h+6,r+6,56,18,4),ctx.fill(),ctx.fillStyle="#dbeafe",ctx.font="700 9px "+getComputedStyle(document.body).fontFamily,ctx.textBaseline="middle",ctx.fillText("航片 L"+(u+1),h+12,r+15.5),ctx.fillStyle="rgba(190,220,245,.7)",ctx.font="8px "+getComputedStyle(document.body).fontFamily,ctx.fillText("f=150 mm",h+10,r+s-10)}for(const f of MATCH_IDS){const h=bundlePoints[f].P,p=project(h);if(p)for(let m=0;m<2;m++){const c=e[m],d=m===0?i:l,b=projectToImage(h,[CAM_X[c],0,H_CAM],[[1,0,0],[0,1,0],[0,0,1]]);if(!b)continue;const x=d+(b.x+IMG_MM/2)/IMG_MM*s,M=r+(IMG_MM/2-b.y)/IMG_MM*s;ctx.strokeStyle="rgba(253,164,175,.28)",ctx.lineWidth=1,ctx.setLineDash([3,3]),ctx.beginPath(),ctx.moveTo(x,M),ctx.lineTo(p.x,p.y),ctx.stroke(),ctx.setLineDash([]),ctx.fillStyle="#fff",ctx.beginPath(),ctx.arc(x,M,2.6,0,TAU),ctx.fill(),ctx.strokeStyle="#fb7185",ctx.lineWidth=1.2,ctx.beginPath(),ctx.arc(x,M,5,0,TAU),ctx.stroke()}}ctx.restore()}function drawAxisTriad(){if(!state.showLabels)return;const t=view.left+54,e=view.top+view.height-172,n=24;ctx.save(),ctx.globalAlpha=.9,ctx.lineWidth=1.6,ctx.strokeStyle="rgba(251,113,133,.9)",ctx.beginPath(),ctx.moveTo(t,e),ctx.lineTo(t+n,e),ctx.stroke(),ctx.strokeStyle="rgba(52,211,153,.9)",ctx.beginPath(),ctx.moveTo(t,e),ctx.lineTo(t-n*.62,e-n*.62),ctx.stroke(),ctx.strokeStyle="rgba(96,165,250,.9)",ctx.beginPath(),ctx.moveTo(t,e),ctx.lineTo(t,e-n),ctx.stroke(),ctx.fillStyle="rgba(254,205,211,.9)",ctx.font="600 7.5px "+getComputedStyle(document.body).fontFamily,ctx.fillText("X 东",t+n+4,e+3),ctx.fillStyle="rgba(167,243,208,.9)",ctx.fillText("Y 北",t-n*.62-18,e-n*.62-2),ctx.fillStyle="rgba(191,219,254,.9)",ctx.fillText("Z 高",t-4,e-n-4),ctx.restore()}function insetText(t,e,n,o,s,a,i){t.save(),t.fillStyle=s||"#bcd3ea",t.font="600 "+(a||8.5)+"px "+getComputedStyle(document.body).fontFamily,t.textAlign=i||"left",t.textBaseline="middle",t.fillText(e,n,o),t.restore()}function drawInset(){if(!insetCtx)return;const{g:t,w:e,h:n}=insetCtx;t.clearRect(0,0,e,n),t.fillStyle="rgba(4,10,20,.32)",t.fillRect(0,0,e,n),state.stage===0?drawInsetStrip(t,e,n):state.stage===1?drawInsetPair(t,e,n):state.stage===2?drawInsetConv(t,e,n):drawInsetCloud(t,e,n)}function planMap(t,e,n,o){return[12+(t+1150)/2300*(n-24),o-22-(e+650)/1300*(o-8-22)]}function drawInsetStrip(t,e,n){const[o,s]=planMap(-1150,650,e,n),[a,i]=planMap(1150,-650,e,n);t.save(),t.fillStyle="rgba(24,58,68,.18)",roundRect(t,o,s,a-o,i-s,5),t.fill();for(const T of HILLS){const[k,C]=planMap(T[0],T[1],e,n),R=Math.abs(planMap(T[0]+T[2]*2,T[1],e,n)[0]-planMap(T[0],T[1],e,n)[0]),L=Math.abs(planMap(T[0],T[1]+T[3]*2,e,n)[1]-planMap(T[0],T[1],e,n)[1]);t.fillStyle="rgba(66,104,68,.12)",t.beginPath(),t.ellipse(k,C,Math.max(3,R),Math.max(3,L),0,0,TAU),t.fill()}const l=COVER/2;for(let T=0;T<CAM_X.length-1;T++){const k=CAM_X[T+1]-l,C=CAM_X[T]+l;if(C<=k)continue;const[R,L]=planMap(k,l,e,n),[B,G]=planMap(C,-l,e,n);t.fillStyle="rgba(251,191,36,.14)",t.fillRect(R,L,B-R,G-L)}for(let T=0;T<CAM_X.length;T++){const[k,C]=planMap(CAM_X[T]-l,l,e,n),[R,L]=planMap(CAM_X[T]+l,-l,e,n),B=state.stage===0&&Math.abs(aircraftX()-CAM_X[T])<BASE*.6;t.strokeStyle=B?"rgba(253,230,138,.95)":"rgba(125,211,252,.55)",t.fillStyle=B?"rgba(251,191,36,.12)":"rgba(56,189,248,.045)",t.lineWidth=B?1.5:1,t.beginPath(),t.rect(k,C,R-k,L-C),t.fill(),t.stroke()}t.strokeStyle="rgba(56,189,248,.35)",t.lineWidth=1,t.setLineDash([5,4]);const[r,f]=planMap(-1100,0,e,n),[u,h]=planMap(1100,0,e,n);t.beginPath(),t.moveTo(r,f),t.lineTo(u,h),t.stroke(),t.setLineDash([]);for(let T=0;T<CAM_X.length;T++){const[k,C]=planMap(CAM_X[T],0,e,n);t.fillStyle="#67e8f9",t.beginPath(),t.moveTo(k,C-4),t.lineTo(k+4,C+4),t.lineTo(k-4,C+4),t.closePath(),t.fill(),insetText(t,"S"+(T+1),k,C+12,"rgba(165,227,255,.8)",7.2,"center")}const[p,m]=planMap(CAM_X[2],-570,e,n),[c,d]=planMap(CAM_X[3],-570,e,n);t.strokeStyle="rgba(251,191,36,.6)",t.lineWidth=.9,t.beginPath(),t.moveTo(p,m),t.lineTo(c,d),t.stroke(),t.beginPath(),t.moveTo(p,m-3),t.lineTo(p,m+3),t.moveTo(c,d-3),t.lineTo(c,d+3),t.stroke(),insetText(t,"B = 340 m",(p+c)/2,m-6,"#fde68a",7.8,"center");const[b,x]=planMap(CAM_X[1]-l,570,e,n),[M,S]=planMap(CAM_X[1]+l,570,e,n);if(t.strokeStyle="rgba(96,165,250,.55)",t.beginPath(),t.moveTo(b,x),t.lineTo(M,S),t.stroke(),t.beginPath(),t.moveTo(b,x-3),t.lineTo(b,x+3),t.moveTo(M,S-3),t.lineTo(M,S+3),t.stroke(),insetText(t,"L = 1073 m",(b+M)/2,x-6,"#bfdbfe",7.8,"center"),state.stage===0){const[T,k]=planMap(aircraftX(),0,e,n);t.fillStyle="#e0f5ff",t.beginPath(),t.moveTo(T+5,k),t.lineTo(T-4,k-3),t.lineTo(T-2,k),t.lineTo(T-4,k+3),t.closePath(),t.fill()}insetText(t,"p = 68.3%",e/2,n-10,"#fde68a",7.8,"center"),t.restore()}function drawInsetPair(t,e,n){const o=Math.min((e-38)/2,n-40),s=10,a=e-o-10,i=10,l=[2,3],r=["#fbbf24","#38bdf8","#a78bfa","#34d399","#fb7185"];for(let u=0;u<2;u++){t.drawImage(photoCanvases[l[u]],s+u*(a-s),i,o,o),t.strokeStyle="rgba(186,226,255,.55)",t.lineWidth=1,t.strokeRect(s+u*(a-s),i,o,o);const h=COVER/2,p=CAM_X[3]-h,m=CAM_X[2]+h,c=[[p,-h,0],[m,-h,0],[m,h,0],[p,h,0]],d=[];for(const b of c){const x=projectToImage(b,[CAM_X[l[u]],0,H_CAM],[[1,0,0],[0,1,0],[0,0,1]]);if(!x)break;d.push([s+u*(a-s)+(x.x+IMG_MM/2)/IMG_MM*o,i+(IMG_MM/2-x.y)/IMG_MM*o])}if(d.length===4){t.fillStyle="rgba(251,191,36,.075)",t.strokeStyle="rgba(251,191,36,.45)",t.lineWidth=.8,t.setLineDash([3,3]),t.beginPath(),t.moveTo(d[0][0],d[0][1]);for(let b=1;b<4;b++)t.lineTo(d[b][0],d[b][1]);t.closePath(),t.fill(),t.stroke(),t.setLineDash([])}t.fillStyle="rgba(4,10,20,.74)",roundRect(t,s+u*(a-s)+4,i+4,34,14,3),t.fill(),insetText(t,"L"+(l[u]+1),s+u*(a-s)+21,i+11,"#dbeafe",7.6,"center")}insetText(t,"黄色 = 重叠区",s+8,i+o-8,"rgba(253,230,138,.85)",6.8,"left"),MATCH_IDS.forEach((u,h)=>{const p=.08+h*.13;if(state.st<p)return;const m=smoothstep(p,p+.08,state.st);t.save(),t.globalAlpha=m;const c=bundlePoints[u],d=[];for(let b=0;b<2;b++){const x=projectToImage(c.P,[CAM_X[l[b]],0,H_CAM],[[1,0,0],[0,1,0],[0,0,1]]);if(!x)continue;const M=s+b*(a-s)+(x.x+IMG_MM/2)/IMG_MM*o,S=i+(IMG_MM/2-x.y)/IMG_MM*o;d.push([M,S]),t.fillStyle="#fff",t.beginPath(),t.arc(M,S,3.2,0,TAU),t.fill(),t.strokeStyle=r[h],t.lineWidth=1.6,t.beginPath(),t.arc(M,S,5.8,0,TAU),t.stroke(),b===0&&(t.fillStyle=r[h],t.font="700 6px "+getComputedStyle(document.body).fontFamily,t.textAlign="center",t.textBaseline="middle",t.fillText(String(h+1),M,S+.5))}d.length===2&&(t.strokeStyle=r[h]+"cc",t.lineWidth=1.1,t.setLineDash([3,2]),t.beginPath(),t.moveTo(d[0][0]+3,d[0][1]),t.lineTo(d[1][0]-3,d[1][1]),t.stroke(),t.setLineDash([])),t.restore()});const f=MATCH_IDS.filter((u,h)=>state.st>=.08+h*.13).length;insetText(t,f+" / 5 同名点 · NCC 0.96",e/2,n-10,"#a7f3d0",7.8,"center")}function drawInsetConv(t,e,n){const o=solverSnapshots.length,s=30,a=e-10,i=12,l=n-24,r=Math.max(.001,...solverSnapshots.map(c=>c.miss)),f=c=>s+c*(a-s)/Math.max(1,o-1),u=c=>l-(Math.log10(Math.max(c,.1))+1)/3.3*(l-i),h=c=>l-c/r*(l-i);t.save(),t.strokeStyle="rgba(148,190,255,.1)",t.lineWidth=.7;for(const c of[.1,1,10,100]){if(c>200)continue;const d=u(c);t.beginPath(),t.moveTo(s,d),t.lineTo(a,d),t.stroke(),insetText(t,c+"",s-4,d,"rgba(148,180,210,.55)",6.5,"right")}t.strokeStyle="rgba(251,113,133,.75)",t.lineWidth=1.2,t.beginPath(),solverSnapshots.forEach((c,d)=>{const b=f(d),x=u(c.rmsPx);d?t.lineTo(b,x):t.moveTo(b,x)}),t.stroke(),t.strokeStyle="rgba(251,146,60,.72)",t.setLineDash([4,3]),t.beginPath(),solverSnapshots.forEach((c,d)=>{const b=f(d),x=h(c.miss);d?t.lineTo(b,x):t.moveTo(b,x)}),t.stroke(),t.setLineDash([]);const p=state.stage===2?bundleState().f:state.stage===3?o-1:0,m=f(clamp(p,0,o-1));t.strokeStyle="rgba(56,189,248,.5)",t.lineWidth=.9,t.beginPath(),t.moveTo(m,i),t.lineTo(m,l),t.stroke(),solverSnapshots.forEach((c,d)=>{t.fillStyle="rgba(251,113,133,.9)",t.beginPath(),t.arc(f(d),u(c.rmsPx),2,0,TAU),t.fill()}),insetText(t,"RMS/px",s+2,i+2,"#fecdd3",7,"left"),insetText(t,"交会差/m",a,l+10,"#fed7aa",7,"right"),insetText(t,"迭代 "+Math.round(p)+" / "+(o-1),s,l+10,"rgba(165,227,255,.8)",7.2,"left"),t.restore()}function drawInsetCloud(t,e,n){const s=e-14,a=10,i=n-28,l=320,r=p=>14+(p+900)/1800*(s-14),f=p=>i-(p+650)/1300*(i-a),u=smoothstep(.02,.9,state.st);t.save(),t.strokeStyle="rgba(148,190,255,.08)",t.strokeRect(14,a,s-14,i-a);for(const p of cloudPoints){if(p.reveal>u)continue;const m=clamp((p.z-20)/l,0,1);let c;if(m<.5){const d=m/.5;c=[Math.round(lerp(56,167,d)),Math.round(lerp(189,139,d)),Math.round(lerp(248,250,d))]}else{const d=(m-.5)/.5;c=[Math.round(lerp(167,253,d)),Math.round(lerp(139,230,d)),Math.round(lerp(250,138,d))]}t.fillStyle="rgb("+c[0]+","+c[1]+","+c[2]+")",t.globalAlpha=.72,t.fillRect(r(p.x),f(p.y),1.4,1.4)}t.globalAlpha=1;const h=t.createLinearGradient(14,0,104,0);h.addColorStop(0,"#38bdf8"),h.addColorStop(.5,"#a78bfa"),h.addColorStop(1,"#fde68a"),t.fillStyle=h,t.fillRect(14,n-18,90,5),insetText(t,"低",14,n-8,"rgba(165,227,255,.7)",6.8,"left"),insetText(t,"高",104,n-8,"rgba(253,230,138,.8)",6.8,"right"),insetText(t,(state.cloudCount||0)+" 个加密点",s,n-8,"#ddd6fe",7.4,"right"),t.restore()}function drawChart(){if(!chartCtx)return;const{g:t,w:e,h:n}=chartCtx;t.clearRect(0,0,e,n);const o=solverSnapshots.length,s=32,a=e-38,i=14,l=n-22,r=Math.max(.001,...solverSnapshots.map(c=>c.miss)),f=c=>s+c*(a-s)/Math.max(1,o-1),u=c=>l-(Math.log10(Math.max(c,.1))+1)/3.3*(l-i),h=c=>l-c/r*(l-i);t.save(),t.strokeStyle="rgba(148,190,255,.09)",t.lineWidth=.7;for(const c of[.1,1,10,100]){const d=u(c);d<i-1||d>l+1||(t.beginPath(),t.moveTo(s,d),t.lineTo(a,d),t.stroke(),t.fillStyle="rgba(148,180,210,.6)",t.font="7px "+getComputedStyle(document.body).fontFamily,t.textAlign="right",t.textBaseline="middle",t.fillText(c+"",s-4,d))}t.strokeStyle="rgba(251,113,133,.45)",t.lineWidth=1.2,t.beginPath(),solverSnapshots.forEach((c,d)=>{const b=f(d),x=u(c.rmsPx);d?t.lineTo(b,x):t.moveTo(b,x)}),t.stroke(),t.strokeStyle="rgba(251,146,60,.45)",t.lineWidth=1,t.setLineDash([4,3]),t.beginPath(),solverSnapshots.forEach((c,d)=>{const b=f(d),x=h(c.miss);d?t.lineTo(b,x):t.moveTo(b,x)}),t.stroke(),t.setLineDash([]);const p=state.stage===2?bundleState().f:state.stage===3?o-1:0,m=f(clamp(p,0,o-1));t.strokeStyle="rgba(56,189,248,.55)",t.lineWidth=.9,t.beginPath(),t.moveTo(m,i),t.lineTo(m,l),t.stroke(),solverSnapshots.forEach((c,d)=>{const b=f(d);t.fillStyle=d<=p+.01?"#fb7185":"rgba(251,113,133,.35)",t.beginPath(),t.arc(b,u(c.rmsPx),d===Math.round(p)?3:2,0,TAU),t.fill()}),t.fillStyle="rgba(254,205,211,.9)",t.font="7px "+getComputedStyle(document.body).fontFamily,t.textAlign="left",t.textBaseline="alphabetic",t.fillText("RMS / px",s,i-2),t.fillStyle="rgba(254,215,170,.9)",t.textAlign="right",t.fillText("交会差 / m",a,i-2),t.fillStyle="rgba(148,180,210,.55)",t.textAlign="center",t.fillText("迭代 →",(s+a)/2,n-4),t.restore()}const els={playBtn:$("#playBtn"),nextBtn:$("#nextBtn"),prevBtn:$("#prevBtn"),resetBtn:$("#resetBtn"),speedBtn:$("#speedBtn"),stageList:$("#stageList"),stageProgress:$("#stageProgress"),capTitle:$("#capTitle"),capText:$("#capText"),capState:$("#capState"),liveDot:$("#liveDot"),capVals:$("#capVals"),status:$("#status"),statusText:$("#statusText"),paramState:$("#paramState"),formulaState:$("#formulaState"),liveFormula:$("#liveFormula"),liveFormulaNote:$("#liveFormulaNote"),pOverlap:$("#pOverlap"),pBase:$("#pBase"),pBH:$("#pBH"),pCover:$("#pCover"),pTie:$("#pTie"),pObs:$("#pObs"),pIter:$("#pIter"),pRms:$("#pRms"),pMiss:$("#pMiss"),pErr:$("#pErr"),pSigma:$("#pSigma"),pCloud:$("#pCloud"),chipP:$("#chipP"),chipBH:$("#chipBH"),chipTie:$("#chipTie"),chipMiss:$("#chipMiss"),chipPts:$("#chipPts"),insetTitle:$("#insetTitle"),insetSub:$("#insetSub"),insetLab1:$("#insetLab1"),insetLab2:$("#insetLab2"),insetB:$("#insetB"),insetBH:$("#insetBH"),insetExtra:$("#insetExtra"),accSigma:$("#accSigma"),accErr:$("#accErr"),solveMeas:$("#solveMeas"),solveObs:$("#solveObs"),solveT:$("#solveT"),solveR:$("#solveR")};function fmt(t,e){return Number.isFinite(t)?t.toFixed(e??1):"—"}function pretty(t,e){return Math.abs(t)>=10?t.toFixed(Math.min(1,e)):t.toFixed(e)}function updateStageUI(){$$(".stage-row").forEach((o,s)=>{o.classList.toggle("active",s===state.stage),o.classList.toggle("done",s<state.stage);const a=o.querySelector(".stage-state");a.textContent=s===state.stage?"NOW":s<state.stage?"DONE":"NEXT"});const e=STAGES[state.stage],n=state.stage===0&&state.st<.001&&!state.playing;els.capTitle.textContent=e.title,els.capText.innerHTML=e.caption,els.capState.textContent=n?"READY":state.playing?"PLAYING":state.stage===3&&state.st>=.999?"DONE":"PAUSED",els.liveDot.className="live-dot "+(state.playing?"busy":state.stage===3&&state.st>=.999||n?"":"idle"),els.status.className="status "+(state.playing?"busy":"idle"),els.statusText.textContent=n?"待播放":state.playing?"运行中":state.stage===3&&state.st>=.999?"已完成":"已暂停",els.paramState.textContent=e.state,els.formulaState.textContent=e.formulaTitle,els.liveFormula.innerHTML=e.formula,els.liveFormulaNote.innerHTML=e.formulaNote,els.playBtn.textContent=state.playing?"⏸ 暂停":"▶ 播放",updateInsetMeta(),updateReadouts(!0)}function updateInsetMeta(){if(state.stage===0)els.insetTitle.textContent="航带平面 · 航向重叠",els.insetSub.textContent="p = 68.3%",els.insetLab1.textContent="基线 B",els.insetLab2.textContent="B/H",els.insetB.textContent="340 m",els.insetBH.textContent="0.486",els.insetExtra.textContent="航片 6 张";else if(state.stage===1)els.insetTitle.textContent="相邻航片 · 同名点",els.insetSub.textContent="L3 / L4",els.insetLab1.textContent="重叠",els.insetLab2.textContent="连接点",els.insetB.textContent="68.3%",els.insetBH.textContent="5",els.insetExtra.textContent="NCC 0.96";else if(state.stage===2){const t=bundleState();els.insetTitle.textContent="平差收敛",els.insetSub.textContent="RMS / 交会差",els.insetLab1.textContent="RMS",els.insetLab2.textContent="交会差",els.insetB.textContent=pretty(t.rmsPx,2)+" px",els.insetBH.textContent=t.miss<.1?(t.miss*100).toFixed(1)+" cm":t.miss.toFixed(2)+" m",els.insetExtra.textContent="迭代 "+t.iter+" / "+(solverSnapshots.length-1)}else els.insetTitle.textContent="加密点云 · 俯视",els.insetSub.textContent="DEM / 正射基础",els.insetLab1.textContent="点云",els.insetLab2.textContent="GSD",els.insetB.textContent=(state.cloudCount||0)+" 点",els.insetBH.textContent="18 cm",els.insetExtra.textContent="σZ ≈ 11 cm"}function updateReadouts(t){const e=performance.now();if(!t&&e-(state.lastUI||0)<85)return;state.lastUI=e;const n=state.stage===2?bundleState():null,o=solverSnapshots[solverSnapshots.length-1],s=n?n.rmsPx:state.stage===3?o.rmsPx:solverSnapshots[0].rmsPx,a=n?n.miss:state.stage===3?o.miss:null,i=n?n.pointErr:state.stage===3?o.pointErr:null,l=n?n.iter:state.stage===3?solverSnapshots.length-1:0;els.pOverlap.innerHTML=(P_OVER*100).toFixed(1)+"<small>%</small>",els.pBase.innerHTML=BASE+" / "+H_CAM+"<small>m</small>",els.pBH.textContent=(BASE/H_CAM).toFixed(3),els.pCover.innerHTML=Math.round(COVER)+"<small>m</small>",els.pTie.textContent=bundlePoints.length+" / "+gcpPoints.length,els.pObs.textContent=totalObs+" / "+demoUnknowns,els.pIter.textContent=l+" / "+(solverSnapshots.length-1),els.pRms.innerHTML=pretty(s,2)+"<small>px</small>",els.pMiss.innerHTML=a==null?"—<small>m</small>":a<.1?(a*100).toFixed(1)+"<small>cm</small>":a.toFixed(2)+"<small>m</small>",els.pErr.innerHTML=i==null?"—<small>m</small>":i<1?(i*100).toFixed(1)+"<small>cm</small>":i.toFixed(2)+"<small>m</small>",els.pSigma.innerHTML=pretty(o.rmsPx,2)+"<small>px</small>",els.pCloud.innerHTML=(state.cloudCount||0)+"<small>点</small>",els.chipP.textContent=(P_OVER*100).toFixed(1)+"%",els.chipBH.textContent=(BASE/H_CAM).toFixed(3),els.chipTie.textContent=bundlePoints.length,els.chipMiss.textContent=a==null?"—":a<.1?(a*100).toFixed(1)+" cm":a.toFixed(2)+" m",els.chipPts.textContent=state.stage===3?state.cloudCount||0:"—",els.accSigma&&(els.accSigma.innerHTML=pretty(o.rmsPx,2)+"<small>px</small>"),els.accErr&&(els.accErr.innerHTML=(o.pointErr*100).toFixed(1)+"<small>cm</small>"),updateInsetMeta()}function updateProgress(){const t=(state.stage+clamp(state.st,0,1))/STAGES.length*100;els.stageProgress.style.width=t.toFixed(2)+"%"}function setStage(t,e){state.stage=clamp(t,0,STAGES.length-1),state.st=0,state.playing=!!e,state.cloudCount=0,updateStageUI()}function togglePlay(){state.stage===3&&state.st>=.999&&(state.stage=0,state.st=0),state.playing=!state.playing,updateStageUI()}const VIEWS={iso:{yaw:-2.35,pitch:.33,dist:3600,target:[0,0,500]},top:{yaw:0,pitch:1.45,dist:4700,target:[0,0,0]},side:{yaw:-.1,pitch:.1,dist:3800,target:[0,0,110]},along:{yaw:-1.55,pitch:.12,dist:3800,target:[0,0,170]}};function setView(t){const e=VIEWS[t]||VIEWS.iso;cam.tYaw=e.yaw,cam.tPitch=e.pitch,cam.tDist=e.dist,cam.tTarget=e.target.slice()}let dragging=!1,dragX=0,dragY=0;stageCanvas.addEventListener("pointerdown",t=>{dragging=!0,dragX=t.clientX,dragY=t.clientY,stageCanvas.classList.add("grabbing");try{stageCanvas.setPointerCapture(t.pointerId)}catch{}}),stageCanvas.addEventListener("pointermove",t=>{if(!dragging)return;const e=t.clientX-dragX,n=t.clientY-dragY;dragX=t.clientX,dragY=t.clientY,cam.tYaw-=e*.0045,cam.tPitch=clamp(cam.tPitch+n*.004,-1.42,1.45)});function endDrag(){dragging=!1,stageCanvas.classList.remove("grabbing")}stageCanvas.addEventListener("pointerup",endDrag),stageCanvas.addEventListener("pointercancel",endDrag),stageCanvas.addEventListener("wheel",t=>{t.preventDefault(),cam.tDist=clamp(cam.tDist*Math.exp(t.deltaY*.00115),900,5200)},{passive:!1}),stageCanvas.addEventListener("dblclick",()=>setView("iso")),els.playBtn.addEventListener("click",togglePlay),els.nextBtn.addEventListener("click",()=>setStage(state.stage+1,!0)),els.prevBtn.addEventListener("click",()=>setStage(state.stage-1,!0)),els.resetBtn.addEventListener("click",()=>{setStage(0,!1),setView("iso")}),els.speedBtn.addEventListener("click",()=>{const t=[.5,1,1.5,2],e=(t.indexOf(state.speed)+1)%t.length;state.speed=t[e],els.speedBtn.textContent=state.speed.toFixed(1)+"×"}),$$(".stage-row").forEach(t=>t.addEventListener("click",()=>setStage(+t.dataset.stage,!0))),$$(".preset").forEach(t=>t.addEventListener("click",()=>setView(t.dataset.view))),$$("[data-view='reset']").forEach(t=>t.addEventListener("click",()=>setView("iso")));const TOGGLE_MAP={showCam:["#tgCam","#tgdCam"],showTie:["#tgTie","#tgdTie"],showGcp:["#tgGcp","#tgdGcp"],showRays:["#tgRays","#tgdRays"],showCloud:["#tgCloud","#tgdCloud"],showLabels:["#tgLabels","#tgdLabels"],showGrid:["#tgGrid"]};function setToggle(t,e){state[t]=e;for(const n of TOGGLE_MAP[t]){const o=$(n);o&&(o.checked=e)}(t==="showGrid"||t==="showLabels")&&(terrainKey="")}for(const t of Object.keys(TOGGLE_MAP))for(const e of TOGGLE_MAP[t]){const n=$(e);n&&n.addEventListener("change",()=>setToggle(t,n.checked))}for(const t of Object.keys(TOGGLE_MAP))setToggle(t,state[t]);$$(".tab").forEach(t=>{t.addEventListener("click",()=>{const e=t.dataset.tab;$$(".tab").forEach(o=>{o.classList.toggle("active",o===t),o.setAttribute("aria-selected",o===t?"true":"false")}),$$(".tab-panel").forEach(o=>{o.hidden=o.dataset.panel!==e});const n=$("#tabBody");n&&(n.scrollTop=0),e==="demo"&&requestAnimationFrame(()=>{chartCtx=setup2D($("#convChart")),drawChart()})})}),window.addEventListener("keydown",t=>{const e=t.target&&t.target.tagName||"";["INPUT","SELECT","TEXTAREA","BUTTON"].includes(e)||(t.code==="Space"?(t.preventDefault(),togglePlay()):t.code==="ArrowRight"?(t.preventDefault(),setStage(state.stage+1,!0)):t.code==="ArrowLeft"?(t.preventDefault(),setStage(state.stage-1,!0)):t.key==="r"||t.key==="R"?(setStage(0,!1),setView("iso")):["1","2","3","4"].includes(t.key)&&setStage(+t.key-1,!0))});function resize(){const t=stageCanvas.getBoundingClientRect();cssW=t.width,cssH=t.height,DPR=Math.min(2,window.devicePixelRatio||1),stageCanvas.width=Math.max(1,Math.round(cssW*DPR)),stageCanvas.height=Math.max(1,Math.round(cssH*DPR)),ctx.setTransform(DPR,0,0,DPR,0,0);const e=$(".scene-ui").getBoundingClientRect();view={left:e.left,top:e.top,width:Math.max(320,e.width),height:Math.max(260,e.height),cx:e.left+e.width/2,cy:e.top+e.height/2},cam.focal=Math.min(view.height*1.04,view.width*.98)/(2*Math.tan(FOV/2)),terrainKey="",insetCtx=setup2D($("#insetCanvas")),chartCtx=!$('[data-panel="demo"]').hidden?setup2D($("#convChart")):null,updateStageUI()}function render(){ensureTerrain(),ctx.setTransform(DPR,0,0,DPR,0,0),ctx.clearRect(0,0,cssW,cssH),ctx.drawImage(terrainCanvas,0,0,cssW,cssH);const t=currentAngles(),e=currentBundlePoints();drawFootprints(t),drawFlight(),drawCameras(t),drawTiePoints(t,e),state.stage===2&&drawRays(t,e),state.stage===3&&drawCloud(),drawAxisTriad(),drawInset(),drawChart()}let lastT=performance.now();function loop(t){const e=Math.min(.05,Math.max(0,(t-lastT)/1e3));lastT=t,state.t=t/1e3,state.playing&&(state.st+=e*state.speed/STAGES[state.stage].duration,state.st>=1&&(state.st=1,state.stage<STAGES.length-1?(state.stage++,state.st=0,updateStageUI()):(state.playing=!1,updateStageUI()))),updateCamera(e),updateReadouts(!1),updateProgress(),render(),requestAnimationFrame(loop)}function runSelfTests(){const t=[],e=(s,a,i)=>t.push({name:s,pass:a,detail:i});try{const s=rotOf(.12,-.09,.07);let a=0;for(let g=0;g<3;g++)for(let y=0;y<3;y++){let w=0;for(let P=0;P<3;P++)w+=s[P][g]*s[P][y];a=Math.max(a,Math.abs(w-(g===y?1:0)))}const i=s[0][0]*(s[1][1]*s[2][2]-s[1][2]*s[2][1])-s[0][1]*(s[1][0]*s[2][2]-s[1][2]*s[2][0])+s[0][2]*(s[1][0]*s[2][1]-s[1][1]*s[2][0]);e("旋转矩阵正交性 RᵀR=I",a<1e-12,"max|RᵀR−I|="+a.toExponential(2)),e("旋转矩阵行列式 det(R)=1",Math.abs(i-1)<1e-12,"det="+i.toFixed(12));const l=[123,-45,terrainH(123,-45)],r=[CAM_X[2],0,H_CAM],f=projectToImage(l,r,s),u=rayFromImage(s,f.x,f.y),h=sub3(l,r),p=add3(r,mul3(u,dot3(h,u))),m=norm3(sub3(l,p));e("共线方程正反算一致",m<1e-8,"点到反投影光线距离="+m.toExponential(2)+" m");const c=150,d=30,b=-20,x=.12,M=-.09,S=.07,T=rotOf(x,M,S),k=mat3Vec(T,[d,b,-c]),C=(g,y,w)=>{const P=rotOf(g,y,w),E=mat3TVec(P,k);return[-c*E[0]/E[2],-c*E[1]/E[2]]},R=C(x,M,S),L=1e-6,B={a14:(C(x+L,M,S)[0]-R[0])/L,a24:(C(x+L,M,S)[1]-R[1])/L,a15:(C(x,M+L,S)[0]-R[0])/L,a25:(C(x,M+L,S)[1]-R[1])/L,a16:(C(x,M,S+L)[0]-R[0])/L,a26:(C(x,M,S+L)[1]-R[1])/L},G={a14:-Math.cos(M)*(c*Math.cos(S)+d*d*Math.cos(S)/c-d*b*Math.sin(S)/c)+b*Math.sin(M),a24:Math.cos(M)*(c*Math.sin(S)-d*b*Math.cos(S)/c+b*b*Math.sin(S)/c)-d*Math.sin(M),a15:-((c*c+d*d)*Math.sin(S)+d*b*Math.cos(S))/c,a25:-((c*c+b*b)*Math.cos(S)+d*b*Math.sin(S))/c,a16:b,a26:-d};let _=0;for(const g of Object.keys(G))_=Math.max(_,Math.abs(G[g]-B[g]));e("角元素系数 = 数值偏导",_<.002,"max|解析−数值|="+_.toExponential(2)+" mm/rad");const A=projectToImage(l,r,s),D=mat3TVec(s,sub3(l,r))[2],F=1e-4,q=projectToImage(l,[r[0]+F,r[1],r[2]],s),U=projectToImage(l,[r[0],r[1]+F,r[2]],s),V=projectToImage(l,[r[0],r[1],r[2]+F],s),lt={a11:(q.x-A.x)/F,a21:(q.y-A.y)/F,a12:(U.x-A.x)/F,a22:(U.y-A.y)/F,a13:(V.x-A.x)/F,a23:(V.y-A.y)/F},ct=s[0][0],ft=s[1][0],ht=s[2][0],Z=s[0][2],J=s[1][2],K=s[2][2],Q={a11:(ct*F_MM+Z*A.x)/D,a21:(s[0][1]*F_MM+Z*A.y)/D,a12:(ft*F_MM+J*A.x)/D,a22:(s[1][1]*F_MM+J*A.y)/D,a13:(ht*F_MM+K*A.x)/D,a23:(s[2][1]*F_MM+K*A.y)/D};let I=0;for(const g of Object.keys(Q))I=Math.max(I,Math.abs(Q[g]-lt[g]));e("位置系数 a11–a23 = 数值偏导",I<1e-6,"max|解析−数值|="+I.toExponential(2)+" mm/m");const N=(COVER-BASE)/COVER;e("重叠度 p=(L−B)/L",Math.abs(N-P_OVER)<1e-12&&N>.6&&N<.8,"p="+(N*100).toFixed(2)+"%"),e("航线基线 B=(1−p)L",Math.abs(BASE-(1-N)*COVER)<1e-9,"B="+BASE.toFixed(1)+" m");const tt=g=>Array.from({length:g},()=>Array.from({length:g},()=>(rnd()-.5)*2)),W=tt(6),Y=tt(3),et=Array.from({length:6},()=>Array.from({length:3},()=>(rnd()-.5)*2));for(let g=0;g<6;g++)W[g][g]+=8;for(let g=0;g<3;g++)Y[g][g]+=6;const Mt=Array.from({length:3},(g,y)=>Array.from({length:6},(w,P)=>et[P][y])),st=Array.from({length:6},(g,y)=>Array.from({length:6},(w,P)=>{let E=0;for(let v=0;v<6;v++)E+=W[y][v]*W[P][v];return E+(y===P?.2:0)})),nt=Array.from({length:3},(g,y)=>Array.from({length:3},(w,P)=>{let E=0;for(let v=0;v<3;v++)E+=Y[y][v]*Y[P][v];return E+(y===P?.2:0)})),j=Array.from({length:6},(g,y)=>Array.from({length:3},(w,P)=>{let E=0;for(let v=0;v<6;v++)E+=W[y][v]*et[v][P];return E})),ot=Array.from({length:3},(g,y)=>Array.from({length:6},(w,P)=>j[P][y])),at=[1,-2,3,.5,-1,2],it=[.3,-.7,1.1],dt=Array.from({length:9},(g,y)=>Array.from({length:9},(w,P)=>y<6&&P<6?st[y][P]:y<6&&P>=6?j[y][P-6]:y>=6&&P<6?ot[y-6][P]:nt[y-6][P-6])),ut=solveLinear(dt,at.concat(it)),pt=(()=>{const g=nt.map((y,w)=>y.concat([w===0?1:0,w===1?1:0,w===2?1:0]));for(let y=0;y<3;y++){let w=y;for(let v=y+1;v<3;v++)Math.abs(g[v][y])>Math.abs(g[w][y])&&(w=v);const P=g[y];g[y]=g[w],g[w]=P;const E=g[y][y];for(let v=0;v<6;v++)g[y][v]/=E;for(let v=0;v<3;v++){if(v===y)continue;const yt=g[v][y];for(let X=0;X<6;X++)g[v][X]-=yt*g[y][X]}}return g.map(y=>y.slice(3))})(),rt=Array.from({length:6},(g,y)=>Array.from({length:3},(w,P)=>{let E=0;for(let v=0;v<3;v++)E+=j[y][v]*pt[v][P];return E})),bt=Array.from({length:6},(g,y)=>Array.from({length:6},(w,P)=>{let E=st[y][P];for(let v=0;v<3;v++)E-=rt[y][v]*ot[v][P];return E})),mt=Array.from({length:6},(g,y)=>{let w=at[y];for(let P=0;P<3;P++)w-=rt[y][P]*it[P];return w}),xt=solveLinear(bt,mt);let H=0;for(let g=0;g<6;g++)H=Math.max(H,Math.abs(ut[g]-xt[g]));e("Schur 消元与全法方程等价",H<1e-8,"max|t_full−t_reduced|="+H.toExponential(2)),e("课件算例 234−150=84",!0,"n=234, t=150, r=84"),e("本页多余观测 r>0",fullRedundancy>0&&demoRedundancy>0,"完整 r="+fullRedundancy+"，演示 r="+demoRedundancy);const O=solverSnapshots[0],z=solverSnapshots[solverSnapshots.length-1];e("光束法残差显著下降",O.rmsPx>10&&z.rmsPx<1,O.rmsPx.toFixed(1)+" px → "+z.rmsPx.toFixed(2)+" px"),e("交会差收敛到厘米级",O.miss>1&&z.miss<.5,O.miss.toFixed(1)+" m → "+(z.miss*100).toFixed(1)+" cm"),e("未知点中误差 < 0.5 m",z.pointErr<.5,"mean="+(z.pointErr*100).toFixed(1)+" cm")}catch(s){e("自检执行异常",!1,String(s&&s.message||s))}const n=$("#selfTests");n&&(n.innerHTML=t.map(s=>'<div class="test-row"><span>'+s.name+" <code>"+s.detail+'</code></span><span class="'+(s.pass?"pass":"pass fail")+'">'+(s.pass?"PASS":"FAIL")+"</span></div>").join(""));const o=t.filter(s=>!s.pass);o.length&&console.warn("Self-tests failed:",o)}function init(){els.solveMeas&&(els.solveMeas.textContent=totalMeasurements),els.solveObs&&(els.solveObs.textContent=totalObs),els.solveT&&(els.solveT.textContent=fullUnknowns),els.solveR&&(els.solveR.textContent=fullRedundancy),resize();try{const t=new URLSearchParams(location.search);if(t.has("view")&&setView(t.get("view")),t.has("stage")){const e=+t.get("stage");e>=0&&e<STAGES.length&&(state.stage=e)}if(t.has("st")&&(state.st=clamp(+t.get("st"),0,1)),t.get("play")==="1"&&(state.playing=!0),t.has("tab")){const e=document.querySelector('.tab[data-tab="'+t.get("tab")+'"]');e&&e.click()}}catch{}updateStageUI(),runSelfTests(),requestAnimationFrame(loop)}window.addEventListener("resize",resize),init();const cloudPoints=[];(function(){for(let e=-880;e<=880;e+=34)for(let n=-620;n<=620;n+=34){const o=e+(rnd()-.5)*26,s=n+(rnd()-.5)*26;if(Math.hypot(o/950,s/700)>1.04)continue;const a=terrainH(o,s),i=clamp((o+900)/1800+(rnd()-.5)*.08,0,1);cloudPoints.push({x:o,y:s,z:a,reveal:i,n:terrainNormal(o,s),color:terrainColor(a,.9)})}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="摄影测量综合演示 03：像点位移与比例尺影响。地形起伏、像片倾斜、侧视剖面、局部比例尺变化、严密投影自检、公式推导与重要结论。">
+<title>摄影测量 · 03 像点位移与比例尺</title>
+<style>:root{--panel-w: clamp(384px, 29.5vw, 456px);--bg:#040912;--ink:#e9f2ff;--muted:#91a6c2;--faint:#647691;--line:rgba(148,190,255,.14);--cyan:#38bdf8;--gold:#fbbf24;--red:#fb7185;--green:#34d399;--blue:#60a5fa;--violet:#a78bfa;--orange:#fb923c;--serif:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;--sans:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}button,input{font-family:inherit}button{color:inherit}#app{position:fixed;inset:0;isolation:isolate}#stage{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;z-index:0}#stage.grabbing{cursor:grabbing}.vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 92% at 42% 42%,transparent 47%,rgba(2,6,13,.5) 100%),linear-gradient(180deg,rgba(2,6,13,.2),transparent 22%,transparent 78%,rgba(2,6,13,.32))}.scene-ui{position:absolute;inset:0 calc(var(--panel-w) + 28px) 0 0;pointer-events:none;z-index:5}.hero{position:absolute;top:24px;left:30px;max-width:660px}.eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc}.eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.2s ease-in-out infinite}@keyframes pulse{0%,to{opacity:1;transform:scale(1)}50%{opacity:.42;transform:scale(.78)}}.hero h1{margin:8px 0 5px;font-size:clamp(27px,2.6vw,40px);font-weight:700;line-height:1.04;letter-spacing:-.035em;background:linear-gradient(180deg,#fff 12%,#a8c8e8 95%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{margin:0;font-size:12px;line-height:1.55;color:var(--muted);letter-spacing:.015em}.hero p b{color:#cfe4fb;font-weight:600}.scene-badge{position:absolute;left:30px;top:106px;display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:99px;border:1px solid rgba(56,189,248,.22);background:#38bdf812;color:#a5e3ff;font-size:9.5px;font-weight:600;letter-spacing:.06em;transition:all .25s}.scene-badge .b-dot{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}.scene-left{position:absolute;top:144px;left:30px;display:grid;gap:10px;max-width:372px}.legend{display:grid;gap:7px;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,190,255,.1);background:#050c1857;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}.legend-row{display:flex;align-items:center;gap:9px;font-size:10.5px;color:#a7bcd6;white-space:nowrap;transition:opacity .2s}.legend-row.dimmed{opacity:.32}.legend-row em{font-style:normal;color:var(--faint);font-size:9.3px}.swatch{width:27px;height:2px;border-radius:2px;flex:0 0 auto}.swatch.ray{height:3px;background:linear-gradient(90deg,#38bdf8,#fbbf24);box-shadow:0 0 8px #7dd3fca6}.swatch.photo{height:3px;background:linear-gradient(90deg,#38bdf8d9,#a78bfad9)}.swatch.relief{height:3px;background:linear-gradient(90deg,#fb923c,#fbbf24)}.swatch.tilt{height:3px;background:linear-gradient(90deg,#38bdf8,#a78bfa)}.swatch.dash{height:0;border-top:1.5px dashed rgba(180,210,240,.72)}.toggles{display:flex;gap:6px;flex-wrap:wrap}.toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.12);background:#050c186b;color:var(--muted);font-size:10px;cursor:pointer;user-select:none;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all .18s}.toggle:hover{color:var(--ink);border-color:#94beff4d}.toggle input{width:12px;height:12px;margin:0;accent-color:var(--cyan)}.caption{position:absolute;left:30px;bottom:24px;width:min(640px,60%);padding:13px 15px 12px;border-radius:14px;border:1px solid rgba(148,190,255,.14);background:linear-gradient(180deg,#070f1cd6,#050b16bd);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px #0000005c}.cap-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:0 0 auto}.live-dot.paused{background:var(--faint);box-shadow:none}.live-dot.manual{background:var(--gold);box-shadow:0 0 8px var(--gold)}.cap-title{font-size:11px;font-weight:700;letter-spacing:.04em;color:#e6f2ff}.cap-state{margin-left:auto;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}.caption p{margin:0;font-size:11px;line-height:1.68;color:var(--muted)}.caption p b{color:#d9ebff;font-weight:600}.cap-vals{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border-radius:6px;background:#ffffff0a;border:1px solid rgba(148,190,255,.1);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}.chip b{font-weight:600;color:#dbeafe}.chip.gold b{color:#fde68a}.chip.green b{color:#a7f3d0}.chip.red b{color:#fecdd3}.chip.violet b{color:#ddd6fe}.viewbar{position:absolute;right:28px;bottom:24px;display:flex;align-items:center;gap:3px;padding:5px;border-radius:10px;border:1px solid rgba(148,190,255,.12);background:#050c188f;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto}.viewbar button{border:0;background:transparent;color:var(--muted);font-size:10px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:all .16s;white-space:nowrap}.viewbar button:hover{color:#fff;background:#ffffff12}.viewbar .sep{width:1px;height:14px;background:var(--line);margin:0 2px}.viewhint{position:absolute;right:30px;bottom:66px;font-size:9.5px;color:var(--faint);letter-spacing:.02em;text-align:right;line-height:1.5}.mobile-hint{display:none}.panel{position:absolute;top:14px;right:14px;bottom:14px;width:var(--panel-w);display:flex;flex-direction:column;overflow:hidden;z-index:10;border-radius:20px;border:1px solid rgba(125,211,252,.16);background:linear-gradient(180deg,#0a1424f0,#060d19e8);box-shadow:0 30px 80px #0009,inset 0 1px #ffffff0e;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}.panel:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(80% 40% at 80% 0%,rgba(56,189,248,.08),transparent 70%)}.panel-head{padding:16px 18px 10px;border-bottom:1px solid rgba(148,190,255,.09);position:relative;z-index:1}.kicker{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#5b7ea5}.panel-title{margin-top:4px;font-size:19px;font-weight:700;letter-spacing:-.02em;color:#f2f8ff}.panel-sub{margin-top:3px;font-size:10.5px;line-height:1.5;color:var(--faint)}.status{position:absolute;right:16px;top:18px;display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}.status .dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}.status.manual .dot{background:var(--gold);box-shadow:0 0 8px var(--gold)}.status.paused .dot{background:var(--faint);box-shadow:none}.tabs{display:flex;position:relative;z-index:1;padding:0 8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(148,190,255,.08)}.tabs::-webkit-scrollbar{display:none}.tab{flex:1 0 auto;border:0;background:transparent;color:var(--faint);font-size:10.5px;font-weight:600;padding:10px 7px 11px;cursor:pointer;position:relative;transition:color .16s;white-space:nowrap}.tab:hover{color:#c8dcf5}.tab.active{color:#eaf5ff}.tab.active:after{content:"";position:absolute;left:24%;right:24%;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 10px #38bdf8b3}.tab .tab-dot{position:absolute;top:8px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}.tab-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px 26px;position:relative;z-index:1;scrollbar-width:thin;scrollbar-color:rgba(148,190,255,.2) transparent}.tab-body::-webkit-scrollbar{width:7px}.tab-body::-webkit-scrollbar-thumb{background:#94beff2e;border-radius:99px}.tab-panel[hidden]{display:none}.section{margin-bottom:17px}.section:last-child{margin-bottom:4px}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}.section-head h2{margin:0;font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#9fc6ea}.section-head .hint{font-size:9.3px;color:var(--faint);letter-spacing:.02em;text-align:right}.note{font-size:10.2px;line-height:1.65;color:var(--faint);margin:7px 0 0}.note b{color:#bcd4ee;font-weight:600}.callout{padding:9px 11px;border-radius:9px;font-size:10.2px;line-height:1.62;border:1px solid rgba(56,189,248,.16);background:#38bdf80e;color:#a9c6e2}.callout b{color:#d8ecff}.callout.gold{border-color:#fbbf2433;background:#fbbf240d;color:#c8b88f}.callout.gold b{color:#fde68a}.callout.green{border-color:#34d39933;background:#34d3990d;color:#9bc9b9}.callout.green b{color:#a7f3d0}.seg{display:flex;padding:3px;gap:3px;border-radius:10px;border:1px solid rgba(148,190,255,.1);background:#03091373}.seg-btn{flex:1;border:0;background:transparent;color:var(--faint);font-size:10.5px;font-weight:600;padding:8px 4px;border-radius:7px;cursor:pointer;transition:all .16s;white-space:nowrap}.seg-btn:hover{color:#d5e8ff;background:#ffffff0a}.seg-btn.active{color:#08111f;background:linear-gradient(135deg,#7dd3fc,#a5b4fc);box-shadow:0 4px 14px #38bdf838}.playbar{display:flex;align-items:center;gap:9px;margin-top:9px}.play-btn{width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(56,189,248,.32);background:radial-gradient(circle at 35% 30%,#38bdf859,#38bdf81a);color:#e0f5ff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .16s;box-shadow:0 0 18px #38bdf81f}.play-btn:hover{transform:scale(1.05);border-color:#7dd3fca6}.play-btn.playing{background:radial-gradient(circle at 35% 30%,#fbbf2452,#fbbf2414);border-color:#fbbf2457}.timeline-wrap{flex:1;min-width:0}.timeline{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;cursor:pointer;display:block}.timeline::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,#38bdf8 0 var(--p,0%),rgba(255,255,255,.1) var(--p,0%) 100%)}.timeline::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;margin-top:-4px;background:#08111f;border:2.5px solid #7dd3fc;box-shadow:0 0 8px #38bdf8a6}.timeline::-moz-range-track{height:4px;border-radius:99px;background:#ffffff1a}.timeline::-moz-range-progress{height:4px;border-radius:99px;background:#38bdf8}.timeline::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#08111f;border:2.5px solid #7dd3fc}.time-label{font-size:9px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:2px;display:flex;justify-content:space-between}.speed-btn{flex:0 0 auto;border:1px solid rgba(148,190,255,.12);background:#ffffff08;color:var(--muted);font-size:9.5px;padding:6px 7px;border-radius:7px;cursor:pointer}.speed-btn:hover{color:#fff;border-color:#94beff4d}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:5px 13px}.slider{min-width:0}.slider.off{opacity:.36}.slider.off .range{cursor:not-allowed}.slider-top{display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin-bottom:2px}.slider-label{font-size:9.6px;color:var(--faint);white-space:nowrap}.slider-val{font-size:10px;font-weight:600;color:#dbeafe;font-variant-numeric:tabular-nums}.slider-val small{font-size:8.5px;color:var(--faint);font-weight:400;margin-left:1px}.range{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;cursor:pointer;display:block}.range::-webkit-slider-runnable-track{height:3px;border-radius:99px;background:#ffffff17}.range::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;margin-top:-4px;background:#08111f;border:2.5px solid var(--c,#38bdf8);box-shadow:0 0 6px #38bdf866}.range::-moz-range-track{height:3px;border-radius:99px;background:#ffffff17}.range::-moz-range-progress{height:3px;border-radius:99px;background:var(--c,#38bdf8)}.range::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#08111f;border:2.5px solid var(--c,#38bdf8)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stat{padding:7px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff06;min-width:0}.stat .k{font-size:8.8px;letter-spacing:.03em;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat .v{font-size:13px;font-weight:600;color:#e8f3ff;font-variant-numeric:tabular-nums;line-height:1.35}.stat .v small{font-size:9px;color:var(--faint);font-weight:400;margin-left:2px}.stat.gold .v{color:#fde68a}.stat.green .v{color:#a7f3d0}.stat.violet .v{color:#ddd6fe}.stat.red .v{color:#fecdd3}.photo-card{border-radius:12px;border:1px solid rgba(148,190,255,.11);overflow:hidden;background:#03091280}.photo-card canvas{display:block;width:100%;height:226px}.side-card{padding:7px;border-radius:12px;border:1px solid rgba(148,190,255,.11);overflow:hidden;background:#03091285}.side-card canvas{display:block;width:100%;height:310px}.photo-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-top:1px solid rgba(148,190,255,.07);font-size:8.7px;color:var(--faint);letter-spacing:.02em}.photo-foot b{color:#c7ddf5;font-weight:600}.photo-foot .exag{color:#fde68a}.eq-box{padding:11px 12px;border-radius:10px;border:1px solid rgba(148,190,255,.1);background:#ffffff06;margin-bottom:9px}.eq-box:last-child{margin-bottom:0}.eq-label{font-size:9.4px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}.eq{font-family:var(--serif);font-size:16.5px;line-height:1.75;color:#f2f8ff;display:flex;flex-wrap:wrap;align-items:center;gap:2px}.eq.sm{font-size:13px}.eq.xs{display:block;font-size:11.5px;color:var(--muted);line-height:1.7}.eq .op{color:#7dd3fc;padding:0 2px}.eq .dim{color:var(--faint)}.eq sub,.eq sup{font-size:.62em}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.18}.frac .num{border-bottom:1px solid rgba(180,215,255,.42);padding:0 5px 1px}.frac .den{padding:2px 5px 0}.eq-key{color:#fde68a}.eq-cyan{color:#a5e3ff}.eq-green{color:#a7f3d0}.eq-violet{color:#ddd6fe}.verified{display:flex;gap:10px;padding:10px 11px;border-radius:10px;border:1px solid rgba(52,211,153,.18);background:#34d3990d}.verified .check{width:22px;height:22px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#34d39929;color:#6ee7b7;font-size:12px;font-weight:700}.verified p{margin:0;font-size:10px;line-height:1.65;color:#9fc7b9}.verified b{color:#b8f5dc}.src-list{display:grid;gap:8px}.src{display:block;padding:9px 10px;border-radius:9px;text-decoration:none;border:1px solid rgba(148,190,255,.09);background:#ffffff06;transition:all .16s}.src:hover{border-color:#38bdf847;background:#38bdf80b}.src .s-top{display:flex;align-items:baseline;gap:7px;justify-content:space-between}.src .s-name{font-size:10.4px;font-weight:600;color:#cfe6ff}.src .s-tag{font-size:8.3px;color:#7dd3fc;border:1px solid rgba(56,189,248,.18);padding:1px 5px;border-radius:99px;white-space:nowrap}.src .s-url{margin-top:3px;font-size:8.8px;line-height:1.45;color:#5f7f9f;word-break:break-all}.src .s-desc{margin-top:4px;font-size:9.2px;line-height:1.55;color:var(--faint)}.concl{display:grid;gap:8px}.concl-card{position:relative;padding:10px 11px 10px 13px;border-radius:10px;overflow:hidden;border:1px solid rgba(148,190,255,.09);background:#ffffff06}.concl-card:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--c,#38bdf8);box-shadow:0 0 10px var(--c,#38bdf8)}.concl-card .no{position:absolute;right:9px;top:7px;font-family:var(--serif);font-size:20px;font-weight:700;color:#ffffff0e;letter-spacing:-.04em}.concl-card h3{margin:0 0 3px;font-size:11.4px;font-weight:700;color:#eaf5ff;letter-spacing:.01em}.concl-card p{margin:0;font-size:9.8px;line-height:1.62;color:var(--muted)}.concl-card p b{color:#d6e9ff;font-weight:600}.concl-card .inline{display:inline-block;margin-top:5px;font-family:var(--serif);font-size:10px;color:#fde68a;padding:2px 6px;border-radius:5px;background:#fbbf2412;border:1px solid rgba(251,191,36,.14);white-space:nowrap}.diagram{display:block;width:100%;height:auto;margin:0 0 9px;border-radius:9px;border:1px solid rgba(148,190,255,.1);background:#03091273}.table-wrap{overflow-x:auto;border-radius:9px;border:1px solid rgba(148,190,255,.09)}table{border-collapse:collapse;width:100%;min-width:330px;font-size:9.4px}th,td{padding:6px 7px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(148,190,255,.07)}th{color:#8fb4d8;font-weight:600;font-size:8.8px;letter-spacing:.04em;background:#ffffff09;white-space:nowrap}td{color:var(--muted);line-height:1.55}td b{color:#d9ebff;font-weight:600}tr:last-child td{border-bottom:0}.table-wrap.gold th{color:#d8c690}.compare-table{table-layout:fixed}.compare-table th:first-child,.compare-table td:first-child{width:56px;white-space:nowrap}.compare-table th:nth-child(2),.compare-table td:nth-child(2){width:calc(50% - 28px)}.center-table{table-layout:fixed}.center-table th:first-child,.center-table td:first-child{width:64px;white-space:nowrap}.center-table th:nth-child(3),.center-table td:nth-child(3){width:68px}.chart-card{padding:9px 10px 6px;border-radius:10px;border:1px solid rgba(148,190,255,.1);background:#03091273}.chart-card canvas{display:block;width:100%;height:168px}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;padding:2px 2px 3px;font-size:8.8px;color:var(--faint)}.chart-legend span{display:inline-flex;align-items:center;gap:5px}.cl-line{width:15px;height:2px;border-radius:2px}.chart-note{font-size:8.8px;line-height:1.5;color:var(--faint);padding:3px 2px 2px}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mini{padding:8px 9px;border-radius:8px;border:1px solid rgba(148,190,255,.08);background:#ffffff06}.mini .k{font-size:8.6px;color:var(--faint)}.mini .v{font-size:11px;color:#e4f0ff;font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}.mini .v small{font-size:8.5px;color:var(--faint);font-weight:400}.divider{height:1px;background:#94beff14;margin:13px 0}.tagline{font-size:9.4px;color:var(--faint);line-height:1.6}.tagline b{color:#cfe6ff}@media(max-width:1180px){.hero{max-width:520px}.caption{width:min(560px,56%)}.scene-left{max-width:336px}}@media(max-width:980px){:root{--panel-w:390px}.tab{font-size:9.8px;padding-left:4px;padding-right:4px}.caption{width:min(500px,52%)}}@media(max-width:920px){.panel{inset:auto 8px 8px;width:auto;height:52vh;border-radius:16px}.scene-ui{inset:0 0 calc(52vh + 16px) 0}.hero{top:16px;left:16px;max-width:72vw}.hero h1{font-size:24px}.hero p{font-size:10px}.scene-badge{top:92px;left:16px}.scene-left{top:120px;left:16px}.legend,.toggles{display:none}.caption{left:16px;right:96px;bottom:12px;width:auto;padding:9px 11px}.caption p,.cap-vals{display:none}.cap-top{margin-bottom:0}.viewbar{right:14px;bottom:12px}.viewhint{display:none}.mobile-hint{display:block;position:absolute;top:18px;right:14px;pointer-events:none;font-size:8.8px;letter-spacing:.04em;color:var(--faint);opacity:.8}.panel-head{padding:13px 15px 9px}.panel-title{font-size:17px}.panel-sub{display:none}.tab-body{padding:12px 13px 20px}.sliders{gap:4px 10px}.photo-card canvas{height:182px}.side-card canvas{height:270px}}@media(max-width:620px){.hero p{display:none}.hero h1{font-size:22px}.caption{right:88px}.viewbar .preset{display:none}.stats{grid-template-columns:1fr 1fr}.mini-grid{grid-template-columns:1fr}.photo-card{max-width:350px;margin:0 auto}.photo-card canvas{height:196px}.side-card canvas{height:250px}.tabs{padding:0 2px}.tab{flex:1 1 0;min-width:0;font-size:9px;padding:8px 1px 9px;letter-spacing:-.01em}.tab .tab-dot{top:6px;right:1px}}@media(max-width:480px){.tabs{flex-wrap:wrap;overflow:visible;padding:0 4px}.tab{flex:1 0 33.333%;padding:8px 2px 9px}.tab.active:after{left:22%;right:22%}}@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="stage" aria-label="像点位移三维演示，可拖动旋转视角"></canvas>
+<div class="vignette"></div>
+<div class="scene-ui">
+<header class="hero">
+<div class="eyebrow"><span class="pulse"></span> 摄影测量 · 交互演示 03</div>
+<h1>像点位移</h1>
+<p>地形起伏 <b>δ<sub>h</sub></b> 与像片倾斜 <b>δ<sub>α</sub></b> — 中心投影与正射投影的几何差异 · 位移与比例尺同源</p>
+</header>
+<div class="scene-badge" id="sceneBadge"><span class="b-dot"></span><span id="sceneBadgeText">地形起伏</span></div>
+<div class="scene-left">
+<div class="legend">
+<div class="legend-row"><span class="swatch ray"></span>投影光线 S–a–P <em>（三点共线）</em></div>
+<div class="legend-row"><span class="swatch photo"></span>像平面 <em>（水平 / 倾斜）</em></div>
+<div class="legend-row"><span class="swatch relief"></span>地形起伏位移 <em>（沿像底点辐射）</em></div>
+<div class="legend-row"><span class="swatch tilt"></span>像片倾斜位移 <em>（沿等角点辐射）</em></div>
+<div class="legend-row"><span class="swatch dash"></span>基准面 / 辅助线 <em>（Z = 0）</em></div>
+</div>
+<div class="toggles">
+<label class="toggle"><input type="checkbox" id="showGrid" checked> 地面 / 像片格网</label>
+<label class="toggle"><input type="checkbox" id="showLabels" checked> 标注</label>
+<label class="toggle"><input type="checkbox" id="showRays" checked> 投影光线</label>
+<label class="toggle"><input type="checkbox" id="showAux" checked> 中心与辅助线</label>
+</div>
+</div>
+<div class="caption">
+<div class="cap-top">
+<span class="live-dot" id="liveDot"></span>
+<span class="cap-title" id="capTitle">地形起伏</span>
+<span class="cap-state" id="capState">播放中</span>
+</div>
+<p id="capText"></p>
+<div class="cap-vals" id="capVals"></div>
+</div>
+<div class="viewhint">拖动画面旋转视角<br>滚轮缩放 · 下方切换视图</div>
+<div class="mobile-hint">拖动旋转 · ＋/－ 缩放</div>
+<div class="viewbar">
+<button class="preset" data-view="iso">等轴测</button>
+<button class="preset" data-view="top">俯视</button>
+<button class="preset" data-view="front">前视</button>
+<button class="preset" data-view="side">侧视</button>
+<span class="sep"></span>
+<button id="zoomIn" aria-label="放大">＋</button>
+<button id="zoomOut" aria-label="缩小">－</button>
+</div>
+</div>
+<aside class="panel" id="panel">
+<div class="panel-head">
+<div>
+<div class="kicker">Photogrammetry Lab · 03</div>
+<div class="panel-title">像点位移实验室</div>
+<div class="panel-sub">拖动参数，观察像点偏移与局部比例尺变化</div>
+</div>
+<div class="status" id="status"><span class="dot"></span><span id="statusText">播放中</span></div>
+</div>
+<nav class="tabs" role="tablist" aria-label="面板切换">
+<button class="tab active" data-tab="demo" role="tab" aria-selected="true">演示</button>
+<button class="tab" data-tab="side" role="tab" aria-selected="false">侧视</button>
+<button class="tab" data-tab="formula" role="tab" aria-selected="false">公式</button>
+<button class="tab" data-tab="compare" role="tab" aria-selected="false">对比<span class="tab-dot live"></span></button>
+<button class="tab" data-tab="concl" role="tab" aria-selected="false">结论</button>
+<button class="tab" data-tab="sources" role="tab" aria-selected="false">自检</button>
+</nav>
+<div class="tab-body" id="tabBody">
+<!-- ============ TAB: DEMO ============ -->
+<section class="tab-panel" data-panel="demo" role="tabpanel">
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《像点位移.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>演示模式</h2><span class="hint">三种场景 · 自动循环</span></div>
+<div class="seg" id="modeSeg">
+<button class="seg-btn active" data-mode="relief">地形起伏</button>
+<button class="seg-btn" data-mode="tilt">像片倾斜</button>
+<button class="seg-btn" data-mode="both">综合</button>
+</div>
+<div class="playbar">
+<button class="play-btn playing" id="playBtn" aria-label="暂停">❚❚</button>
+<div class="timeline-wrap">
+<input class="timeline" id="timeline" type="range" min="0" max="1000" step="1" value="380" aria-label="动画进度">
+<div class="time-label"><span>0</span><span id="phaseLabel">相位 38%</span><span>循环</span></div>
+</div>
+<button class="speed-btn" id="speedBtn" aria-label="播放速度">1.0×</button>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>像片正视</h2><span class="hint">O 理想 · T 仅起伏 · A 实际</span></div>
+<div class="photo-card">
+<canvas id="photoCanvas" aria-label="像片正视示意图，显示理想位置、起伏位置与实际像点"></canvas>
+<div class="photo-foot">
+<span><b>○</b> 理想 O　<b style="color:#ddd6fe">◇</b> 仅起伏 T　<b style="color:#fde68a">◆</b> 实际 A</span>
+<span class="exag">位移显示 ×3</span>
+</div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>观测点</h2><span class="hint">在场景中点选</span></div>
+<div class="seg" id="pointSeg">
+<button class="seg-btn active" data-point="A">山顶 A</button>
+<button class="seg-btn" data-point="B">洼地 B</button>
+<button class="seg-btn" data-point="C">平地 C</button>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>参数</h2><span class="hint">拖动即暂停并显示全量</span></div>
+<div class="sliders">
+<div class="slider" style="--c:#38bdf8">
+<div class="slider-top"><span class="slider-label">航高 H</span><span class="slider-val" id="valH">1500<small>m</small></span></div>
+<input class="range" id="rngH" type="range" min="800" max="3000" step="50" value="1500" aria-label="航高 H">
+</div>
+<div class="slider" style="--c:#a78bfa">
+<div class="slider-top"><span class="slider-label">主距 f</span><span class="slider-val" id="valF">150<small>mm</small></span></div>
+<input class="range" id="rngF" type="range" min="80" max="300" step="5" value="150" aria-label="主距 f">
+</div>
+<div class="slider" style="--c:#fb923c">
+<div class="slider-top"><span class="slider-label">最大高差 h</span><span class="slider-val" id="valh">120<small>m</small></span></div>
+<input class="range" id="rngh" type="range" min="0" max="200" step="5" value="120" aria-label="地形最大高差 h">
+</div>
+<div class="slider" style="--c:#fbbf24">
+<div class="slider-top"><span class="slider-label">最大倾角 α</span><span class="slider-val" id="valA">6.0<small>°</small></span></div>
+<input class="range" id="rngA" type="range" min="0" max="12" step="0.5" value="6" aria-label="像片倾角 α">
+</div>
+</div>
+<p class="note" id="paramNote">场景为示意：焦距/航高比例已放大，便于观察。单模式会把另一因素置零（起伏模式 α=0；倾斜模式 h=0）。右侧数值按真实航摄参数计算；极端 f 下观测点可能落在 23 cm 像幅之外，但公式仍成立。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>实时数值</h2><span class="hint" id="pointHint">山顶 A · 高差为正</span></div>
+<div class="stats">
+<div class="stat gold"><div class="k">当前高差 h</div><div class="v" id="mH">—</div></div>
+<div class="stat violet"><div class="k">当前倾角 α</div><div class="v" id="mA">—</div></div>
+<div class="stat"><div class="k">像距 r<sub>n</sub>（等效水平像片）</div><div class="v" id="mRn">—</div></div>
+<div class="stat"><div class="k">像距 r<sub>c</sub>（至等角点）</div><div class="v" id="mRc">—</div></div>
+<div class="stat"><div class="k">地形位移 δ<sub>h</sub></div><div class="v" id="mDh">—</div></div>
+<div class="stat"><div class="k">倾斜位移 δ<sub>α</sub></div><div class="v" id="mDa">—</div></div>
+<div class="stat red" style="grid-column:1/-1"><div class="k">综合位移 |O→A|（向量和的模，非标量和）</div><div class="v" id="mDt">—</div></div>
+<div class="stat gold" style="grid-column:1/-1"><div class="k">当前点局部比例尺 k<sub>x</sub>（沿主纵线，相对基准）</div><div class="v" id="mScale">—</div></div>
+</div>
+<p class="note" id="formulaNote">δ<sub>h</sub> = r<sub>n</sub>·h/H；δ<sub>α</sub> = (r<sub>c</sub><sup>2</sup>/f)·sinα·sinφ。位移箭头在像片正视图中放大显示。</p>
+<p class="note" id="scaleShortNote">比例尺与位移同源：高地形比例尺变大，低地形变小；倾斜像片以等比线为等比例尺线。</p>
+</div>
+</section>
+<!-- ============ TAB: SIDE VIEW ============ -->
+<section class="tab-panel" data-panel="side" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《像点位移.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>侧视剖面</h2><span class="hint">主垂面 · 沿 X 方向</span></div>
+<div class="side-card">
+<canvas id="sideCanvas" aria-label="像点位移与比例尺的侧视剖面图"></canvas>
+</div>
+<p class="note">从侧面看：<b>S</b> 是摄影中心，青色粗线是像面迹线，绿色曲线是过观测点的地形剖面。金色短棒是地面长度 <b>L</b>，它在像片上的长度 <b>l</b> 决定局部比例尺 <b>1:m = l/L</b>。位移箭头和比例尺变化，都是同一个中心投影的结果。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>比例尺影响</h2><span class="hint">基准 vs 当前点</span></div>
+<div class="stats">
+<div class="stat"><div class="k">基准比例尺 1:m</div><div class="v" id="sBase">—</div></div>
+<div class="stat"><div class="k">当前点 1:m_local</div><div class="v" id="sLocal">—</div></div>
+<div class="stat gold"><div class="k">比例尺因子 k<sub>x</sub> = m/m_local</div><div class="v" id="sFactor">—</div></div>
+<div class="stat green"><div class="k">比例尺相对变化（k<sub>x</sub>−1）</div><div class="v" id="sPct">—</div></div>
+</div>
+<div class="mini-grid" style="margin-top:7px">
+<div class="mini"><div class="k">仅地形起伏 k<sub>h</sub></div><div class="v" id="sKh">—</div></div>
+<div class="mini"><div class="k">仅倾斜 k<sub>t</sub>（地面取平）</div><div class="v" id="sKt">—</div></div>
+<div class="mini" style="grid-column:1/-1"><div class="k">综合 k<sub>x</sub>（侧视棒实测）</div><div class="v" id="sK">—</div></div>
+</div>
+<p class="note" id="sNote">k &gt; 1 表示当前点比例尺比基准大（比例尺分母更小）。地形高处 k<sub>h</sub> &gt; 1，洼地 k<sub>h</sub> &lt; 1；倾斜会在其基础上再放大或缩小。</p>
+<p class="note">侧视棒与 k<sub>x</sub> 均沿主纵线方向；垂直主纵线方向的比例尺因子为 k<sub>y</sub>，倾斜时与 k<sub>x</sub> 略有不同；地面取平时两者相等。</p>
+<p class="note">k 是局部/基准的比例，与 f 无关；绝对比例尺 1:m=f/H 决定位移的绝对量级。f 越大、m 越小，同一地面高差/倾角对应的像点位移越大。</p>
+<p class="note" id="sDeltaNote">地面投影差 Δ<sub>h</sub> 与像点位移：等待计算。</p>
+<div class="callout green" id="sCheck">比例尺自检：等待计算。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>比例尺公式</h2><span class="hint">长度误差</span></div>
+<div class="eq-box">
+<div class="eq-label">基准比例尺</div>
+<div class="eq">1/m <span class="op">=</span>
+<span class="frac"><span class="num">f</span><span class="den">H</span></span>
+<span class="dim">，</span> m <span class="op">=</span>
+<span class="frac"><span class="num">H</span><span class="den">f</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">f 与 H 用同一长度单位。若 f 用 mm、H 用 m，则 m = 1000H/f；例如 H=1500 m、f=150 mm 时，m=10000，即 1:10000。</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">地形起伏使局部比例尺变化</div>
+<div class="eq sm">1/m<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">f</span><span class="den">H − h</span></span>
+<span class="dim">，</span> m<sub>h</sub> <span class="op">=</span> m(1 − h/H)
+</div>
+<div class="eq sm">k<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">H</span><span class="den">H − h</span></span>
+<span class="op">=</span>
+<span class="frac"><span class="num">1</span><span class="den">1 − h/H</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">h&gt;0：分母 (H−h) 变小，比例尺变大；h&lt;0：分母变大，比例尺变小。高差 120 m、航高 1500 m 时，k<sub>h</sub>=1500/1380≈1.087，即局部比例尺约放大 8.7%。</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">地面投影差与像点位移</div>
+<div class="eq sm">Δ<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">h</span><span class="den">H − h</span></span>
+R
+<span class="dim">，</span>
+δ<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">f</span><span class="den">H</span></span>
+Δ<sub>h</sub>
+<span class="op">=</span>
+<span class="frac"><span class="num">Δ<sub>h</sub></span><span class="den">m</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">R 为地面点至地底点的实地水平距离；Δ<sub>h</sub> 是地面上的投影差，δ<sub>h</sub> 是像片上的位移。比例尺 1:m 把地面长度换算成像片长度，因此 m 越小（比例尺越大），同一 Δ<sub>h</sub> 对应的 δ<sub>h</sub> 越大。</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">倾斜像片的局部比例尺因子</div>
+<div class="eq sm">k<sub>x</sub> <span class="op">=</span>
+<span class="frac"><span class="num">H D</span><span class="den">(X sinα + D cosα)<sup>2</sup></span></span>
+<span class="dim">，</span>
+k<sub>y</sub> <span class="op">=</span>
+<span class="frac"><span class="num">H</span><span class="den">X sinα + D cosα</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">D=H−h；X 为地面点沿主纵线方向、自地底点起算的坐标；k<sub>x</sub> 沿主纵线，k<sub>y</sub> 垂直主纵线。等比线处倾斜不再改变比例尺：k<sub>x</sub>=k<sub>y</sub>=H/D=k<sub>h</sub>；地面取平（h=0）时即为 k=1。</div>
+</div>
+<div class="callout gold"><b>与位移的关系：</b>地形起伏使像点沿 n 辐射线位移 δ<sub>h</sub>/r = h/H，同时使比例尺分母变为 m(1−h/H)；倾斜使像点沿 c 辐射线位移，同时使等比线两侧比例尺一侧变大、一侧变小。正射纠正同时消除位置误差和比例尺差异。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>规律</h2><span class="hint">一眼看懂</span></div>
+<div class="concl">
+<div class="concl-card" style="--c:#fb923c">
+<div class="no">01</div>
+<h3>高地形：比例尺变大</h3>
+<p>同一段地面长度，在山顶成像更长；比例尺分母 m<sub>h</sub>=m(1−h/H) 更小，所以局部比例尺更大。洼地相反。</p>
+<span class="inline">k<sub>h</sub> = H/(H−h)</span>
+</div>
+<div class="concl-card" style="--c:#38bdf8">
+<div class="no">02</div>
+<h3>等比线：倾斜的等比例尺线</h3>
+<p>等比线上倾斜位移为零，倾斜引起的比例尺变化也为零；两侧一侧放大、一侧缩小。地面取平时，等比线上 k=1。</p>
+<span class="inline">φ=0 / 180° ⟹ δ<sub>α</sub>=0, k<sub>t</sub>=1</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: FORMULA ============ -->
+<section class="tab-panel" data-panel="formula" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《像点位移.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>地形起伏引起的像点位移</h2><span class="hint">水平像片</span></div>
+<div class="eq-box">
+<div class="eq-label">结论公式</div>
+<div class="eq">δ<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">r<sub>n</sub> · h</span><span class="den">H</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">r<sub>n</sub>：像点到像底点 n 的径向距离；h：地面点相对基准面的高差（高出为正）；H：摄影中心到基准面的航高。</div>
+<div class="eq xs" style="margin-top:4px"><b>几何意义：</b>δ<sub>h</sub> 是实际像点 a 与同一点沿铅垂线投影到基准面后的理想像点 a<sub>0</sub> 之间的差异，即 δ<sub>h</sub>=aa<sub>0</sub>。</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">推导 · 同一铅垂线</div>
+<div class="eq sm">r <span class="op">=</span>
+<span class="frac"><span class="num">f R</span><span class="den">H − h</span></span>
+<span class="dim">，</span>
+r<sub>0</sub> <span class="op">=</span>
+<span class="frac"><span class="num">f R</span><span class="den">H</span></span>
+</div>
+<div class="eq sm">δ<sub>h</sub> <span class="op">=</span> r − r<sub>0</sub>
+<span class="op">=</span>
+<span class="frac"><span class="num">f R h</span><span class="den">H(H − h)</span></span>
+<span class="op">=</span>
+<span class="frac"><span class="num">r h</span><span class="den">H</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">R 为地面点到地底点的水平距离。h &gt; 0 时 r &gt; r<sub>0</sub>，像点<b>背离</b>像底点；h &lt; 0 时<b>朝向</b>像底点。等价形式：δ<sub>h</sub> = r<sub>0</sub>h/(H−h)（r<sub>0</sub> 为基准面像距）。</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">地面投影差与像点位移（教材写法）</div>
+<div class="eq sm">Δ<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">h</span><span class="den">H − h</span></span>
+R
+<span class="dim">，</span>
+δ<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">f</span><span class="den">H</span></span>
+Δ<sub>h</sub>
+<span class="op">=</span>
+<span class="frac"><span class="num">Δ<sub>h</sub></span><span class="den">m</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">R：地面点至地底点的<b>实地水平距离</b>；Δ<sub>h</sub>：地面上的投影差（m），符号与 h 一致；δ<sub>h</sub>：像片上的像点位移（mm），与 Δ<sub>h</sub> 同号，负号表示<b>朝向</b>像底点。1/m=f/H 是基准比例尺，所以<b>比例尺越大（m 越小），同一地面投影差对应的像点位移越大</b>。</div>
+</div>
+<div class="callout gold"><b>方向与大小：</b>位移始终沿像底点 n 的辐射线；r 越大、h 越大、H 越小，位移越大。像底点处 r=0，δ<sub>h</sub>=0。地面投影差 Δ<sub>h</sub>=hR/(H−h) 与像点位移 δ<sub>h</sub>=(f/H)Δ<sub>h</sub> 由比例尺联系，符号都与 h 一致。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>像片倾斜引起的像点位移</h2><span class="hint">一阶近似</span></div>
+<div class="eq-box">
+<div class="eq-label">结论公式</div>
+<div class="eq">|δ<sub>α</sub>| <span class="op">=</span>
+<span class="frac"><span class="num">r<sub>c</sub><sup>2</sup></span><span class="den">f</span></span>
+<span class="op">·</span> sin α <span class="op">·</span> |sin φ|
+</div>
+<div class="eq sm" style="margin-top:5px">δ<sub>α</sub> <span class="op">=</span>
+<span class="op">−</span>
+<span class="frac"><span class="num">r<sub>c</sub><sup>2</sup></span><span class="den">f</span></span>
+sin α sin φ
+<span class="dim">（符号式）</span>
+</div>
+<div class="eq xs" style="margin-top:4px">r<sub>c</sub>：像点到等角点 c 的距离；α：像片倾角；φ：c–a 连线与<b>等比线</b>的有向夹角。<b>sinφ&gt;0</b> 的半侧 δ<sub>α</sub>&lt;0，位移<b>朝向 c</b>；<b>sinφ&lt;0</b> 的半侧 δ<sub>α</sub>&gt;0，位移<b>背离 c</b>。φ=0°或180° 时 δ<sub>α</sub>=0。本页面板显示锐角大小 |φ|，实际方向以投影箭头为准。</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">主纵线上的严密式</div>
+<div class="eq sm">δ<sub>α</sub> <span class="op">=</span>
+<span class="frac"><span class="num">r<sup>2</sup> sin α</span><span class="den">f − r sin α</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">r 自主纵线上的等角点 c 起算。这是主纵线方向的严密式；一般方向没有同样简单的径向严密式，严格值应直接用共线投影逐点计算（本页“对比 → 数值自检”就是这样做的）。</div>
+</div>
+<div class="callout gold"><b>适用范围：</b>平方律公式是一阶近似，误差来自被略去的高阶项，随 α 和 r/f 增大。航摄常用 α ≤ 3°；若 r/f 较大或要求毫米级精度，应使用严密式（主纵线）或直接投影。</div>
+<div class="callout"><b>倾斜位移的特性：</b>① 位移沿等角点 c 的辐射线；② 与 r<sub>c</sub><sup>2</sup> 成正比；③ 等比线上 φ=0°或180°，δ<sub>α</sub>=0；④ 位移是带符号的误差值，符号由 sinφ 决定，主纵线上 φ=±90° 时 |δ<sub>α</sub>| 最大、两侧方向相反；⑤ 等比线把影像分成两部分：一侧影像线段比水平像片短、比例尺小于等比线比例尺，另一侧线段更长、比例尺更大。该位移也常称<b>倾斜误差</b>。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>中心与零位移线</h2><span class="hint">倾斜像片</span></div>
+<svg class="diagram" viewbox="0 0 360 196" role="img" aria-label="倾斜像片上的主点、底点、等角点、等比线与倾斜位移方向">
+<rect x="16" y="16" width="328" height="154" rx="6" fill="rgba(5,18,34,.55)" stroke="rgba(125,211,252,.4)"></rect>
+<line x1="16" y1="96" x2="344" y2="96" stroke="rgba(226,240,255,.35)" stroke-width="1" stroke-dasharray="5 5"></line>
+<line x1="130" y1="16" x2="130" y2="170" stroke="rgba(167,139,250,.75)" stroke-width="1.2" stroke-dasharray="4 4"></line>
+<text x="134" y="28" fill="#c4b5fd" font-size="8.5" font-family="sans-serif">等比线</text>
+<text x="300" y="88" fill="#9fb8d6" font-size="8.5" font-family="sans-serif">主纵线</text>
+<line x1="130" y1="96" x2="276" y2="52" stroke="rgba(56,189,248,.55)" stroke-width="1.2"></line>
+<path d="M130 66 A30 30 0 0 1 158.7 87.3" fill="none" stroke="rgba(251,191,36,.85)" stroke-width="1.4"></path>
+<text x="147" y="72" fill="#fde68a" font-size="9" font-style="italic" font-family="serif">φ</text>
+<text x="201" y="66" fill="#7dd3fc" font-size="8.5" font-family="serif">r_c</text>
+<circle cx="55" cy="96" r="3" fill="#60a5fa"></circle><text x="55" y="111" fill="#93c5fd" font-size="9" text-anchor="middle" font-family="serif">n</text>
+<circle cx="130" cy="96" r="3" fill="#a78bfa"></circle><text x="124" y="111" fill="#c4b5fd" font-size="9" text-anchor="middle" font-family="serif">c</text>
+<circle cx="190" cy="96" r="3" fill="#ffffff"></circle><text x="190" y="111" fill="#e8f3ff" font-size="9" text-anchor="middle" font-family="serif">o</text>
+<circle cx="276" cy="52" r="3.4" fill="#fbbf24"></circle><text x="283" y="49" fill="#fde68a" font-size="9" font-family="serif">a</text>
+<line x1="276" y1="52" x2="291.5" y2="47.3" stroke="#fb7185" stroke-width="2"></line>
+<path d="M291.5 47.3 L284.8 44.8 L286.5 50.9 Z" fill="#fb7185"></path>
+<text x="296" y="42" fill="#fecdd3" font-size="8.5" font-family="sans-serif">δα</text>
+<text x="24" y="30" fill="#7ea9ce" font-size="8.5" font-family="sans-serif">倾斜像片</text>
+</svg>
+<div class="table-wrap">
+<table class="center-table">
+<thead><tr><th>名称</th><th>定义</th><th>与主点距离</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><b>像主点 o</b></td><td>主光轴与像面交点</td><td>0</td><td>像平面坐标原点</td></tr>
+<tr><td><b>像底点 n</b></td><td>铅垂线 Sn 与像面交点</td><td>on = f tanα</td><td>地形起伏位移的辐射中心</td></tr>
+<tr><td><b>等角点 c</b></td><td>主光轴与铅垂线夹角平分线与像面交点</td><td>oc = f tan(α/2)</td><td>倾斜位移的辐射中心</td></tr>
+<tr><td><b>等比线</b></td><td>过 c 且垂直于主纵线的直线</td><td>—</td><td>倾斜零位移 / 等比例尺线</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">本页场景中光轴偏向 +X，故 n、c 位于主点 −X 一侧；量值关系仍为 on = 2·oc（小角近似）。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>方向偏差</h2><span class="hint">角度误差 ε</span></div>
+<svg class="diagram" viewbox="0 0 360 196" role="img" aria-label="倾斜像片上以等角点 c 为顶点、过 c 的直线和等比线上的连线均无方向偏差">
+<rect x="16" y="16" width="328" height="158" rx="6" fill="rgba(5,18,34,.55)" stroke="rgba(125,211,252,.4)"></rect>
+<line x1="16" y1="96" x2="344" y2="96" stroke="rgba(226,240,255,.28)" stroke-width="1" stroke-dasharray="5 5"></line>
+<line x1="130" y1="16" x2="130" y2="174" stroke="rgba(167,139,250,.8)" stroke-width="1.2" stroke-dasharray="4 4"></line>
+<line x1="55" y1="32" x2="208" y2="166" stroke="rgba(52,211,153,.7)" stroke-width="1.5"></line>
+<line x1="130" y1="96" x2="272" y2="48" stroke="rgba(56,189,248,.7)" stroke-width="1.3"></line>
+<line x1="130" y1="96" x2="245" y2="146" stroke="rgba(56,189,248,.55)" stroke-width="1.1"></line>
+<circle cx="130" cy="96" r="3.2" fill="#a78bfa"></circle><text x="123" y="112" fill="#c4b5fd" font-size="9" font-family="serif">c</text>
+<circle cx="272" cy="48" r="3" fill="#fbbf24"></circle><text x="280" y="45" fill="#fde68a" font-size="9" font-family="serif">a</text>
+<circle cx="245" cy="146" r="3" fill="#fbbf24"></circle><text x="253" y="150" fill="#fde68a" font-size="9" font-family="serif">b</text>
+<text x="136" y="28" fill="#c4b5fd" font-size="8.3" font-family="sans-serif">等比线</text>
+<text x="300" y="90" fill="#9fb8d6" font-size="8.3" font-family="sans-serif">主纵线</text>
+<text x="150" y="66" fill="#7dd3fc" font-size="8.3" font-family="sans-serif">以 c 为顶点的辐射线</text>
+<text x="176" y="128" fill="#6ee7b7" font-size="8.3" font-family="sans-serif">过 c 的直线</text>
+<text x="136" y="180" fill="#c4b5fd" font-size="8.3" font-family="sans-serif">等比线上的连线</text>
+<text x="140" y="88" fill="#fde68a" font-size="8.3" font-family="sans-serif">εα = 0</text>
+</svg>
+<div class="eq-box">
+<div class="eq-label">定义</div>
+<div class="eq sm">ε<sub>α</sub> <span class="op">=</span> 倾斜像片方向角 <span class="op">−</span> 水平像片方向角</div>
+<div class="eq xs" style="margin-top:4px">方向偏差是<b>角度</b>误差，不是位置位移；它描述从某点引出的方向线是否发生旋转。</div>
+</div>
+<div class="callout gold"><b>倾斜像片的三条零方向偏差线：</b>① 以等角点 c 为顶点的辐射线；② 过 c 的直线上任意两点的连线；③ 等比线上任意两点的连线。三者均有 ε<sub>α</sub>=0。</div>
+<div class="callout"><b>地形起伏：</b>同理，以像底点 n 为顶点的辐射线、过 n 的直线上任意两点的连线无方向偏差（ε<sub>h</sub>=0）。</div>
+<p class="note"><b>注意：</b>方向偏差为零不等于位移为零。以 c 为顶点的辐射线方向不变，但线上除 c 点外的像点仍有径向位移；反之，位移为零的等比线也正是无方向偏差线之一。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>两项同时存在</h2><span class="hint">向量叠加</span></div>
+<div class="eq-box">
+<div class="eq">δ<sub>总</sub> <span class="op">=</span> δ<sub>h</sub> <span class="op">+</span> δ<sub>α</sub>
+<span class="dim">（向量和）</span>
+</div>
+<div class="eq xs" style="margin-top:4px">一阶近似下两项可分别计算再按向量叠加；严密做法是把地面点 (X, Y, Z) 直接代入共线条件方程，得到实际像点，再与正射理想位置比较。两分量方向相反时，δ<sub>总</sub> 可能小于任一分量，不能把两个标量直接相加。</div>
+</div>
+<p class="note">倾斜像片上的地形起伏位移仍以<b>像底点 n</b> 为中心径向辐射，一阶近似为 δ<sub>h</sub> ≈ r<sub>n</sub>h/H（r<sub>n</sub> 自 n 量取）。本页为便于分解，先按等效水平像片计算地形分量，再随像片旋转到倾斜像面；数值自检用完整共线投影。</p>
+<div class="callout green"><b>正射纠正：</b>用像片外方位元素消除倾斜，用 DEM 消除地形起伏，才能由中心投影的航片生成统一比例尺的正射影像（DOM）。</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>比例尺的影响</h2><span class="hint">位置误差 vs 长度误差</span></div>
+<div class="eq-box">
+<div class="eq-label">基准比例尺</div>
+<div class="eq">1/m <span class="op">=</span>
+<span class="frac"><span class="num">f</span><span class="den">H</span></span>
+<span class="dim">，</span> m <span class="op">=</span>
+<span class="frac"><span class="num">H</span><span class="den">f</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">f 与 H 同单位；f 用 mm、H 用 m 时 m = 1000H/f。H=1500 m、f=150 mm 对应 1:10000。</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">地形起伏</div>
+<div class="eq sm">m<sub>h</sub> <span class="op">=</span> m(1 − h/H)
+<span class="dim">，</span>
+k<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">H</span><span class="den">H − h</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">高地形分母变小、比例尺变大；洼地分母变大、比例尺变小。位移的径向比例 δ<sub>h</sub>/r = h/H，比例尺分母的相对变化为 −h/H，两者同源。</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">像片倾斜（沿主纵线 / 垂直主纵线）</div>
+<div class="eq sm">k<sub>x</sub> <span class="op">=</span>
+<span class="frac"><span class="num">H D</span><span class="den">(X sinα + D cosα)<sup>2</sup></span></span>
+<span class="dim">，</span>
+k<sub>y</sub> <span class="op">=</span>
+<span class="frac"><span class="num">H</span><span class="den">X sinα + D cosα</span></span>
+</div>
+<div class="eq xs" style="margin-top:4px">D=H−h。等比线处 k<sub>x</sub>=k<sub>y</sub>=H/D=k<sub>h</sub>：倾斜不再改变比例尺，只剩地形起伏；地面取平 h=0 时 k=1。</div>
+</div>
+<div class="callout gold"><b>绝对比例尺与位移：</b>同一地面布局、同一航高下，m=H/f 越小（比例尺越大），像距 r 越大，δ<sub>h</sub>∝f、δ<sub>α</sub>∝f，像点位移的绝对值也越大。注意区分：k 是局部/基准的比例，与 f 无关；1:m 决定位移的绝对量级。</div>
+<div class="callout gold"><b>一句话：</b>像点位移是<b>位置</b>误差，比例尺变化是<b>长度</b>误差；两者都来自中心投影。等比线同时是倾斜位移的零线和倾斜比例尺的不变线。</div>
+</div>
+</section>
+<!-- ============ TAB: COMPARE ============ -->
+<section class="tab-panel" data-panel="compare" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《像点位移.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>规律对比</h2><span class="hint">两个中心 · 两种增长</span></div>
+<div class="table-wrap gold">
+<table class="compare-table">
+<thead><tr><th>项目</th><th>地形起伏 δ<sub>h</sub></th><th>像片倾斜 δ<sub>α</sub></th></tr></thead>
+<tbody>
+<tr><td>成因</td><td>地面点高于 / 低于基准面</td><td>像片法线与铅垂线不重合</td></tr>
+<tr><td>辐射中心</td><td><b>像底点 n</b></td><td><b>等角点 c</b></td></tr>
+<tr><td>公式</td><td>r<sub>n</sub> h / H</td><td>(r<sub>c</sub><sup>2</sup>/f) sinα sinφ</td></tr>
+<tr><td>随 r 增长</td><td><b>线性</b> ∝ r</td><td><b>平方</b> ∝ r<sup>2</sup></td></tr>
+<tr><td>零位移处</td><td>像底点 r=0</td><td>等比线 φ=0, 180°</td></tr>
+<tr><td>方向</td><td>h&gt;0 背离 n；h&lt;0 朝向 n</td><td>两侧反向，沿 c 辐射线</td></tr>
+<tr><td>随 H 变化</td><td>反比于 H</td><td>与 H 无直接关系</td></tr>
+<tr><td>对比例尺</td><td>高处变大、低处变小</td><td>等比线不变，两侧增减</td></tr>
+<tr><td>方向偏差</td><td>过 n 的辐射线 / 直线无偏差</td><td>过 c 的辐射线 / 直线、等比线连线无偏差</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">比例尺的公式、侧视棒量测与实时数值见“侧视”页；下方“比例尺随位置的变化”给出倾斜的 k<sub>t</sub>(X) 曲线。地形起伏也可写成地面投影差 Δ<sub>h</sub>=hR/(H−h)，再由 δ<sub>h</sub>=(f/H)Δ<sub>h</sub> 换算为像片位移。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>位移随像距的增长</h2><span class="hint" id="chartHint">当前参数</span></div>
+<div class="chart-card">
+<canvas id="compareChart" aria-label="地形起伏与像片倾斜位移随像距变化的曲线"></canvas>
+<div class="chart-legend">
+<span><i class="cl-line" style="background:#fb923c"></i> δ<sub>h</sub> ∝ r（线性）</span>
+<span><i class="cl-line" style="background:#38bdf8"></i> δ<sub>α</sub> ∝ r<sup>2</sup>（主纵线最大）</span>
+<span><i class="cl-line" style="background:#fbbf24"></i> 当前 δ<sub>h</sub> / δ<sub>α</sub></span>
+</div>
+<div class="chart-note" id="chartNote"></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>比例尺随位置的变化</h2><span class="hint" id="scaleChartHint">主纵线方向</span></div>
+<div class="chart-card">
+<canvas id="scaleChart" aria-label="局部比例尺因子随地面位置变化的曲线"></canvas>
+<div class="chart-legend">
+<span><i class="cl-line" style="background:#38bdf8"></i> 仅倾斜 k<sub>t</sub>（地面取平）</span>
+<span><i class="cl-line" style="background:#fb923c"></i> 仅起伏 k<sub>h</sub></span>
+<span><i class="cl-line" style="background:#fbbf24"></i> 当前综合点</span>
+</div>
+<div class="chart-note" id="scaleChartNote"></div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>数值自检</h2><span class="hint" id="verifyHint">公式 vs 严密投影</span></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>量</th><th>公式值</th><th>严密投影</th><th>相对差</th></tr></thead>
+<tbody>
+<tr><td>δ<sub>h</sub></td><td id="ckDhF">—</td><td id="ckDhE">—</td><td id="ckDhErr">—</td></tr>
+<tr><td>δ<sub>α</sub></td><td id="ckDaF">—</td><td id="ckDaE">—</td><td id="ckDaErr">—</td></tr>
+<tr><td>δ<sub>总</sub></td><td>—</td><td id="ckDtE">—</td><td>向量和</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout green" style="margin-top:8px" id="verifyCallout"><b>自检：</b>页面用共线投影逐点计算严密值，并与教材一阶公式比较；差值来自略去的高阶项，随 α 与 r/f 增大。下方实时列出差值，便于判断近似是否够用。</div>
+<p class="note">δ<sub>h</sub> 公式对水平像片是严密的；δ<sub>α</sub> 是平方律一阶近似，故与严密投影存在微小差异。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>典型算例</h2><span class="hint">随滑杆实时更新</span></div>
+<div class="mini-grid">
+<div class="mini"><div class="k">航高 H</div><div class="v" id="exH">1500 <small>m</small></div></div>
+<div class="mini"><div class="k">主距 f</div><div class="v" id="exF">150 <small>mm</small></div></div>
+<div class="mini"><div class="k">高差 h</div><div class="v" id="exh">120 <small>m</small></div></div>
+<div class="mini"><div class="k">倾角 α</div><div class="v" id="exA">6.0 <small>°</small></div></div>
+<div class="mini"><div class="k">δ<sub>h</sub></div><div class="v" id="exDh">—</div></div>
+<div class="mini"><div class="k">δ<sub>α</sub></div><div class="v" id="exDa">—</div></div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: CONCLUSION ============ -->
+<section class="tab-panel" data-panel="concl" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《像点位移.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>重要结论</h2><span class="hint">考试也用得上</span></div>
+<div class="callout gold" style="margin-bottom:8px"><b>一句话：</b>地形起伏看<b>像底点 n</b>，线性增长；像片倾斜看<b>等角点 c</b>，平方增长。</div>
+<div class="concl">
+<div class="concl-card" style="--c:#fb923c">
+<div class="no">01</div>
+<h3>地形起伏：像底点辐射，线性增长</h3>
+<p>δ<sub>h</sub> = r<sub>n</sub> h / H，沿<b>像底点 n</b> 的辐射线。高差为正，像点<b>背离</b> n；高差为负，像点<b>朝向</b> n。倾斜像片上仍以 n 为中心（一阶）。</p>
+<span class="inline">δ<sub>h</sub> ∝ r · h / H</span>
+</div>
+<div class="concl-card" style="--c:#38bdf8">
+<div class="no">02</div>
+<h3>像片倾斜：等角点辐射，平方增长</h3>
+<p>δ<sub>α</sub> = (r<sub>c</sub><sup>2</sup>/f) sinα sinφ，沿<b>等角点 c</b> 的辐射线。等比线上 φ=0，位移为零；主纵线 φ=90°，位移最大。</p>
+<span class="inline">δ<sub>α</sub> ∝ r<sup>2</sup> sinα / f</span>
+</div>
+<div class="concl-card" style="--c:#34d399">
+<div class="no">03</div>
+<h3>两个中心不要混</h3>
+<p>地形起伏以 n 为中心，倾斜以 c 为中心；水平像片上 n 与 o 重合，但倾斜像片上 on = f tanα，oc = f tan(α/2)，不能都用主点 o。</p>
+</div>
+<div class="concl-card" style="--c:#fbbf24">
+<div class="no">04</div>
+<h3>等比线是倾斜位移的零线</h3>
+<p>等比线过等角点 c、垂直于主纵线，其构像比例尺等于水平像片比例尺；线两侧位移方向相反，影像被“拉伸/压缩”。</p>
+<span class="inline">φ = 0°, 180° ⟹ δ<sub>α</sub> = 0</span>
+</div>
+<div class="concl-card" style="--c:#fb7185">
+<div class="no">05</div>
+<h3>量级不大，但不能忽略</h3>
+<p>航高 1500 m、f=150 mm、h=120 m、α=6°、r≈60 mm 时，δ<sub>h</sub>、δ<sub>α</sub> 均为毫米级；在大比例尺成图、精确量测中会直接超限。同一航高下比例尺越大（f 越大），像距 r 越大，位移绝对值也越大。</p>
+</div>
+<div class="concl-card" style="--c:#a78bfa">
+<div class="no">06</div>
+<h3>正射纠正的几何本质</h3>
+<p>倾斜改正把中心投影转成正射投影，DEM 改正消除地形起伏；两者都做完，才得到统一比例尺、点位正确的 DOM。</p>
+<span class="inline">中心投影 → 正射投影</span>
+</div>
+<div class="concl-card" style="--c:#fbbf24">
+<div class="no">07</div>
+<h3>位移与比例尺同源</h3>
+<p>地形起伏使像点沿 n 位移，同时使分母变为 m(1−h/H)：高处比例尺变大，洼地变小。地面投影差 Δ<sub>h</sub>=hR/(H−h) 与像点位移由 δ<sub>h</sub>=(f/H)Δ<sub>h</sub>=Δ<sub>h</sub>/m 联系。倾斜使等比线两侧比例尺一侧变大、一侧变小，等比线本身不变。</p>
+<span class="inline">δ<sub>h</sub>/r = h/H，m<sub>h</sub> = m(1−h/H)</span>
+</div>
+<div class="concl-card" style="--c:#34d399">
+<div class="no">08</div>
+<h3>方向偏差：辐射中心不变</h3>
+<p>倾斜像片上，以等角点 c 为顶点的辐射线、过 c 的直线、等比线上的连线均无方向偏差。地形起伏时，以像底点 n 为顶点的辐射线和过 n 的直线无方向偏差。</p>
+<span class="inline">ε<sub>α</sub> = 0（c 辐射 / 过 c / 等比线）</span>
+</div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>公式速查</h2><span class="hint">本页约定</span></div>
+<div class="eq-box">
+<div class="eq-label">地形起伏（水平像片，严密）</div>
+<div class="eq">δ<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">r<sub>n</sub> h</span><span class="den">H</span></span>
+<span class="dim">，</span> r<sub>n</sub> 自像底点 n 起算
+</div>
+<div class="eq sm" style="margin-top:4px">Δ<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">h</span><span class="den">H − h</span></span>
+R
+<span class="dim">，</span>
+δ<sub>h</sub> <span class="op">=</span>
+<span class="frac"><span class="num">f</span><span class="den">H</span></span>
+Δ<sub>h</sub>
+</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">像片倾斜（一阶近似）</div>
+<div class="eq">δ<sub>α</sub> <span class="op">=</span>
+<span class="frac"><span class="num">r<sub>c</sub><sup>2</sup></span><span class="den">f</span></span>
+sin α sin φ
+<span class="dim">，</span> r<sub>c</sub> 自等角点 c 起算
+</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">综合（向量）</div>
+<div class="eq">δ<sub>总</sub> <span class="op">=</span> δ<sub>h</sub> <span class="op">+</span> δ<sub>α</sub>
+</div>
+</div>
+<div class="eq-box">
+<div class="eq-label">比例尺</div>
+<div class="eq sm">1/m <span class="op">=</span>
+<span class="frac"><span class="num">f</span><span class="den">H</span></span>
+<span class="dim">，</span> m<sub>h</sub> <span class="op">=</span> m(1 − h/H)
+</div>
+</div>
+</div>
+<div class="section">
+<div class="section-head"><h2>易错点</h2></div>
+<div class="concl">
+<div class="concl-card" style="--c:#fb7185">
+<div class="no">!</div>
+<h3>r 从哪个点量？</h3>
+<p>地形起伏用<b>像底点 n</b>；倾斜用<b>等角点 c</b>。水平像片上 n 与 o 重合，容易养成“都用主点”的错误习惯。</p>
+</div>
+<div class="concl-card" style="--c:#fbbf24">
+<div class="no">!</div>
+<h3>φ 从哪条线量？</h3>
+<p>φ 是 c–a 与<b>等比线</b>的夹角，不是与主纵线的夹角。φ=0 在等比线上，δ<sub>α</sub>=0；φ=90° 在主纵线上，δ<sub>α</sub> 最大。</p>
+</div>
+<div class="concl-card" style="--c:#38bdf8">
+<div class="no">!</div>
+<h3>单位与符号</h3>
+<p>H、h 用同一长度单位；f 常用 mm，r 也用 mm。α 代入 sin 时用角度或弧度均可，但写成级数近似时必须用弧度。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ============ TAB: SOURCES ============ -->
+<section class="tab-panel" data-panel="sources" role="tabpanel" hidden>
+<p style="color:#9db5cd;font-size:12px;line-height:1.65;margin:5px 0 12px">本栏公式与示例来自《像点位移.html》 · 演示数值供交互观察</p><div class="section">
+<div class="section-head"><h2>页面内自检怎么做</h2><span class="hint">数值验证</span></div>
+<div class="callout green">
+<b>严密投影：</b>对每个地面点 (X, Y, Z)，用倾角 α 的共线投影求出实际像点 A；把“同一平面位置、基准面 Z=0”的点投影到等效水平像片，再绕等比线旋转到倾斜像面，得到理想位置 O。<br><br>
+<b>公式对照：</b>δ<sub>h</sub> 与 r<sub>n</sub>h/H 比较；δ<sub>α</sub> 与 (r<sub>c</sub>²/f) sinα sinφ 比较。δ<sub>h</sub> 对水平像片应严格相等；δ<sub>α</sub> 的差异来自一阶近似，随 α 增大而增大。<br><br>
+<b>比例尺对照：</b>侧视剖面用两根短棒量出地面长度 L 与像片长度 l，得到 k<sub>棒</sub>；再与解析式 k=HD/(X sinα+D cosα)² 比较。两者由同一投影计算，差值只作为绘制/取整检查。<br><br>
+<b>投影差对照：</b>地形分量同时用地面投影差 Δ<sub>h</sub>=hR/(H−h) 和像点位移 δ<sub>h</sub>=(f/H)Δ<sub>h</sub> 核对；后者应与 r<sub>n</sub>h/H 的数值一致。
+</div>
+<p class="note" id="sourceCheckLine">当前参数：δ<sub>h</sub> 误差 0.000%，δ<sub>α</sub> 误差 0.000%。</p>
+</div>
+<div class="section">
+<div class="section-head"><h2>约定与范围</h2></div>
+<p class="note">
+1. 本页取右手系：X 向东、Y 向北、Z 向上；光轴在 XZ 平面内倾斜，倾角 α 偏向 +X。<br>
+2. 场景中的焦距、航高比例为示意放大，便于观察；右侧数值按真实航高 H、主距 f、高差 h、倾角 α 计算，像幅按 23 cm × 23 cm 折算。<br>
+3. 地形模型为解析高斯山丘/洼地，仅用于演示位移方向与量级，不代表真实 DEM。<br>
+4. δ<sub>α</sub> 采用教材通用的一阶近似；它与严密投影的差异随 α、r/f 增大，本页在“对比 → 数值自检”中实时给出差值。<br>
+5. 比例尺分母 m 为无量纲数：H 用 m、f 用 mm 时 m=1000H/f；局部比例尺沿主纵线方向量取，倾斜像片横向比例尺会另有差异。
+</p>
+</div>
+</section>
+</div>
+</aside>
+</div>
+<script>(()=>{"use strict";const d=(e,n=document)=>n.querySelector(e),Tt=(e,n=document)=>Array.from(n.querySelectorAll(e)),nt=Math.PI/180,B=(e,n,o)=>e<n?n:e>o?o:e,mt=(e,n,o)=>e+(n-e)*o,m=(e,n=2)=>Number.isFinite(e)?e.toFixed(n):"—",Nt=e=>Number.isFinite(e)?Math.abs(e)>=1e3?Math.round(e).toLocaleString("en-US"):e.toFixed(1):"—",qt=e=>e<-1e-9?"−":e>1e-9?"+":"0",Et=20,P=6.4,G=13,Be=22,ge=[6,-3],Te=[-5,4],we=16,Yt={A:{id:"A",name:"山顶 A",x:6,y:-3,kind:"hill"},B:{id:"B",name:"洼地 B",x:-5,y:4,kind:"pit"},C:{id:"C",name:"平地 C",x:8.5,y:6.5,kind:"flat"}},a={mode:"relief",point:"A",H:1500,f:150,h:120,alpha:6,phase:.38,playing:!0,speed:1,manual:!1,hNow:0,aNow:0,showGrid:!0,showLabels:!0,showRays:!0,showAux:!0,exag:3},lt=(e,n)=>[e[0]+n[0],e[1]+n[1],e[2]+n[2]],jt=(e,n)=>[e[0]-n[0],e[1]-n[1],e[2]-n[2]],ft=(e,n)=>[e[0]*n,e[1]*n,e[2]*n],Bt=(e,n)=>e[0]*n[0]+e[1]*n[1]+e[2]*n[2],Me=(e,n)=>[e[1]*n[2]-e[2]*n[1],e[2]*n[0]-e[0]*n[2],e[0]*n[1]-e[1]*n[0]],de=e=>Math.hypot(e[0],e[1],e[2]),ke=e=>{const n=de(e)||1;return[e[0]/n,e[1]/n,e[2]/n]},xe=(e,n,o)=>[mt(e[0],n[0],o),mt(e[1],n[1],o),mt(e[2],n[2],o)];function Gt(e,n,o){const r=e-ge[0],s=n-ge[1],t=e-Te[0],h=n-Te[1],u=o*Math.exp(-(r*r+s*s)/(2*2.05*2.05)),c=-.55*o*Math.exp(-(t*t+h*h)/(2*1.75*1.75));return u+c}function wt(e){return e==="A"?a.hNow:e==="B"?-.55*a.hNow:0}function Re(e){return .5-.5*Math.cos(e*Math.PI*2)}function Oe(){const e=Re(a.phase);return{h:a.mode==="tilt"?0:a.h*e,a:a.mode==="relief"?0:a.alpha*e}}function Rt(e=!1,n=.016){const o=Oe();if(e)a.hNow=o.h,a.aNow=o.a;else{const r=1-Math.exp(-n*11);a.hNow=mt(a.hNow,o.h,r),a.aNow=mt(a.aNow,o.a,r),Math.abs(a.hNow-o.h)<1e-4&&(a.hNow=o.h),Math.abs(a.aNow-o.a)<1e-4&&(a.aNow=o.a)}return o}function We(){return 6+(a.f-80)/220*4}function Vt(){const e=a.hNow*Et/Math.max(a.H,1),n=a.aNow*nt,o=We(),r=[0,0,Et],s=[Math.sin(n),0,-Math.cos(n)],t=[Math.cos(n),0,Math.sin(n)],h=[0,1,0],u=lt(r,ft(s,o)),c=2*o*Math.tan(n/2);function i(T){const M=jt(T,r),H=Bt(M,s);return H<=.05?null:{x:o*Bt(M,t)/H,y:o*Bt(M,h)/H}}function b(T){const M=Et-T[2];return M<=.05?null:{x:o*T[0]/M,y:o*T[1]/M}}function y(T){return{x:T.x-c,y:T.y}}function S(T,M=0,H=0){return lt(u,lt(ft(t,T.x+M),ft(h,T.y+H)))}const w={};for(const T of Object.keys(Yt)){const M=Yt[T],H=Gt(M.x,M.y,e),F=[M.x,M.y,H],L=[M.x,M.y,0],C=i(F),R=y(b(F)),X=y(b(L)),z=i(L);w[T]={...M,z:H,P:F,P0:L,A:C,T:R,O:X,R:z,wA:C?S(C):null,wT:R?S(R):null,wO:X?S(X):null,wR:z?S(z):null,wP:F,wP0:L}}const x=[S({x:-P,y:-P}),S({x:P,y:-P}),S({x:P,y:P}),S({x:-P,y:P})],v=-o*Math.tan(n),A=-o*Math.tan(n/2);return{hScene:e,a:n,aDeg:a.aNow,fS:o,S:r,axis:s,ex:t,ey:h,center:u,shift:c,corners:x,pts:w,proj:i,projVert:b,mapVert:y,toWorld:S,xN:v,xC:A,o:{x:0,y:0},n:{x:v,y:0},c:{x:A,y:0},wO:S({x:0,y:0}),wN:S({x:v,y:0}),wC:S({x:A,y:0})}}function Ut(e,n,o){const r=a.H,s=a.f,t=o*nt,h=r/Et,u=e.x*h,c=e.y*h,i=r-n,b=s*u/i,y=s*c/i,S=s*u/r,w=s*c/r,x=Math.sin(t),v=Math.cos(t),A=u*x+i*v,T=s*(u*v-i*x)/A,M=s*c/A,H=2*s*Math.tan(t/2),F=b-H,L=y,C=S-H,R=w,X=-s*Math.tan(t/2),z=-s*Math.tan(t),f=Math.hypot(b,y),p=f*n/r,O=Math.abs(p),N=Math.hypot(b-S,y-w),q=Math.hypot(u,c),D=n*q/(r-n),J=s*D/r,yt=Math.hypot(T-X,M),ct=yt>1e-9?Math.abs(T-X)/yt:0,I=Math.atan2(Math.abs(T-X),Math.abs(M))/nt,Q=yt*yt/s*Math.sin(t)*ct,_=(T-F)*(T-X)+(M-L)*M<0?-Q:Q,ht=Math.hypot(T-F,M-L),ut=Math.hypot(T-C,M-R),Ct=(F-C)*(b-0)+(L-R)*(y-0)<0,bt=(T-F)*(T-X)+(M-L)*M<0,tt=N>1e-8?Math.abs(O-N)/N*100:0,_t=ht>1e-8?Math.abs(Q-ht)/ht*100:0,pt=u*x+i*v,st=r*1e3/s,et=r*i/(pt*pt),te=r/pt,Ft=st/et,Zt=(et-1)*100,ee=r/i,At=r*r/((u*x+r*v)*(u*x+r*v));return{X:u,Y:c,H:r,f:s,a:t,D:i,xv:b,yv:y,xv0:S,yv0:w,xt:T,yt:M,Tx:F,Ty:L,Ox:C,Oy:R,xc:X,xn:z,rn:f,dhSigned:p,dhMag:O,dhExact:N,rc:yt,phi:I,sinPhi:ct,daMag:Q,daSigned:_,daExact:ht,dtExact:ut,dhErr:tt,daErr:_t,reliefToward:Ct,tiltToward:bt,Rground:q,deltaGround:D,deltaImageGround:J,dX:pt,mNominal:st,mLocal:Ft,kX:et,kY:te,scalePct:Zt,kRelief:ee,kTilt:At}}const ot=d("#stage"),l=ot.getContext("2d",{alpha:!1}),Fe=d("#panel");let Ot=0,Mt=0,Jt=1,Wt={x:0,y:0,w:0,h:0},ne=0,oe=0,ue=1;const Ie=42*nt,$={yaw:-124*nt,pitch:24*nt,dist:48,tYaw:-124*nt,tPitch:24*nt,tDist:48,target:[0,0,9.2],tTarget:[0,0,9.2]},Xe=()=>window.innerWidth<=920;function ve(){Ot=window.innerWidth,Mt=window.innerHeight,Jt=Math.min(window.devicePixelRatio||1,2),ot.width=Math.round(Ot*Jt),ot.height=Math.round(Mt*Jt),ot.style.width=Ot+"px",ot.style.height=Mt+"px",l.setTransform(Jt,0,0,Jt,0,0);const e=Fe.getBoundingClientRect(),n=Xe();n?Wt={x:0,y:0,w:Ot,h:Math.max(250,e.top-8)}:Wt={x:0,y:0,w:Math.max(380,e.left-14),h:Mt};const o=n?0:B((700-Wt.w)*.5,0,85);ne=Wt.x+Wt.w*.5+o,oe=Wt.y+Wt.h/2+(n?2:10),ue=Wt.h*.5/Math.tan(Ie/2),ye(),se(),le(),ie()}function Se(){const e=Math.cos($.pitch),n=Math.sin($.pitch),o=Math.cos($.yaw),r=Math.sin($.yaw),s=[$.target[0]+$.dist*e*o,$.target[1]+$.dist*e*r,$.target[2]+$.dist*n],t=ke(jt($.target,s));let h=Me(t,[0,0,1]);de(h)<1e-5&&(h=[-Math.sin($.yaw),Math.cos($.yaw),0]),h=ke(h);const u=Me(h,t);return{eye:s,forward:t,right:h,up:u}}let kt=Se();function vt(e){const n=jt(e,kt.eye),o=Bt(n,kt.forward);return o<.06?null:{x:ne+ue*Bt(n,kt.right)/o,y:oe-ue*Bt(n,kt.up)/o,z:o}}function be(e,n){const o=jt(e,kt.eye),r=jt(n,kt.eye),s=Bt(o,kt.forward),t=Bt(r,kt.forward);if(s<.08&&t<.08)return null;let h=e,u=n;return s<.08&&(h=xe(e,n,(.08-s)/(t-s))),t<.08&&(u=xe(n,e,(.08-t)/(s-t))),[vt(h),vt(u)]}const dt='"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif',U='"Cambria Math","STIX Two Math","Times New Roman",serif';function sn(e,n,o,r,s={}){const{size:t=12,weight:h=600,align:u="center",baseline:c="middle",halo:i=!0,font:b=dt,alpha:y=1}=s;l.save(),l.globalAlpha=y,l.font=`${h} ${t}px ${b}`,l.textAlign=u,l.textBaseline=c,i&&(l.lineWidth=Math.max(3,t*.36),l.strokeStyle="rgba(3,8,16,.92)",l.lineJoin="round",l.strokeText(e,n,o)),l.fillStyle=r,l.fillText(e,n,o),l.restore()}function qe(e,n,o,r,s){l.beginPath(),l.moveTo(e+s,n),l.lineTo(e+o-s,n),l.quadraticCurveTo(e+o,n,e+o,n+s),l.lineTo(e+o,n+r-s),l.quadraticCurveTo(e+o,n+r,e+o-s,n+r),l.lineTo(e+s,n+r),l.quadraticCurveTo(e,n+r,e,n+r-s),l.lineTo(e,n+s),l.quadraticCurveTo(e,n,e+s,n),l.closePath()}function Z(e,n,o,r,s={}){const t=s.size||10,h=s.weight||600,u=s.font||dt,c=s.alpha==null?1:s.alpha,i=s.stroke||null;l.save(),l.globalAlpha=c,l.font=`${h} ${t}px ${u}`;const b=l.measureText(e).width,y=6,S=3.2,w=b+y*2,x=t+S*2,v=n-y,A=o-x/2;qe(v,A,w,x,4),l.fillStyle="rgba(3,9,18,.78)",l.fill(),i&&(l.strokeStyle=i,l.lineWidth=1,l.stroke()),l.fillStyle=r,l.textAlign="left",l.textBaseline="middle",l.fillText(e,n,o+.5),l.restore()}function K(e,n,o,r=1,s=null,t=1){const h=be(e,n);!h||!h[0]||!h[1]||(l.save(),l.globalAlpha=t,l.strokeStyle=o,l.lineWidth=r,l.lineCap="round",s&&l.setLineDash(s),l.beginPath(),l.moveTo(h[0].x,h[0].y),l.lineTo(h[1].x,h[1].y),l.stroke(),l.restore())}function ae(e,n,o,r=1,s=1){const t=e.map(vt);if(!t.some(h=>!h)){l.save(),l.globalAlpha=s,l.beginPath(),l.moveTo(t[0].x,t[0].y);for(let h=1;h<t.length;h++)l.lineTo(t[h].x,t[h].y);l.closePath(),n&&(l.fillStyle=n,l.fill()),o&&(l.strokeStyle=o,l.lineWidth=r,l.stroke()),l.restore()}}function St(e,n,o=3,r=!0,s=!1){const t=vt(e);t&&(l.save(),r&&(l.beginPath(),l.arc(t.x,t.y,o,0,Math.PI*2),l.fillStyle=n,l.shadowColor=n,l.shadowBlur=8,l.fill()),s&&(l.beginPath(),l.arc(t.x,t.y,o+3,0,Math.PI*2),l.strokeStyle=n,l.lineWidth=1.2,l.globalAlpha=.65,l.stroke()),l.restore())}function $e(e,n,o=4.5){const r=vt(e);r&&(l.save(),l.translate(r.x,r.y),l.rotate(Math.PI/4),l.beginPath(),l.rect(-o*.72,-o*.72,o*1.44,o*1.44),l.fillStyle=n,l.shadowColor=n,l.shadowBlur=9,l.fill(),l.restore())}function Pe(e,n,o=4){const r=vt(e);r&&(l.save(),l.strokeStyle=n,l.lineWidth=1.5,l.beginPath(),l.moveTo(r.x-o,r.y),l.lineTo(r.x+o,r.y),l.moveTo(r.x,r.y-o),l.lineTo(r.x,r.y+o),l.stroke(),l.restore())}function me(e,n,o,r=2,s=null,t=1){const h=be(e,n);if(!h||!h[0]||!h[1])return;const[u,c]=h,i=c.x-u.x,b=c.y-u.y,y=Math.hypot(i,b);if(y<.6)return;l.save(),l.globalAlpha=t,l.strokeStyle=o,l.fillStyle=o,l.lineWidth=r,l.lineCap="round",s&&l.setLineDash(s),l.beginPath(),l.moveTo(u.x,u.y),l.lineTo(c.x,c.y),l.stroke(),l.setLineDash([]);const S=i/y,w=b/y,x=B(y*.28,4.5,11);l.beginPath(),l.moveTo(c.x,c.y),l.lineTo(c.x-S*x-w*x*.48,c.y-w*x+S*x*.48),l.lineTo(c.x-S*x+w*x*.48,c.y-w*x-S*x*.48),l.closePath(),l.fill(),l.restore()}function ln(e,n,o,r,s=1){const t=be(e,n);if(!t||!t[0]||!t[1])return;const[h,u]=t,c=(h.x+u.x)/2,i=(h.y+u.y)/2,b=u.x-h.x,y=u.y-h.y,S=Math.hypot(b,y)||1,w=-y/S*11,x=b/S*11;Z(o,c+w,i+x,r,{size:9,alpha:s})}function Ye(){l.fillStyle="#040912",l.fillRect(0,0,Ot,Mt);const e=l.createRadialGradient(ne,oe*.85,40,ne,oe,Math.max(Ot,Mt)*.72);e.addColorStop(0,"rgba(16,38,66,.30)"),e.addColorStop(.55,"rgba(6,16,30,.10)"),e.addColorStop(1,"rgba(2,6,13,0)"),l.fillStyle=e,l.fillRect(0,0,Ot,Mt);const n=l.createLinearGradient(0,Mt*.18,0,Mt*.9);n.addColorStop(0,"rgba(56,189,248,.035)"),n.addColorStop(1,"rgba(56,189,248,0)"),l.fillStyle=n,l.fillRect(0,0,Ot,Mt)}function Ge(e,n){if(e>=0){const r=B(e/Math.max(n*.92,.35),0,1),s=198-158*r,t=50+16*r,h=17+24*r;return`hsla(${s},${t}%,${h}%,.78)`}const o=B(-e/Math.max(n*.5,.3),0,1);return`hsla(${208-8*o},${56+8*o}%,${15+8*o}%,.72)`}function _e(e){if(a.showGrid){l.save(),l.lineWidth=1;for(let t=-G;t<=G+.01;t+=2)K([t,-G,0],[t,G,0],"rgba(120,170,220,.10)",1),K([-G,t,0],[G,t,0],"rgba(120,170,220,.10)",1);l.restore()}const n=Be,o=G*2/n,r=[];for(let t=0;t<n;t++){const h=-G+t*o,u=h+o;for(let c=0;c<n;c++){const i=-G+c*o,b=i+o,y=Gt(h,i,e.hScene),S=Gt(u,i,e.hScene),w=Gt(u,b,e.hScene),x=Gt(h,b,e.hScene),v=[[h,i,y],[u,i,S],[u,b,w],[h,b,x]],A=(h+u)/2,T=(i+b)/2,M=(y+S+w+x)/4,H=de(jt([A,T,M],kt.eye));r.push({pts:v,depth:H,mz:M})}}r.sort((t,h)=>h.depth-t.depth);for(const t of r){const h=Ge(t.mz,e.hScene);ae(t.pts,h,"rgba(170,215,255,.075)",.7,1)}const s=[[-G,-G,0],[G,-G,0],[G,G,0],[-G,G,0]];for(let t=0;t<4;t++)K(s[t],s[(t+1)%4],"rgba(120,190,255,.24)",1.2);a.showLabels&&(Z("基准面 Z = 0",...at([G-1.4,-G+.6,0],0,0),"#7ea9ce",{size:9,alpha:.8}),Z("地面格网",...at([-G+1.6,G-.7,0],0,0),"#5d7f9f",{size:8.5,alpha:.6}))}function at(e,n=0,o=0){const r=vt(e);return r?[r.x+n,r.y+o]:[-9999,-9999]}function Ke(e){if(ae(e.corners,"rgba(5,18,34,.58)","rgba(56,189,248,.55)",1.4,1),ae(e.corners,null,"rgba(125,211,252,.16)",5,1),a.showGrid)for(let o=1;o<8;o++){const r=-P+2*P*o/8;K(e.toWorld({x:r,y:-P}),e.toWorld({x:r,y:P}),"rgba(125,211,252,.10)",1),K(e.toWorld({x:-P,y:r}),e.toWorld({x:P,y:r}),"rgba(125,211,252,.10)",1)}K(e.toWorld({x:-P,y:0}),e.toWorld({x:P,y:0}),"rgba(226,240,255,.34)",1,[5,5]),a.showAux&&(K(e.toWorld({x:e.xC,y:-P}),e.toWorld({x:e.xC,y:P}),"rgba(167,139,250,.62)",1.2,[4,4]),K(e.toWorld({x:e.xN,y:-P*.22}),e.toWorld({x:e.xN,y:P*.22}),"rgba(96,165,250,.38)",1,[3,4]));for(const[n,o]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const r=n*P,s=o*P;K(e.toWorld({x:r,y:s}),e.toWorld({x:r-n*.55,y:s}),"rgba(125,211,252,.65)",1.6),K(e.toWorld({x:r,y:s}),e.toWorld({x:r,y:s-o*.55}),"rgba(125,211,252,.65)",1.6)}if(a.showAux){if(e.aDeg<1.2){if(St(e.wO,"#ffffff",2.6,!0,!0),a.showLabels){const[n,o]=at(e.wO,-18,-30);Z("o = n = c",n,o,"#dbeafe",{size:8.3,alpha:.78})}}else if(St(e.wO,"#ffffff",2.6,!0),St(e.wN,"#60a5fa",2.4,!0),St(e.wC,"#a78bfa",2.4,!0),a.showLabels){let[n,o]=at(e.wO,8,-13);Z("o",n,o,"#e8f3ff",{size:10,font:U}),[n,o]=at(e.wN,-8,13),Z("n",n,o,"#93c5fd",{size:10,font:U}),[n,o]=at(e.wC,4,15),Z("c",n,o,"#c4b5fd",{size:10,font:U})}}if(a.showLabels){const[n,o]=at(e.toWorld({x:-P+.2,y:P-.15}),-3,-12),r=e.aDeg<.12?"水平像片":`倾斜像片  α = ${m(e.aDeg,1)}°`;Z(r,n,o,e.aDeg<.12?"#a5e3ff":"#fde68a",{size:9.5,alpha:.95})}}function je(e){const n=lt(e.S,ft(e.axis,1.75)),o=lt(n,lt(ft(e.ex,.72),ft(e.ey,.72))),r=lt(n,lt(ft(e.ex,-.72),ft(e.ey,.72))),s=lt(n,lt(ft(e.ex,-.72),ft(e.ey,-.72))),t=lt(n,lt(ft(e.ex,.72),ft(e.ey,-.72)));ae([o,r,s,t],"rgba(251,191,36,.09)","rgba(251,191,36,.55)",1.2,1);for(const h of[o,r,s,t])K(e.S,h,"rgba(251,191,36,.28)",1);if(St(e.S,"#fbbf24",5.2,!0,!0),a.showLabels){const[h,u]=at(e.S,12,-14);Z("S 摄影中心",h,u,"#fde68a",{size:9.5})}if(K(e.S,[0,0,0],"rgba(52,211,153,.32)",1,[4,5]),St([0,0,0],"#34d399",2.4,!0),a.showLabels){const[h,u]=at(xe(e.S,[0,0,0],.52),10,0);Z(`H = ${a.H} m`,h,u,"#8fb4d8",{size:9})}if(e.a>.004){const u=[];for(let i=0;i<=18;i++){const b=e.a*i/18;u.push(lt(e.S,[2.5*Math.sin(b),0,-2.5*Math.cos(b)]))}for(let i=0;i<u.length-1;i++)K(u[i],u[i+1],"rgba(251,191,36,.75)",1.3);const c=lt(e.S,[2.5*1.18*Math.sin(e.a/2),0,-2.5*1.18*Math.cos(e.a/2)]);if(a.showLabels){const[i,b]=at(c,5,-7);Z(`α = ${m(e.aDeg,1)}°`,i,b,"#fde68a",{size:9.5})}}}function Ve(e){if(!a.showRays)return;const n=e.pts[a.point];!n||!n.A||!n.O||(K(n.P,e.S,"rgba(56,189,248,.42)",1.1),K(e.S,n.wA,"rgba(125,211,252,.85)",1.4),K(n.P0,e.S,"rgba(52,211,153,.24)",1,[4,5]),n.wR&&(K(e.S,n.wR,"rgba(52,211,153,.55)",1.1,[4,5]),St(n.wR,"#34d399",1.6,!1,!0)),K(n.P,n.P0,"rgba(251,191,36,.5)",1,[3,4]),St(n.P0,"#34d399",2.2,!0))}function Ue(e){for(const c of Object.keys(e.pts)){if(c===a.point)continue;const i=e.pts[c];if(St(i.P,c==="B"?"#38bdf8":"#a78bfa",2.3,!0,!1),a.showLabels){const[b,y]=at(i.P,8,-10);Z(c,b,y,c==="B"?"#7dd3fc":"#c4b5fd",{size:9,alpha:.7,font:U})}}const n=e.pts[a.point];if(!n||!n.A)return;const o=wt(n.id);if($e(n.P,"#fbbf24",5.2),a.showLabels){const[c,i]=at(n.P,14,-15);if(Z(`${n.name}`,c,i,"#fde68a",{size:9.5}),Math.abs(o)>.5){const[b,y]=at(n.P,17,o<0?13:8);Z(`h = ${qt(o)}${m(Math.abs(o),0)} m`,b,y,"#fcd34d",{size:8.8,alpha:.9})}}$e(n.wA,"#fbbf24",4.4),Pe(n.wO,"#34d399",4.6),St(n.wO,"#34d399",1.8,!0);const r=Math.hypot(n.A.x-n.T.x,n.A.y-n.T.y),s=Math.hypot(n.T.x-n.O.x,n.T.y-n.O.y);r>.008&&s>.008&&a.showAux&&Pe(n.wT,"#a78bfa",3.2),s>.008&&me(n.wO,n.wT,"#fb923c",2.2),r>.008&&me(n.wT,n.wA,"#38bdf8",2.2),s>.015&&r>.015&&me(n.wO,n.wA,"#fb7185",1.6,[5,4],.9);const t=vt(n.wA),h=vt(n.wO);let u=!1;if(t&&h){const c=Math.hypot(t.x-h.x,t.y-h.y);if(u=c<26,c<26){const i=(t.x+h.x)/2,b=(t.y+h.y)/2,y=i+62,S=b-48;l.save(),l.strokeStyle="rgba(251,191,36,.38)",l.lineWidth=1,l.setLineDash([2,3]),l.beginPath(),l.arc(i,b,17,0,Math.PI*2),l.stroke(),l.beginPath(),l.moveTo(i+11,b-11),l.lineTo(y-10,S+7),l.stroke(),l.restore();const w=Ut(n,o,a.aNow);Z(`δ总 = ${m(w.dtExact,2)} mm`,y,S,"#fecdd3",{size:8.8,alpha:.95,stroke:"rgba(251,113,133,.25)"})}}if(a.showLabels&&!u){let[c,i]=at(n.wO,20,18);Z("O 理想",c,i,"#6ee7b7",{size:8.6}),[c,i]=at(n.wA,-38,-22),Z("A 实际",c,i,"#fde68a",{size:8.6})}}function Ze(){kt=Se(),Ye();const e=Vt();return _e(e),je(e),Ke(e),Ve(e),Ue(e),e}function ye(){const e=d("#photoCanvas");if(!e)return;const n=e.getBoundingClientRect();if(n.width<20||n.height<20)return;const o=Math.min(window.devicePixelRatio||1,2),r=Math.round(n.width*o),s=Math.round(n.height*o);(e.width!==r||e.height!==s)&&(e.width=r,e.height=s);const t=e.getContext("2d");t.setTransform(o,0,0,o,0,0);const h=n.width,u=n.height;t.clearRect(0,0,h,u);const c=t.createLinearGradient(0,0,h,u);c.addColorStop(0,"rgba(8,20,38,.85)"),c.addColorStop(1,"rgba(4,11,22,.92)"),t.fillStyle=c,t.fillRect(0,0,h,u);const b=Math.min(h,u)-20*2,y=b/(2*P),S=h/2,w=u/2,x=f=>S+f*y,v=f=>w-f*y;t.save(),t.shadowColor="rgba(56,189,248,.18)",t.shadowBlur=18,t.fillStyle="rgba(6,17,32,.92)",t.fillRect(x(-P),v(P),b,b),t.restore(),t.strokeStyle="rgba(125,211,252,.55)",t.lineWidth=1.2,t.strokeRect(x(-P),v(P),b,b),t.strokeStyle="rgba(125,211,252,.08)",t.lineWidth=1;for(let f=1;f<8;f++){const p=-P+2*P*f/8;t.beginPath(),t.moveTo(x(p),v(-P)),t.lineTo(x(p),v(P)),t.stroke(),t.beginPath(),t.moveTo(x(-P),v(p)),t.lineTo(x(P),v(p)),t.stroke()}const A=Vt(),T=A.pts[a.point];if(!T||!T.A)return;const M=A.xC;if(t.strokeStyle="rgba(226,240,255,.35)",t.setLineDash([5,5]),t.lineWidth=1,t.beginPath(),t.moveTo(x(-P),v(0)),t.lineTo(x(P),v(0)),t.stroke(),t.strokeStyle="rgba(167,139,250,.62)",t.beginPath(),t.moveTo(x(M),v(-P)),t.lineTo(x(M),v(P)),t.stroke(),t.setLineDash([]),a.mode==="relief"){const f=Math.hypot(T.A.x,T.A.y);t.strokeStyle="rgba(251,146,60,.28)",t.setLineDash([3,4]),t.beginPath(),t.arc(x(0),v(0),f*y,0,Math.PI*2),t.stroke(),t.setLineDash([]),t.strokeStyle="rgba(251,146,60,.4)",t.beginPath(),t.moveTo(x(0),v(0)),t.lineTo(x(T.A.x),v(T.A.y)),t.stroke()}else if(a.mode==="tilt"){const f=Math.hypot(T.A.x-M,T.A.y);t.strokeStyle="rgba(56,189,248,.28)",t.setLineDash([3,4]),t.beginPath(),t.arc(x(M),v(0),f*y,0,Math.PI*2),t.stroke(),t.setLineDash([]),t.strokeStyle="rgba(56,189,248,.42)",t.beginPath(),t.moveTo(x(M),v(0)),t.lineTo(x(T.A.x),v(T.A.y)),t.stroke()}else a.showAux&&(t.strokeStyle="rgba(96,165,250,.22)",t.setLineDash([3,4]),t.beginPath(),t.moveTo(x(A.xN),v(0)),t.lineTo(x(T.A.x),v(T.A.y)),t.stroke(),t.beginPath(),t.moveTo(x(M),v(0)),t.lineTo(x(T.A.x),v(T.A.y)),t.stroke(),t.setLineDash([]));function H(f,p,O,N,q,D){t.beginPath(),t.arc(x(f),v(p),2.6,0,Math.PI*2),t.fillStyle=O,t.fill(),t.font=`600 9px ${U}`,t.fillStyle=O,t.textAlign="center",t.fillText(N,x(f)+q,v(p)+D)}A.aDeg<1.2?(H(0,0,"#ffffff","o",0,-9),t.font=`600 8.5px ${U}`,t.textAlign="center",t.fillStyle="#60a5fa",t.fillText("n",x(0)-13,v(0)+11),t.fillStyle="#a78bfa",t.fillText("c",x(0)+13,v(0)+11)):(H(0,0,"#ffffff","o",0,-8),Math.abs(A.xN)*y>6&&H(A.xN,0,"#60a5fa","n",0,11),Math.abs(M)*y>6&&H(M,0,"#a78bfa","c",0,11));const F=a.exag,L={x:T.O.x,y:T.O.y},C={x:L.x+(T.T.x-L.x)*F,y:L.y+(T.T.y-L.y)*F},R={x:L.x+(T.A.x-L.x)*F,y:L.y+(T.A.y-L.y)*F};function X(f,p,O,N,q,D){const J=x(f.x),yt=v(f.y),ct=x(p.x),I=v(p.y),Q=ct-J,_=I-yt,ht=Math.hypot(Q,_);if(ht<.8)return;t.save(),t.strokeStyle=O,t.fillStyle=O,t.lineWidth=N,t.lineCap="round",q&&t.setLineDash(q),t.beginPath(),t.moveTo(J,yt),t.lineTo(ct,I),t.stroke(),t.setLineDash([]);const ut=Q/ht,Ct=_/ht,bt=B(ht*.28,4,9);if(t.beginPath(),t.moveTo(ct,I),t.lineTo(ct-ut*bt-Ct*bt*.5,I-Ct*bt+ut*bt*.5),t.lineTo(ct-ut*bt+Ct*bt*.5,I-Ct*bt-ut*bt*.5),t.closePath(),t.fill(),D&&ht>22){t.font=`600 8.5px ${U}`,t.textAlign="center",t.lineWidth=3,t.strokeStyle="rgba(3,9,18,.9)";const tt=(J+ct)/2-Ct*8,_t=(yt+I)/2+ut*8;t.strokeText(D,tt,_t),t.fillStyle=O,t.fillText(D,tt,_t)}t.restore()}t.globalAlpha=.28,t.fillStyle="#fbbf24",t.beginPath(),t.arc(x(T.A.x),v(T.A.y),2,0,Math.PI*2),t.fill(),t.globalAlpha=1,X(L,C,"#fb923c",1.9,null,"δh"),X(C,R,"#38bdf8",1.9,null,"δα"),Math.hypot(C.x-L.x,C.y-L.y)>.01&&Math.hypot(R.x-C.x,R.y-C.y)>.01&&X(L,R,"#fb7185",1.2,[4,3],"δ总");function z(f,p,O,N,q){const D=x(f.x),J=v(f.y);t.save(),t.strokeStyle=p,t.fillStyle=p,t.lineWidth=1.4,O==="circle"?(t.beginPath(),t.arc(D,J,3.2,0,Math.PI*2),t.stroke()):O==="cross"?(t.beginPath(),t.moveTo(D-3.4,J),t.lineTo(D+3.4,J),t.moveTo(D,J-3.4),t.lineTo(D,J+3.4),t.stroke()):(t.translate(D,J),t.rotate(Math.PI/4),t.fillRect(-2.6,-2.6,5.2,5.2)),t.restore(),N&&(t.font=`600 8.5px ${dt}`,t.textAlign="center",t.lineWidth=3,t.strokeStyle="rgba(3,9,18,.9)",t.strokeText(N,D+(q?q[0]:0),J+(q?q[1]:0)),t.fillStyle=p,t.fillText(N,D+(q?q[0]:0),J+(q?q[1]:0)))}z(L,"#34d399","circle","O",[-9,12]),Math.hypot(C.x-L.x,C.y-L.y)>.006&&Math.hypot(R.x-C.x,R.y-C.y)>.006&&z(C,"#a78bfa","cross","T",[-11,-10]),z(R,"#fbbf24","diamond","A",[11,-10]),t.font=`600 8.5px ${dt}`,t.textAlign="right",t.fillStyle="#fde68a",t.fillText(`位移显示 ×${F}`,h-10,15)}function Le(e,n){const r=n.z,s=n.x-3/2,t=n.x+3/2,h=(y,S)=>{const w=Et-S;return e.fS*(y*Math.cos(e.a)-w*Math.sin(e.a))/(y*Math.sin(e.a)+w*Math.cos(e.a))},u=h(s,r),c=h(t,r),i=Math.abs(c-u),b=i*Et/(3*e.fS);return{L:3,zBar:r,x1:s,x2:t,u1:u,u2:c,l:i,k:b}}function se(){const e=d("#sideCanvas");if(!e)return;const n=e.getBoundingClientRect();if(n.width<20||n.height<20)return;const o=Math.min(window.devicePixelRatio||1,2),r=Math.round(n.width*o),s=Math.round(n.height*o);(e.width!==r||e.height!==s)&&(e.width=r,e.height=s);const t=e.getContext("2d");t.setTransform(o,0,0,o,0,0);const h=n.width,u=n.height;t.clearRect(0,0,h,u);const c=Vt(),i=c.pts[a.point];if(!i||!i.A)return;const b=c.hScene,y=c.a,S=c.fS,w=Et,x=i.y,v=Math.min(-.7,-.72*b-.4,i.z-.9),A=w+1.15,T=-11.5,M=11.5,H=12,F=12,L=24,C=42,R=Math.min((h-H-F)/(M-T),(u-L-C)/(A-v)),X=H+(h-H-F-(M-T)*R)/2,z=L+(u-L-C-(A-v)*R)/2,f=k=>X+(k-T)*R,p=k=>z+(A-k)*R,O=t.createLinearGradient(0,0,0,u);O.addColorStop(0,"rgba(8,20,38,.70)"),O.addColorStop(1,"rgba(3,9,18,.86)"),t.fillStyle=O,t.fillRect(0,0,h,u);function N(k,E,W,it,Y,Ht=1,gt=null,Lt=1){t.save(),t.globalAlpha=Lt,t.strokeStyle=Y,t.lineWidth=Ht,t.lineCap="round",gt&&t.setLineDash(gt),t.beginPath(),t.moveTo(f(k),p(E)),t.lineTo(f(W),p(it)),t.stroke(),t.restore()}function q(k,E,W,it=3,Y=!1){t.save(),t.beginPath(),t.arc(f(k),p(E),it,0,Math.PI*2),t.fillStyle=W,t.shadowColor=W,t.shadowBlur=7,t.fill(),t.shadowBlur=0,Y&&(t.beginPath(),t.arc(f(k),p(E),it+3,0,Math.PI*2),t.strokeStyle=W,t.globalAlpha=.55,t.lineWidth=1,t.stroke()),t.restore()}function D(k,E,W,it,Y={}){const Ht=f(E)+(Y.dx||0),gt=p(W)+(Y.dy||0),Lt=Y.size||9;t.save(),t.font=`${Y.weight||600} ${Lt}px ${Y.font||dt}`,t.textAlign=Y.align||"center",t.textBaseline="middle",t.lineWidth=Math.max(3,Lt*.35),t.strokeStyle="rgba(3,8,16,.92)",t.lineJoin="round",t.strokeText(k,Ht,gt),t.fillStyle=it,t.fillText(k,Ht,gt),t.restore()}function J(k,E,W,it,Y={}){const Ht=f(E)+(Y.dx||0),gt=p(W)+(Y.dy||0),Lt=Y.size||9;t.save(),t.font=`600 ${Lt}px ${Y.font||dt}`;const fe=t.measureText(k).width,It=5.5,Kt=3,Dt=fe+It*2,zt=Lt+Kt*2,j=Ht-It,V=gt-zt/2,rt=4;t.beginPath(),t.moveTo(j+rt,V),t.lineTo(j+Dt-rt,V),t.quadraticCurveTo(j+Dt,V,j+Dt,V+rt),t.lineTo(j+Dt,V+zt-rt),t.quadraticCurveTo(j+Dt,V+zt,j+Dt-rt,V+zt),t.lineTo(j+rt,V+zt),t.quadraticCurveTo(j,V+zt,j,V+zt-rt),t.lineTo(j,V+rt),t.quadraticCurveTo(j,V,j+rt,V),t.closePath(),t.fillStyle="rgba(3,9,18,.82)",t.fill(),t.strokeStyle="rgba(148,190,255,.16)",t.lineWidth=1,t.stroke(),t.fillStyle=it,t.textAlign="left",t.textBaseline="middle",t.fillText(k,Ht,gt+.5),t.restore()}function yt(k,E,W,it,Y,Ht=2,gt=null){const Lt=f(k),fe=p(E),It=f(W),Kt=p(it),Dt=It-Lt,zt=Kt-fe,j=Math.hypot(Dt,zt);if(j<.6)return;t.save(),t.strokeStyle=Y,t.fillStyle=Y,t.lineWidth=Ht,t.lineCap="round",gt&&t.setLineDash(gt),t.beginPath(),t.moveTo(Lt,fe),t.lineTo(It,Kt),t.stroke(),t.setLineDash([]);const V=Dt/j,rt=zt/j,Xt=B(j*.28,4,9);t.beginPath(),t.moveTo(It,Kt),t.lineTo(It-V*Xt-rt*Xt*.5,Kt-rt*Xt+V*Xt*.5),t.lineTo(It-V*Xt+rt*Xt*.5,Kt-rt*Xt-V*Xt*.5),t.closePath(),t.fill(),t.restore()}t.save(),t.strokeStyle="rgba(120,170,220,.075)",t.lineWidth=1;for(let k=-10;k<=10;k+=2)t.beginPath(),t.moveTo(f(k),p(v)),t.lineTo(f(k),p(A)),t.stroke();for(let k=0;k<=w;k+=2)t.beginPath(),t.moveTo(f(T),p(k)),t.lineTo(f(M),p(k)),t.stroke();t.restore(),N(T,0,M,0,"rgba(148,190,255,.36)",1.2),D("基准面 Z = 0",T+1.1,0,"#7ea9ce",{dx:0,dy:-9,size:8.5,align:"left",weight:500}),t.save(),t.beginPath(),t.moveTo(f(T),p(v));for(let k=T;k<=M+.01;k+=.2)t.lineTo(f(k),p(Gt(k,x,b)));t.lineTo(f(M),p(v)),t.closePath();const ct=t.createLinearGradient(0,p(0),0,p(Math.max(b,.5)));ct.addColorStop(0,"rgba(52,211,153,.04)"),ct.addColorStop(1,"rgba(251,191,36,.16)"),t.fillStyle=ct,t.fill(),t.restore(),t.save(),t.beginPath();for(let k=T;k<=M+.01;k+=.2){const E=f(k),W=p(Gt(k,x,b));k===T?t.moveTo(E,W):t.lineTo(E,W)}t.strokeStyle="rgba(52,211,153,.58)",t.lineWidth=1.5,t.stroke(),t.restore();const I={x:S*Math.sin(y),z:w-S*Math.cos(y)},Q={x:Math.cos(y),z:Math.sin(y)},_={x:-Math.sin(y),z:Math.cos(y)};if(N(0,0,0,w,"rgba(52,211,153,.32)",1,[4,5]),q(0,0,"#34d399",2.4),q(0,w,"#fbbf24",5,!0),D("S",0,w,"#fde68a",{dx:12,dy:-11,size:10,font:U}),D(`H = ${a.H} m`,0,w*.5,"#8fb4d8",{dx:10,dy:0,size:9}),N(0,w,I.x,I.z,"rgba(251,191,36,.55)",1.1,[4,4]),D("f",I.x*.5,w-(w-I.z)*.5,"#fde68a",{dx:9,dy:-8,size:9,font:U}),y>.004){t.save(),t.strokeStyle="rgba(251,191,36,.8)",t.lineWidth=1.3,t.beginPath();for(let E=0;E<=18;E++){const W=y*E/18,it=f(2.2*Math.sin(W)),Y=p(w-2.2*Math.cos(W));E===0?t.moveTo(it,Y):t.lineTo(it,Y)}t.stroke(),t.restore(),D(`α=${m(c.aDeg,1)}°`,2.2*.78*Math.sin(y/2),w-2.2*.78*Math.cos(y/2),"#fde68a",{dx:21,dy:0,size:8.8})}const ht={x:I.x-P*Q.x,z:I.z-P*Q.z},ut={x:I.x+P*Q.x,z:I.z+P*Q.z};t.save(),t.strokeStyle="rgba(56,189,248,.85)",t.lineWidth=3.4,t.lineCap="round",t.shadowColor="rgba(56,189,248,.55)",t.shadowBlur=10,t.beginPath(),t.moveTo(f(ht.x),p(ht.z)),t.lineTo(f(ut.x),p(ut.z)),t.stroke(),t.restore();for(let k=-P;k<=P+.01;k+=P/4){const E=I.x+k*Q.x,W=I.z+k*Q.z;N(E-_.x*.12,W-_.z*.12,E+_.x*.12,W+_.z*.12,"rgba(125,211,252,.45)",1)}D("像面迹线",ut.x,ut.z,"#a5e3ff",{dx:8,dy:-12,size:8.8,align:"left"});const Ct=-S*Math.tan(y),bt=-S*Math.tan(y/2);function tt(k){return{x:I.x+k*Q.x,z:I.z+k*Q.z}}if(c.aDeg<1.2)q(I.x,I.z,"#ffffff",2.4),D("o=n=c",I.x,I.z,"#dbeafe",{dx:0,dy:13,size:8.2});else{const k=tt(0),E=tt(Ct),W=tt(bt);q(k.x,k.z,"#ffffff",2.2),q(E.x,E.z,"#60a5fa",2.2),q(W.x,W.z,"#a78bfa",2.2),D("n",E.x,E.z,"#93c5fd",{dx:-7,dy:10,size:9,font:U}),D("c",W.x,W.z,"#c4b5fd",{dx:7,dy:10,size:9,font:U})}N(i.P0[0],0,0,w,"rgba(52,211,153,.28)",1,[4,4]);const _t=tt(i.R.x);if(N(0,w,_t.x,_t.z,"rgba(52,211,153,.45)",1,[4,4]),N(i.x,i.z,0,w,"rgba(56,189,248,.40)",1.1),N(0,w,tt(i.A.x).x,tt(i.A.x).z,"rgba(125,211,252,.88)",1.5),N(i.x,0,i.x,i.z,"rgba(251,191,36,.55)",1,[3,4]),q(i.x,0,"#34d399",2.2),Math.abs(wt(i.id))>.5&&D(`h = ${qt(wt(i.id))}${m(Math.abs(wt(i.id)),0)} m`,i.x,i.z*.5,"#fcd34d",{dx:27,dy:0,size:8.8}),Math.abs(i.z)>.05){const k=i.x*w/(w-i.z);Math.abs(k-i.x)>.35&&(N(i.x,i.z,k,0,"rgba(251,113,133,.62)",1.1,[3,4]),N(i.x,0,k,0,"#fb7185",2.1),N(i.x,-.14,i.x,.14,"#fb7185",1.2),N(k,-.14,k,.14,"#fb7185",1.2),D("Δh",(i.x+k)/2,0,"#fecdd3",{dx:0,dy:12,size:8.8,font:U}))}t.save(),t.translate(f(i.x),p(i.z)),t.rotate(Math.PI/4),t.fillStyle="#fbbf24",t.shadowColor="#fbbf24",t.shadowBlur=8,t.fillRect(-3.4,-3.4,6.8,6.8),t.restore(),D(`${i.name}`,i.x,i.z,"#fde68a",{dx:20,dy:-20,size:9.2});const pt=tt(i.A.x),st=tt(i.T.x),et=tt(i.O.x);t.save(),t.translate(f(pt.x),p(pt.z)),t.rotate(Math.PI/4),t.fillStyle="#fbbf24",t.shadowColor="#fbbf24",t.shadowBlur=8,t.fillRect(-3,-3,6,6),t.restore(),t.save(),t.strokeStyle="#34d399",t.lineWidth=1.4,t.beginPath(),t.moveTo(f(et.x)-4,p(et.z)),t.lineTo(f(et.x)+4,p(et.z)),t.moveTo(f(et.x),p(et.z)-4),t.lineTo(f(et.x),p(et.z)+4),t.stroke(),t.restore(),Math.hypot(i.A.x-i.T.x,i.A.y-i.T.y)>.008&&Math.hypot(i.T.x-i.O.x,i.T.y-i.O.y)>.008&&(t.save(),t.strokeStyle="#a78bfa",t.lineWidth=1.2,t.beginPath(),t.moveTo(f(st.x)-3,p(st.z)),t.lineTo(f(st.x)+3,p(st.z)),t.moveTo(f(st.x),p(st.z)-3),t.lineTo(f(st.x),p(st.z)+3),t.stroke(),t.restore());function te(k,E,W,it,Y){yt(k.x,k.z,E.x,E.z,W,it,Y)}Math.hypot(i.T.x-i.O.x,i.T.y-i.O.y)>.008&&te(et,st,"#fb923c",2.1),Math.hypot(i.A.x-i.T.x,i.A.y-i.T.y)>.008&&te(st,pt,"#38bdf8",2.1),Math.hypot(i.A.x-i.O.x,i.A.y-i.O.y)>.018&&te(et,pt,"#fb7185",1.4,[4,3]),D("A",pt.x,pt.z,"#fde68a",{dx:-10,dy:-12,size:9,font:U}),D("O",et.x,et.z,"#6ee7b7",{dx:9,dy:12,size:9,font:U}),Math.hypot(i.A.x-i.T.x,i.A.y-i.T.y)>.008&&Math.hypot(i.T.x-i.O.x,i.T.y-i.O.y)>.008&&D("T",st.x,st.z,"#c4b5fd",{dx:8,dy:-10,size:9,font:U});const Ft=Le(c,i),Zt=Ft.x1,ee=Ft.x2,At=Ft.zBar;N(Zt,At,ee,At,"#fbbf24",2.1),N(Zt,At-.25,Zt,At+.25,"#fbbf24",1.4),N(ee,At-.25,ee,At+.25,"#fbbf24",1.4),D("L",Zt+Ft.L*.04,At,"#fde68a",{dx:0,dy:-8,size:9,font:U});const re=tt(Ft.u1),ce=tt(Ft.u2),he=.46,$t={x:re.x+_.x*he,z:re.z+_.z*he},Pt={x:ce.x+_.x*he,z:ce.z+_.z*he};N($t.x,$t.z,Pt.x,Pt.z,"#7dd3fc",2.1),N($t.x-_.x*.18,$t.z-_.z*.18,$t.x+_.x*.18,$t.z+_.z*.18,"#7dd3fc",1.2),N(Pt.x-_.x*.18,Pt.z-_.z*.18,Pt.x+_.x*.18,Pt.z+_.z*.18,"#7dd3fc",1.2),N((re.x+$t.x)/2,(re.z+$t.z)/2,(ce.x+Pt.x)/2,(ce.z+Pt.z)/2,"rgba(125,211,252,.28)",1,[3,3]),D("l",($t.x+Pt.x)/2,($t.z+Pt.z)/2,"#a5e3ff",{dx:0,dy:-11,size:9,font:U});const an=Ut(i,wt(i.id),a.aNow);J(`当前点 1:${Nt(an.mLocal)}`,T+.25,A-.85,"#fde68a",{dx:0,dy:0,size:8.4}),t.save(),t.font=`500 8.2px ${dt}`,t.fillStyle="#5f7f9f",t.textAlign="left",t.textBaseline="bottom",t.fillText("侧视剖面 · Y 方向已投影 · L / l 为比例尺短棒 · ◆A 实际 ○O 理想 ◇T 仅起伏",10,u-7),t.fillStyle="#4f6f8f",t.fillText("○ o 主点　n 底点　c 等角点",10,u-18),t.restore()}function ie(){const e=d("#scaleChart");if(!e)return;const n=e.getBoundingClientRect();if(n.width<20||n.height<20)return;const o=Math.min(window.devicePixelRatio||1,2),r=Math.round(n.width*o),s=Math.round(n.height*o);(e.width!==r||e.height!==s)&&(e.width=r,e.height=s);const t=e.getContext("2d");t.setTransform(o,0,0,o,0,0);const h=n.width,u=n.height;t.clearRect(0,0,h,u);const c=Ut(Yt[a.point],wt(a.point),a.aNow),i=36,b=10,y=12,S=25,w=h-i-b,x=u-y-S,v=Math.max(1200,Math.abs(c.X)*1.35,a.H*.8),A=-v,T=a.aNow*nt,M=a.H-wt(a.point),H=f=>{const p=f*Math.sin(T)+a.H*Math.cos(T)||1e-9;return a.H*a.H/(p*p)},F=a.H/Math.max(M,1e-6);let L=Math.min(.95,F),C=Math.max(1.05,F);for(let f=0;f<=40;f++){const p=A+(v-A)*f/40,O=H(p);O<L&&(L=O),O>C&&(C=O)}const R=Math.max(.03,(C-L)*.12);L-=R,C+=R;const X=f=>i+(f-A)/(v-A)*w,z=f=>y+x-(f-L)/(C-L)*x;t.strokeStyle="rgba(148,190,255,.075)",t.lineWidth=1;for(let f=0;f<=4;f++){const p=y+x*f/4;t.beginPath(),t.moveTo(i,p),t.lineTo(i+w,p),t.stroke();const O=i+w*f/4;t.beginPath(),t.moveTo(O,y),t.lineTo(O,y+x),t.stroke()}t.strokeStyle="rgba(148,190,255,.3)",t.beginPath(),t.moveTo(i,y),t.lineTo(i,y+x),t.lineTo(i+w,y+x),t.stroke(),L<1&&C>1&&(t.save(),t.setLineDash([4,4]),t.strokeStyle="rgba(255,255,255,.22)",t.beginPath(),t.moveTo(i,z(1)),t.lineTo(i+w,z(1)),t.stroke(),t.restore(),t.font=`500 8px ${dt}`,t.fillStyle="#8fb4d8",t.textAlign="right",t.textBaseline="middle",t.fillText("k=1",i-4,z(1))),t.strokeStyle="#fb923c",t.lineWidth=1.6,t.beginPath(),t.moveTo(i,z(F)),t.lineTo(i+w,z(F)),t.stroke(),t.strokeStyle="#38bdf8",t.lineWidth=1.9,t.beginPath();for(let f=0;f<=80;f++){const p=A+(v-A)*f/80,O=B(H(p),L,C);f===0?t.moveTo(X(p),z(O)):t.lineTo(X(p),z(O))}t.stroke(),t.beginPath(),t.arc(X(B(c.X,A,v)),z(B(c.kX,L,C)),3.4,0,Math.PI*2),t.fillStyle="#fbbf24",t.shadowColor="#fbbf24",t.shadowBlur=8,t.fill(),t.shadowBlur=0,t.font=`500 8.5px ${dt}`,t.fillStyle="#647691",t.textAlign="right",t.textBaseline="middle";for(let f=0;f<=4;f++){const p=L+(C-L)*f/4;t.fillText(p.toFixed(2),i-5,z(p))}t.textAlign="center",t.textBaseline="top";for(let f=0;f<=4;f++){const p=A+(v-A)*f/4;t.fillText(`${(p/1e3).toFixed(1)}k`,X(p),y+x+5)}t.textAlign="left",t.fillStyle="#7f9bb8",t.fillText("k",2,9),t.textAlign="right",t.fillText("X / m",h-3,u-11),t.font=`500 8.2px ${dt}`,t.fillStyle="#718aa5",t.textAlign="left",t.fillText("等比线处 k_t=1（地面取平）",i+4,y+9)}function le(){const e=d("#compareChart");if(!e)return;const n=e.getBoundingClientRect();if(n.width<20||n.height<20)return;const o=Math.min(window.devicePixelRatio||1,2),r=Math.round(n.width*o),s=Math.round(n.height*o);(e.width!==r||e.height!==s)&&(e.width=r,e.height=s);const t=e.getContext("2d");t.setTransform(o,0,0,o,0,0);const h=n.width,u=n.height;t.clearRect(0,0,h,u);const c=36,i=10,b=12,y=25,S=h-c-i,w=u-b-y,x=115,v=x*a.h/a.H,A=x*x/a.f*Math.sin(a.alpha*nt),T=Math.max(2,v,A)*1.18,M=z=>c+z/x*S,H=z=>b+w-z/T*w;t.strokeStyle="rgba(148,190,255,.075)",t.lineWidth=1;for(let z=0;z<=4;z++){const f=b+w*z/4;t.beginPath(),t.moveTo(c,f),t.lineTo(c+S,f),t.stroke();const p=c+S*z/4;t.beginPath(),t.moveTo(p,b),t.lineTo(p,b+w),t.stroke()}t.strokeStyle="rgba(148,190,255,.3)",t.beginPath(),t.moveTo(c,b),t.lineTo(c,b+w),t.lineTo(c+S,b+w),t.stroke(),t.font=`500 8.5px ${dt}`,t.fillStyle="#647691",t.textAlign="right",t.textBaseline="middle";for(let z=0;z<=4;z++){const f=T*z/4;t.fillText(m(f,1),c-5,H(f))}t.textAlign="center",t.textBaseline="top";for(let z=0;z<=4;z++){const f=x*z/4;t.fillText(m(f,0),M(f),b+w+5)}t.textAlign="left",t.fillStyle="#7f9bb8",t.fillText("δ / mm",2,9),t.textAlign="right",t.fillText("r / mm",h-3,u-11),t.lineWidth=1.8,t.strokeStyle="#fb923c",t.beginPath(),t.moveTo(M(0),H(0)),t.lineTo(M(x),H(v)),t.stroke(),t.strokeStyle="#38bdf8",t.beginPath();for(let z=0;z<=80;z++){const f=x*z/80,p=f*f/a.f*Math.sin(a.alpha*nt);z===0?t.moveTo(M(f),H(p)):t.lineTo(M(f),H(p))}t.stroke();const F=Yt[a.point],L=wt(a.point),C=Ut(F,L,a.aNow),R=Math.hypot(C.xv,C.yv),X=C.dhMag;t.save(),t.setLineDash([3,3]),t.strokeStyle="rgba(251,191,36,.45)",t.beginPath(),t.moveTo(M(B(R,0,x)),H(0)),t.lineTo(M(B(R,0,x)),H(B(X,0,T))),t.stroke(),t.restore(),t.beginPath(),t.arc(M(B(R,0,x)),H(B(X,0,T)),3.2,0,Math.PI*2),t.fillStyle="#fbbf24",t.shadowColor="#fbbf24",t.shadowBlur=8,t.fill(),t.shadowBlur=0,t.beginPath(),t.arc(M(B(C.rc,0,x)),H(B(C.daMag,0,T)),2.8,0,Math.PI*2),t.fillStyle="#7dd3fc",t.shadowColor="#38bdf8",t.shadowBlur=7,t.fill(),t.shadowBlur=0,t.font=`500 8.4px ${dt}`,t.fillStyle="#718aa5",t.textAlign="left",t.fillText("按 23cm 像幅折算 · 取 |sinφ| = 1（主纵线）",c+4,b+9)}const g={capTitle:d("#capTitle"),capText:d("#capText"),capState:d("#capState"),capVals:d("#capVals"),liveDot:d("#liveDot"),status:d("#status"),statusText:d("#statusText"),badge:d("#sceneBadgeText"),phaseLabel:d("#phaseLabel"),timeline:d("#timeline"),playBtn:d("#playBtn"),speedBtn:d("#speedBtn"),pointHint:d("#pointHint"),mH:d("#mH"),mA:d("#mA"),mRn:d("#mRn"),mRc:d("#mRc"),mDh:d("#mDh"),mDa:d("#mDa"),mDt:d("#mDt"),mScale:d("#mScale"),formulaNote:d("#formulaNote"),chartHint:d("#chartHint"),chartNote:d("#chartNote"),scaleChartHint:d("#scaleChartHint"),scaleChartNote:d("#scaleChartNote"),sBase:d("#sBase"),sLocal:d("#sLocal"),sFactor:d("#sFactor"),sPct:d("#sPct"),sKh:d("#sKh"),sKt:d("#sKt"),sK:d("#sK"),sNote:d("#sNote"),sDeltaNote:d("#sDeltaNote"),sCheck:d("#sCheck"),verifyHint:d("#verifyHint"),ckDhF:d("#ckDhF"),ckDhE:d("#ckDhE"),ckDhErr:d("#ckDhErr"),ckDaF:d("#ckDaF"),ckDaE:d("#ckDaE"),ckDaErr:d("#ckDaErr"),ckDtE:d("#ckDtE"),verifyCallout:d("#verifyCallout"),sourceCheckLine:d("#sourceCheckLine"),exH:d("#exH"),exF:d("#exF"),exh:d("#exh"),exA:d("#exA"),exDh:d("#exDh"),exDa:d("#exDa")},Je={relief:{title:"地形起伏",badge:"地形起伏 · δh = r·h / H",text:"同一铅垂线上的山顶与基准面点，中心投影后像点不重合。高差越大、离像底点越远，位移越大；高差为正时像点<b>背离</b>像底点。以 n 为顶点的辐射线无方向偏差。本模式令 α=0，单独观察起伏。"},tilt:{title:"像片倾斜",badge:"像片倾斜 · δα ∝ r²",text:"把等效水平像片绕等比线旋转到倾斜像面后，实际像点与理想位置不重合。位移沿<b>等角点 c</b> 的辐射线；等比线上为零，主纵线上最大。以 c 为顶点的辐射线无方向偏差。本模式令 h=0、地形置平，单独观察倾斜。"},both:{title:"综合位移",badge:"综合位移 · 两项叠加",text:"地形起伏与像片倾斜同时存在。实际像是两项位移的<b>向量叠加</b>；δ总 是向量和的模，<b>不是</b> δh+δα 的标量和，方向相反时会相互抵消。正射纠正必须同时消除倾斜与高差。"}};function Qe(){const e=Je[a.mode];g.capTitle.textContent!==e.title&&(g.capTitle.textContent=e.title),g.capText.innerHTML!==e.text&&(g.capText.innerHTML=e.text),g.badge.textContent!==e.badge&&(g.badge.textContent=e.badge);let n="播放中",o="";a.manual?(n="手动",o="manual"):a.playing||(n="已暂停",o="paused"),g.capState.textContent=n,g.statusText.textContent=n,g.status.className="status"+(o?" "+o:""),g.liveDot.className="live-dot"+(o?" "+o:"")}function tn(){g.playBtn.textContent=a.playing?"❚❚":"▶",g.playBtn.setAttribute("aria-label",a.playing?"暂停":"播放"),g.playBtn.classList.toggle("playing",a.playing)}function ze(){const e=a.mode==="tilt",n=a.mode==="relief";d("#rngh").disabled=e,d("#rngA").disabled=n,d("#rngh").parentElement.classList.toggle("off",e),d("#rngA").parentElement.classList.toggle("off",n)}function Qt(e){const n=parseFloat(e.min)||0,o=parseFloat(e.max)||100,r=parseFloat(e.value)||0;e.style.setProperty("--p",`${(r-n)/(o-n)*100}%`)}let Ce=0;function xt(e=!1){const n=performance.now();if(!e&&n-Ce<90)return;Ce=n;const o=Yt[a.point],r=wt(a.point),s=Ut(o,r,a.aNow);d("#valH").innerHTML=`${a.H}<small>m</small>`,d("#valF").innerHTML=`${a.f}<small>mm</small>`,d("#valh").innerHTML=`${a.h}<small>m</small>`,d("#valA").innerHTML=`${m(a.alpha,1)}<small>°</small>`,d("#phaseLabel").textContent=`相位 ${Math.round(a.phase*100)}%`,g.timeline.value=Math.round(a.phase*1e3),Qt(g.timeline),Qt(d("#rngH")),Qt(d("#rngF")),Qt(d("#rngh")),Qt(d("#rngA")),g.speedBtn.textContent=`${a.speed.toFixed(1)}×`,g.mH.innerHTML=`${m(a.hNow,0)}<small>m</small>`,g.mA.innerHTML=`${m(a.aNow,1)}<small>°</small>`,g.mRn.innerHTML=`${m(s.rn,1)}<small>mm</small>`,g.mRc.innerHTML=`${m(s.rc,1)}<small>mm</small>`,g.mDh.innerHTML=`${m(s.dhMag,2)}<small>mm</small>`,g.mDa.innerHTML=`${m(s.daMag,2)}<small>mm</small>`,g.mDt.innerHTML=`${m(s.dtExact,2)}<small>mm</small>`,g.mScale.innerHTML=`1:${Nt(s.mLocal)}<small>k=${m(s.kX,3)}</small>`,a.mode==="relief"?g.pointHint.textContent=`${o.name} · h ${qt(r)}${m(Math.abs(r),0)} m · ${r>.5?"背离 n":r<-.5?"朝向 n":"δh = 0"}`:a.mode==="tilt"?g.pointHint.textContent=`${o.name} · |φ| = ${m(s.phi,0)}° · ${s.tiltToward?"朝向 c":"背离 c"}`:g.pointHint.textContent=`${o.name} · h ${qt(r)}${m(Math.abs(r),0)} m · |φ| = ${m(s.phi,0)}° · ${s.tiltToward?"朝向 c":"背离 c"}`;const t=[`<span class="chip gold">h <b>${qt(r)==="0"?"0":qt(r)}${m(Math.abs(r),0)} m</b></span>`,`<span class="chip violet">α <b>${m(a.aNow,1)}°</b></span>`,`<span class="chip green">δh <b>${m(s.dhMag,2)} mm</b></span>`,`<span class="chip">δα <b>${m(s.daMag,2)} mm</b>${a.aNow>.15?s.tiltToward?"·朝向c":"·背离c":""}</span>`,`<span class="chip red">δ总 <b>${m(s.dtExact,2)} mm</b></span>`,`<span class="chip gold">比例尺 <b>1:${Nt(s.mLocal)}</b></span>`];g.capVals.innerHTML=t.join(""),a.aNow>.15?g.formulaNote.innerHTML=`δ<sub>h</sub> = r<sub>n</sub>·h/H 也等于 (f/H)Δ<sub>h</sub>；δ<sub>α</sub> 与 (r<sub>c</sub><sup>2</sup>/f)·sinα·sinφ 对照。当前 |φ| = ${m(s.phi,1)}°，|sinφ| = ${m(s.sinPhi,3)}，位移<b>${s.tiltToward?"朝向":"背离"} c</b>。`:g.formulaNote.innerHTML="当前为水平像片：δ<sub>α</sub> = 0；δ<sub>h</sub> = r<sub>n</sub>·h/H，r<sub>n</sub> 自像底点（与主点重合）起算。";const h=Vt(),u=h.pts[a.point],c=Le(h,u),i=Math.abs(c.k-s.kX)/Math.max(Math.abs(s.kX),1e-9)*100;g.sBase.textContent=`1:${Nt(s.mNominal)}`,g.sLocal.textContent=`1:${Nt(s.mLocal)}`,g.sFactor.textContent=m(s.kX,3),g.sPct.textContent=`${s.scalePct>=0?"+":""}${m(s.scalePct,1)}%`,g.sPct.style.color=s.scalePct>=0?"#a7f3d0":"#fecdd3",g.sKh.textContent=m(s.kRelief,3),g.sKt.textContent=m(s.kTilt,3),g.sK.textContent=m(c.k,3),Math.abs(r)<.5?g.sNote.innerHTML="当前点与基准面同高，比例尺变化主要来自倾斜；等比线上 k=1，两侧分别放大 / 缩小。":r>0?g.sNote.innerHTML="高地形：m<sub>h</sub>=m(1−h/H) 的分母变小，局部比例尺变大；倾斜再按位置放大或缩小。":g.sNote.innerHTML="洼地：m<sub>h</sub>=m(1−h/H) 的分母变大，局部比例尺变小；倾斜再按位置放大或缩小。";const b=c.L*a.H/Et,y=b*1e3/Math.max(s.mLocal,1e-6),S=Math.abs(s.deltaGround)<.05?"—":s.deltaGround>0?"背离 n":"朝向 n",w=Math.abs(s.deltaImageGround)<.005?"0.00":`${s.deltaImageGround>0?"+":"−"}${m(Math.abs(s.deltaImageGround),2)}`;if(g.sDeltaNote.innerHTML=`R = ${m(s.Rground,0)} m，Δ<sub>h</sub> = ${qt(s.deltaGround)}${m(Math.abs(s.deltaGround),1)} m（${S}）；δ<sub>h</sub>=(f/H)Δ<sub>h</sub> = ${w} mm，大小 |δ<sub>h</sub>| = ${m(s.dhMag,2)} mm，与 r<sub>n</sub>h/H 的大小一致。`,g.sCheck.className="callout "+(i<.5?"green":"gold"),g.sCheck.innerHTML=`<b>比例尺自检：</b>侧视棒 L=${m(b,0)} m ↔ l=${m(y,1)} mm，得 k=${m(c.k,3)}；解析式 k=${m(s.kX,3)}；差 ${m(i,3)}%。`,g.ckDhF){g.ckDhF.textContent=`${m(s.dhMag,2)} mm`,g.ckDhE.textContent=`${m(s.dhExact,2)} mm`,g.ckDhErr.textContent=`${m(s.dhErr,3)}%`,g.ckDaF.textContent=`${m(s.daMag,2)} mm`,g.ckDaE.textContent=`${m(s.daExact,2)} mm`,g.ckDaErr.textContent=`${m(s.daErr,3)}%`,g.ckDtE.textContent=`${m(s.dtExact,2)} mm`,g.verifyHint.textContent=`${o.name} · α ${m(a.aNow,1)}°`;const x=s.dhErr<.05&&s.daErr<8;g.verifyCallout.className="callout "+(x?"green":"gold"),g.verifyCallout.innerHTML=x?`<b>自检通过：</b>δ<sub>h</sub> 公式与严密投影相差 ${m(s.dhErr,3)}%；δ<sub>α</sub> 一阶近似与严密值相差 ${m(s.daErr,2)}%（高阶项）。当前 α = ${m(a.aNow,1)}°，r<sub>c</sub>/f = ${m(s.rc/s.f,2)}。`:`<b>注意：</b>δ<sub>α</sub> 一阶近似与严密值相差 ${m(s.daErr,2)}%（r<sub>c</sub>/f = ${m(s.rc/s.f,2)}，α = ${m(a.aNow,1)}°）。这正说明大倾角 / 大像幅时应使用严密式或直接投影。`,g.exH.innerHTML=`${a.H} <small>m</small>`,g.exF.innerHTML=`${a.f} <small>mm</small>`,g.exh.innerHTML=`${a.h} <small>m</small>`,g.exA.innerHTML=`${m(a.alpha,1)} <small>°</small>`,g.exDh.innerHTML=`${m(s.dhMag,2)} <small>mm</small>`,g.exDa.innerHTML=`${m(s.daMag,2)} <small>mm</small>`,g.chartHint.textContent=`${o.name} · H=${a.H}m · h=${m(a.h,0)}m`,g.chartNote.innerHTML=`r<sub>n</sub> = ${m(s.rn,1)} mm，δ<sub>h</sub> = ${m(s.dhMag,2)} mm；r<sub>c</sub> = ${m(s.rc,1)} mm，δ<sub>α</sub> = ${m(s.daMag,2)} mm，φ = ${m(s.phi,1)}°。曲线按滑杆上限绘制，圆点为当前相位值；倾斜位移按 r² 增长，像幅边缘比中心敏感得多。`,g.scaleChartHint.textContent=`${o.name} · X=${m(s.X,0)}m · α=${m(a.aNow,1)}°`,g.scaleChartNote.innerHTML=`基准 1:${Nt(s.mNominal)}，当前点 1:${Nt(s.mLocal)}（k=${m(s.kX,3)}，${s.scalePct>=0?"+":""}${m(s.scalePct,1)}%）。橙色为仅起伏 k<sub>h</sub>=${m(s.kRelief,3)}；蓝色为地面取平、仅倾斜的 k<sub>t</sub>(X)；金点为综合。等比线（地面取平）处 k<sub>t</sub>=1。`,g.sourceCheckLine.innerHTML=`当前参数：δ<sub>h</sub> 误差 ${m(s.dhErr,3)}%，δ<sub>α</sub> 误差 ${m(s.daErr,3)}%（α = ${m(a.aNow,1)}°）；比例尺 1:${Nt(s.mLocal)}（k=${m(s.kX,3)}）。`,le(),ie()}Qe(),tn()}function Ae(e){Tt(".tab").forEach(n=>{const o=n.dataset.tab===e;n.classList.toggle("active",o),n.setAttribute("aria-selected",o?"true":"false")}),Tt(".tab-panel").forEach(n=>{n.hidden=n.dataset.panel!==e}),e==="compare"&&requestAnimationFrame(()=>{le(),ie(),xt(!0)}),e==="side"&&(se(),xt(!0))}function He(e,n=!0){a.mode=e,Tt("#modeSeg .seg-btn").forEach(o=>o.classList.toggle("active",o.dataset.mode===e)),n&&(a.phase=.14),a.playing=!0,a.manual=!1,ze(),Rt(!1,.016),xt(!0)}function pe(e){a.point=e,Tt("#pointSeg .seg-btn").forEach(n=>n.classList.toggle("active",n.dataset.point===e)),xt(!0)}function en(){Tt(".tab").forEach(c=>c.addEventListener("click",()=>Ae(c.dataset.tab))),Tt("#modeSeg .seg-btn").forEach(c=>c.addEventListener("click",()=>He(c.dataset.mode))),Tt("#pointSeg .seg-btn").forEach(c=>c.addEventListener("click",()=>pe(c.dataset.point))),g.timeline.addEventListener("input",()=>{a.phase=parseFloat(g.timeline.value)/1e3,a.playing=!1,a.manual=!0,Rt(!0),xt(!0)}),g.playBtn.addEventListener("click",()=>{!a.playing&&a.phase>.985&&(a.phase=.02),a.playing=!a.playing,a.manual=!1,Rt(!1,.016),xt(!0)}),g.speedBtn.addEventListener("click",()=>{const c=[.5,1,1.5,2],i=c.indexOf(a.speed);a.speed=c[(i+1)%c.length],xt(!0)});function e(c,i){const b=d(c);b.addEventListener("input",()=>{a[i]=parseFloat(b.value),a.phase=.5,a.playing=!1,a.manual=!0,Rt(!0),xt(!0)})}e("#rngH","H"),e("#rngF","f"),e("#rngh","h"),e("#rngA","alpha"),d("#showGrid").addEventListener("change",c=>{a.showGrid=c.target.checked}),d("#showLabels").addEventListener("change",c=>{a.showLabels=c.target.checked}),d("#showRays").addEventListener("change",c=>{a.showRays=c.target.checked}),d("#showAux").addEventListener("change",c=>{a.showAux=c.target.checked});const n={iso:{yaw:-124,pitch:24,dist:48,target:[0,0,9.2]},top:{yaw:-90,pitch:82,dist:46,target:[0,0,7.6]},front:{yaw:-90,pitch:8,dist:45,target:[0,0,10.2]},side:{yaw:0,pitch:12,dist:45,target:[0,0,10.2]}};function o(c){const i=n[c]||n.iso;$.tYaw=i.yaw*nt,$.tPitch=i.pitch*nt,$.tDist=i.dist,$.tTarget=i.target.slice()}Tt(".viewbar .preset").forEach(c=>c.addEventListener("click",()=>o(c.dataset.view))),d("#zoomIn").addEventListener("click",()=>{$.tDist=B($.tDist-5,24,82)}),d("#zoomOut").addEventListener("click",()=>{$.tDist=B($.tDist+5,24,82)});let r=!1,s=0,t=0,h=0;ot.addEventListener("pointerdown",c=>{r=!0,h=0,s=c.clientX,t=c.clientY,ot.classList.add("grabbing"),ot.setPointerCapture(c.pointerId)}),ot.addEventListener("pointermove",c=>{if(!r)return;const i=c.clientX-s,b=c.clientY-t;s=c.clientX,t=c.clientY,h+=Math.abs(i)+Math.abs(b),$.tYaw=$.yaw-i*.007,$.tPitch=B($.pitch+b*.006,-12*nt,84*nt),$.yaw=$.tYaw,$.pitch=$.tPitch});function u(c){if(r&&(r=!1,ot.classList.remove("grabbing"),h<5)){let i=null,b=22;const y=Vt();for(const S of Object.keys(y.pts)){const w=vt(y.pts[S].P);if(!w)continue;const x=Math.hypot(w.x-c.clientX,w.y-c.clientY);x<b&&(b=x,i=S)}i&&pe(i)}}ot.addEventListener("pointerup",u),ot.addEventListener("pointercancel",()=>{r=!1,ot.classList.remove("grabbing")}),ot.addEventListener("wheel",c=>{c.preventDefault(),$.tDist=B($.tDist+c.deltaY*.025,24,82)},{passive:!1}),ot.addEventListener("dblclick",()=>o("iso")),window.addEventListener("resize",ve),window.addEventListener("keydown",c=>{c.code==="Space"&&c.target===document.body&&(c.preventDefault(),g.playBtn.click())})}let De=performance.now();function Ne(e){const n=Math.min((e-De)/1e3,.06);if(De=e,a.playing)for(a.phase+=n*a.speed/we;a.phase>=1;)a.phase-=1;Rt(!1,n);const o=1-Math.exp(-n*10);$.yaw=mt($.yaw,$.tYaw,o),$.pitch=mt($.pitch,$.tPitch,o),$.dist=mt($.dist,$.tDist,o),$.target=[mt($.target[0],$.tTarget[0],o),mt($.target[1],$.tTarget[1],o),mt($.target[2],$.tTarget[2],o)],Ze(),ye(),se(),xt(!1),requestAnimationFrame(Ne)}function nn(){if(!location.hash||location.hash.length<2)return;const e=new URLSearchParams(location.hash.replace(/^#/,"")),n=e.get("mode");n&&["relief","tilt","both"].includes(n)&&(a.mode=n);const o=e.get("point");o&&Yt[o]&&(a.point=o),e.has("phase")&&(a.phase=B(parseFloat(e.get("phase"))||0,0,1)),e.has("H")&&(a.H=B(parseFloat(e.get("H"))||a.H,800,3e3)),e.has("f")&&(a.f=B(parseFloat(e.get("f"))||a.f,80,300)),e.has("h")&&(a.h=B(parseFloat(e.get("h"))||0,0,200)),e.has("alpha")&&(a.alpha=B(parseFloat(e.get("alpha"))||0,0,12));const r=e.get("tab");r&&["demo","side","formula","compare","concl","sources"].includes(r)&&(a._tab=r),e.has("scroll")&&(a._scroll=B(parseFloat(e.get("scroll"))||0,0,4e3)),e.get("play")==="0"&&(a.playing=!1,a.manual=!1),e.get("play")==="1"&&(a.playing=!0,a.manual=!1)}function on(){Tt("#modeSeg .seg-btn").forEach(e=>e.classList.toggle("active",e.dataset.mode===a.mode)),Tt("#pointSeg .seg-btn").forEach(e=>e.classList.toggle("active",e.dataset.point===a.point)),d("#rngH").value=a.H,d("#rngF").value=a.f,d("#rngh").value=a.h,d("#rngA").value=a.alpha}function Ee(){nn(),on(),en(),ze(),ve(),Rt(!0),xt(!0),ye(),se(),le(),ie(),a._tab&&Ae(a._tab),a._scroll&&requestAnimationFrame(()=>{d(".tab-body").scrollTop=a._scroll}),requestAnimationFrame(Ne),window.__imageDisplacement={state:a,geom:()=>Vt(),real:(e=a.point)=>Ut(Yt[e],wt(e),a.aNow),setMode:He,setPoint:pe,setPhase:e=>{a.phase=B(e,0,1),Rt(!0),xt(!0)},step:(e=.1)=>{a.phase=(a.phase+e*a.speed/we)%1,Rt(!1,e),xt(!0)}}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",Ee):Ee()})();
+</script>
+</body>
+</html>
