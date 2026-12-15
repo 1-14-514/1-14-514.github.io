@@ -15,6 +15,13 @@ main{min-width:0;padding:29px clamp(22px,3.1vw,50px) 60px}.hero{isolation:isolat
 @media(max-width:990px){.layout{display:block}.menu,.mobileOnly{display:flex}.menu{margin-right:5px}aside{position:fixed;top:0;left:0;height:100dvh;z-index:10;width:min(310px,90vw);transform:translateX(-101%);visibility:hidden;transition:.2s;padding:20px}.open aside{transform:none;visibility:visible}.open #veil{display:block;position:fixed;inset:0;z-index:9}.open{overflow:hidden}main{max-width:940px;margin:auto}.subtitle{display:none}.progress{margin-top:15px}.mobileOnly button{margin-left:auto}.tools{gap:18px}}
 @media(max-width:720px){:root{--top:59px}.brand{font-size:17px;gap:5px}.logo{width:30px}.tools{gap:14px}.tools span,.tools b{display:none}.tools .theme{padding-left:13px}.tools button svg{width:20px;height:20px}main{padding:15px 13px 42px}.split{display:block}.lab{margin-top:18px;padding:16px}.hero{padding:18px 18px;border-radius:13px}h1{font-size:clamp(19px,4.7vw,26px);margin:6px 0 12px;max-width:78%}.eyebrow{font-size:11px}.meta{font-size:12px}.meta span{gap:4px}.meta span+span:before{margin:0 6px 0 10px}.meta svg{width:14px}.art{width:36%;right:-4%;top:-11%}.card{padding:17px 16px;border-radius:13px;margin-bottom:14px}#tabs{margin:2px 0 14px;gap:18px}#tabs button{font-size:14px;padding:12px 0;gap:5px}.heading{margin-bottom:14px}h2,.words h3{font-size:17px}.tile{width:30px;height:30px}.tile svg{width:18px}.minor{font-size:12px;padding:5px 8px}.ex p{font-size:15px}.answer{padding:14px}.source{font-size:12px}.foot button{font-size:13px}.foot button span{display:none}.step{gap:7px}.game{justify-content:center;gap:33px}dialog>div{padding:16px}.formula{padding:9px 11px}.menu{margin:0}.ex .flex{gap:6px}header .wrap{gap:5px}.tools{gap:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lessonPair{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 24px;align-items:start}.lessonPair .case{margin-bottom:0}.lessonPair .tip{margin:10px 0 0}.lessonPair .lab{grid-column:1/-1;width:100%;margin-top:7px}
+.distLab{--teal:#087e77;--amber:#b35d08}.dark .distLab{--teal:#57d7c4;--amber:#ffc475}.distLab .distOptions,.zones{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}.distLab .pick{padding:6px 13px}.distLab .pick.on{font-weight:600}.distLab .row button{flex-shrink:0}.distLab .prompt{font-size:14px;color:var(--body)}
+.sliders,.graphs{display:grid;gap:12px 20px;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr))}.sliders label{display:flex;flex-direction:column;gap:0;margin:4px 0;min-width:0}.sliders input{margin:5px 0;cursor:pointer}.sliders output{font-variant-numeric:tabular-nums}.graphs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:11px 0}.graph{min-width:0;margin:0;padding:13px 15px 10px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--blue)}.graph+.graph{color:var(--teal)}.graph figcaption{font-weight:650;font-size:15px}.graph svg.chart{width:100%;height:auto;display:block;max-height:235px;margin:6px auto}.distEq{font-size:14px;color:var(--ink);overflow:auto;scrollbar-width:thin;max-width:100%}.distEq mjx-container[jax],.formula mjx-container[jax],.step mjx-container[jax],.ex p mjx-container[jax],.words mjx-container[jax]{display:inline-block;vertical-align:middle;max-width:100%}.distEq mjx-container[jax] svg,.formula mjx-container[jax] svg,.step mjx-container[jax] svg,.ex p mjx-container[jax] svg,.words mjx-container[jax] svg{display:block}.graph .reading{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}.distLab .explain{font-size:14px;color:var(--body);margin-top:9px}.distLab .stats{color:var(--muted);font-size:13px}.distLab .stats b{color:var(--ink)}.distLab .summary{padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}.zones{align-items:center;margin:6px 0 10px}.zones button.pick{padding:3px 10px}.shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.shortcuts button{font-size:13px;color:var(--blue);background:var(--soft);padding:5px 9px;border-radius:7px}.chartKey{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.chartKey b{color:var(--amber)}.distSheet{display:grid;grid-template-columns:145px minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.distSheet[hidden]{display:none}.distSheet .chart{width:100%;display:block;color:var(--blue)}.distSheet .chart+.chart{color:var(--good)}.distSheet .distEq{padding:4px 0}.distSheet span{color:var(--muted);font-size:13px}.distSheet>div{min-width:0}
+@media(max-width:1160px){.lessonPair .lab{padding:14px}.graph{padding:10px}.graphs{gap:10px}}
+@media(max-width:760px){.lessonPair,.graphs{grid-template-columns:minmax(0,1fr)}.lessonPair{gap:14px}.sliders{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 15px}.sliders label:last-child:nth-child(odd){grid-column:1/-1}.distLab .pick{padding:5px 8px}.sliders label{font-size:13px}.distLab .stats{line-height:1.9}.distLab .row h3{font-size:15px}.lessonPair .lab{padding:12px}.graph svg.chart{max-height:188px}.zones{font-size:13px}.zones button.pick{padding-inline:7px}}
+@media(max-width:530px){.distSheet{grid-template-columns:1fr}.distSheet>div:first-child{display:flex}.distSheet .chart{width:50%}.distSheet .chart+.chart{margin-left:4px}.lessonPair .lab{margin-inline:-5px;width:calc(100% + 10px)}}
+mjx-container.MathJax[jax="SVG"]{display:inline-block;vertical-align:middle;max-width:100%}mjx-container.MathJax[jax="SVG"]>svg{display:block}mjx-container mjx-assistive-mml{left:0!important;max-width:100%!important}
 </style></head>
 <body>
 <header><div class="wrap row"><div class="flex"><button class="menu" aria-label="打开目录" onclick="drawer(true)" data-i="menu"></button><div class="brand flex"><svg class="logo" viewBox="0 0 40 42" aria-hidden="true"><path d="M3 9 18 3q2-1 4 0l15 6v25l-17 6-17-6Z" fill="#386ef5"/><path d="M20 15 37 9v25l-17 6Z" fill="#2055d9"/><path d="m3 9 17 6 17-6-17-7Z" fill="#7ba6ff"/><path d="m9 15 7 2m-7 3 7 2m-7 3 5 1.5m11 3v-4m4 3v-7m4 6V16" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"/></svg>概率自习室</div><span class="subtitle">概率论与数理统计 · 期末复习</span></div><div class="tools flex"><button aria-label="公式速查" title="公式速查" onclick="sheet()" data-i="fx"><span>公式速查</span></button><button aria-label="我的收藏" title="我的收藏" onclick="favorites()" data-i="star"><span>我的收藏</span><b id="favNum">0</b></button><button class="theme" id="theme" aria-label="切换明暗主题" title="切换明暗主题" onclick="toggleTheme()"></button></div></div></header>
@@ -65,37 +72,37 @@ $P(D)=\sum_iP(A_i)P(D\mid A_i)$；$P(A_i\mid D)=\dfrac{P(A_i)P(D\mid A_i)}{P(D)}
 A1 第3页 · 二|甲乙机床分别生产 30% 和 70% 的产品，次品率分别为 3% 和 2%。随机取一件，次品概率是多少？已知是次品，哪台机床更可能生产了它？|次品概率 $0.023$，更可能来自乙。|设想有 1000 件，甲生产 300 件，平均有 $300\times0.03=9$ 件次品。|乙生产 700 件，平均有 $700\times0.02=14$ 件次品。|两条来源相加，$P(D)=0.009+0.014=0.023$。|在次品中，甲占 $9/23$，乙占 $14/23$，所以选乙。
 A2 第4页 · 二|合格率为 90%，合格品误判为次品的概率为 0.05，次品误判为合格的概率为 0.02。求被判合格的概率，以及已判合格时确实合格的概率。|$0.857$ 和 $855/857\approx0.9977$。|合格且判合格的概率为 $0.9(1-0.05)=0.855$。|次品且判合格的概率为 $0.1\times0.02=0.002$，两项相加得 $0.857$。|已判合格时，真正合格的比例为 $0.855/0.857$。
 @@随机变量及其分布
-##分布律与分布函数|cdf|用一个数记录随机结果
-随机变量 X 把试验结果变成数。能把取值逐个列出的叫离散型。分布律列出每个值的概率，分布函数则把不超过指定门槛的概率都加起来。
-一天收到 0、1、2 个包裹的概率依次为 0.2、0.5、0.3。收到至多一个包裹的概率为 $F(1)=0.7$。
-$p_i\ge0,\quad\sum_i p_i=1$；$F(x)=P(X\le x)$；$P(a<X\le b)=F(b)-F(a)$
-分布函数单调不减、右连续，从 0 走到 1。跳跃的高度就是该点的概率。
+##分布律、密度与分布函数|cdf|“恰好等于”和“不超过”差在哪？
+随机变量 X 给随机结果赋一个数。包裹件数可以逐个列出，用离散型的分布律 p 描述。等待时长可以连续变化，用连续型的概率密度 f 描述。两类变量都有分布函数 F，回答同一个问题——到 x 为止，一共积累了多少概率？
+一天收到 0、1、2 件包裹的概率依次是 0.2、0.5、0.3。恰好 1 件的概率是 0.5，至多 1 件还要算上 0 件，所以是 0.7。换成在 0 到 2 小时内均匀到达，恰好第 1 小时到达的概率是 0，1 小时内到达的概率是 0.5。
+分布函数 $F(x)=P(X\le x)$；离散型 $F(x)=\sum_{x_i\le x}p_i$；连续型 $F(x)=\int_{-\infty}^x f(t)\,dt$；两类通用 $P(a<X\le b)=F(b)-F(a)$
+F 从 0 趋向 1，单调不减且右连续。离散型看跳跃高度，$P(X=x)=F(x)-F(x^-)$，其中 $F(x^-)$ 表示从左边靠近 x 时的累计概率。连续型没有跳跃。
 A1 第2页 · 一(3)|X 的取值为 $-1,0,1,2$，对应概率为 $0.1,\alpha,0.2,0.3$。求 $P(X^2\le1)$。|$0.7$。|利用总概率为 1，算出 $\alpha=1-0.1-0.2-0.3=0.4$。|把 $X^2\le1$ 改写为 $-1\le X\le1$，保留 $-1,0,1$ 三个值。|相加得 $0.1+0.4+0.2=0.7$。也可从 1 中减去取 2 的概率。
 ##常见离散分布|bin|数成功次数，还是等第一次成功？
-独立重复、每次成功率都是 p。只做一次叫伯努利试验，固定做 n 次数成功次数服从二项分布。一直试到首次成功所需的次数服从几何分布。单位时间内的随机到达次数常用泊松分布描述。
-十次打卡中成功几次用二项分布，第几次才首次成功用几何分布。若来客符合泊松过程，每小时平均来 3 人，就用参数 3 的泊松分布算一小时的人数。
-二项 $P(X=k)=C_n^kp^k(1-p)^{n-k}$；几何 $P(X=k)=(1-p)^{k-1}p,\ k\ge1$；泊松 $P(X=k)=e^{-\lambda}\lambda^k/k!,\ k\ge0$
-二项分布中组合数表示选出哪 k 次成功。几何分布这里包含成功的那一次。
+把可能的取值和每个值对应的概率列成表，就是分布律。算某个事件的概率，先圈出满足条件的取值，再把对应的概率相加。哪怕可能取值有无穷多个，只要能逐个列出，也可以是离散型。
+一次打卡是否成功用伯努利分布。各次独立、成功率相同时，固定打卡十次数成功次数用二项分布，一直试到首次成功用几何分布。若顾客按泊松过程到店，一小时内的到店人数用泊松分布。
+$p_k=P(X=k)\ge0,\quad\sum_k p_k=1$；$P(a<X\le b)=\sum_{a<k\le b}p_k$；整数取值时 $p_k=F(k)-F(k-1)$
+取值为整数时，$P(X<3)=F(2)$，$P(X\le3)=F(3)$。两者相差恰好取 3 的概率。
 A2 第4页 · 三|去车站要过 3 个路口，独立遇到红灯的概率均为 $2/5$。求遇到红灯次数 X 的分布律、分布函数、期望和方差。|四项概率依次为 $27,54,36,8$ 各除以 125。期望 $1.2$，方差 $0.72$。|有固定的 3 次独立试验，所以 $X\sim B(3,2/5)$，每次不遇红灯的概率为 $3/5$。|零次和三次的概率为 $(3/5)^3=27/125$ 与 $(2/5)^3=8/125$。|一次的概率为 $3(2/5)(3/5)^2=54/125$，两次为 $3(2/5)^2(3/5)=36/125$。|逐项累加得 $F(x)=\begin{cases}0&x<0\\27/125&0\le x<1\\81/125&1\le x<2\\117/125&2\le x<3\\1&x\ge3\end{cases}$。|二项分布的平均次数 $np=3(2/5)=1.2$，方差 $np(1-p)=1.2(3/5)=0.72$。
 B2 第2页 · 一(3)|每次独立试验成功率为 $3/4$，直到成功两次才停止。求试验次数的期望。|$8/3$。|把总次数拆成等到第一次成功的次数，以及此后再等一次成功的次数。|每段都是几何分布。设一段的平均次数为 m，第一次用掉 1 次，失败后平均还需 m 次，故 $m=1+(1/4)m$。|解得 $m=4/3$，两段相加为 $8/3$。
-##密度与连续分布|density|概率藏在曲线下的面积里
-连续型变量的密度 $f(x)$ 描述概率在各处的集中程度。总面积为 1，单点概率为 0。积分就是把区间内的小面积加起来。均匀分布密度是常数，指数分布常用来描述等待时间。
-公交车每 10 分钟准时来一班。随机时刻到站，等车时间在 0 到 10 分钟内均匀分布，等不到 3 分钟的概率为 $3/10$。
-$F(x)=\int_{-\infty}^x f(t)\,dt$；$U(a,b):\ f(x)=1/(b-a),\ a<x<b$；指数分布 $P(X>t)=e^{-\lambda t},\ t\ge0$
-密度可以大于 1。算区间概率时先与密度非零范围取交集。密度连续处有 $F'(x)=f(x)$。
+##常见连续分布|density|密度曲线有多高，和概率有什么关系？
+密度 f 的高度表示概率在附近有多集中。高度乘一小段宽度，近似等于落在这一小段的概率。把这些小块面积累加到 x，就得到分布函数 F。反过来，F 在密度连续处的斜率就是 f。
+准点公交每 10 分钟一班，随机到站的等车时间服从均匀分布。若顾客按泊松过程到店，等待下一位顾客的时间服从指数分布。许多独立小误差的总和常用正态分布近似。
+$f(x)\ge0,\quad\int_{-\infty}^{+\infty}f(t)\,dt=1$；$P(a<X\le b)=\int_a^b f(t)\,dt=F(b)-F(a)$；$F'(x)=f(x)$（密度连续处），$P(X=x)=0$
+密度可以大于 1，分布函数的值始终在 0 到 1 之间。区间端点加不加等号不影响连续型的概率。
 A1 第2页 · 一(4)|当 $0<x<4$ 时 $f(x)=x/8$，其他地方为 0。求 $P(X>2)$。|$3/4$。|只保留 $2<x<4$，所求为 $\int_2^4 x/8\,dx$。|因为 $x^2$ 的导数是 $2x$，原函数为 $x^2/16$。|上限代入再减下限，得 $4^2/16-2^2/16=3/4$。
 B1 第2页 · 一(2)|$X\sim U[2,5]$，独立观测三次，至少两次观测值大于 3 的概率是多少？|$20/27$。|一次观测成功的区间长度为 $5-3=2$，总长为 3，故 $p=2/3$。|恰有两次成功的概率是 $3(2/3)^2(1/3)=12/27$。|再加上全部成功的概率 $(2/3)^3=8/27$，得 $20/27$。
-##正态分布|normal|把不同的钟形曲线换到同一把尺子上
-$X\sim N(\mu,\sigma^2)$ 表示以均值 $\mu$ 为中心、标准差为 $\sigma$ 的正态分布。减去均值再除以标准差，就知道偏离中心几个标准差。
+##正态分布|normal|μ 控制中心，σ 控制宽度
+$X\sim N(\mu,\sigma^2)$ 的密度是钟形曲线。固定标准差 $\sigma$，改变均值 $\mu$ 会让曲线平移。固定均值，增大标准差会让曲线变宽、变矮，总面积始终为 1。分布函数则是一条上升的 S 形曲线，在均值处经过 0.5。
 考试成绩近似正态，均分 70，标准差 10。考 90 分对应 $z=(90-70)/10=2$，约有 2.28% 的人更高。
-$Z=(X-\mu)/\sigma\sim N(0,1)$；$\Phi(z)=P(Z\le z),\quad\Phi(-z)=1-\Phi(z)$
-正态记号第二项是方差。查表若给出从 0 到 z 的面积，正 z 要加 0.5 才得到左侧累计概率。
+$Z=(X-\mu)/\sigma\sim N(0,1)$；$\Phi(z)=P(Z\le z),\quad\Phi(-z)=1-\Phi(z)$；$P(\mu-r\sigma<X\le\mu+r\sigma)=2\Phi(r)-1$（$r>0$）
+正态分布记号的第二项是方差，标准化时除以标准差。例如 $N(3,4)$ 的中心是 3，标准差是 2。钟形曲线在 $\mu-\sigma$、$\mu+\sigma$ 处有两个拐点。
 A2 第2页 · 一(4)|设 $X\sim N(0,1)$，用 $\Phi$ 表示 $P(\lvert X\rvert>2)$。|$2[1-\Phi(2)]\approx0.0455$。|绝对值大于 2 对应左侧 $X<-2$ 和右侧 $X>2$。|对称性说明两边等大，右尾为 $1-P(X\le2)=1-\Phi(2)$。|两尾相加。查表 $\Phi(2)\approx0.97725$，所以结果为 $2\times0.02275$。
 B2 第2页 · 一(2)|已知 $X\sim N(3,\sigma^2)$ 且 $P(3<X<6)=0.2$，求 $P(X<0)$。|$0.3$。|中心为 3，左侧总面积为 0.5。|区间 $(0,3)$ 与 $(3,6)$ 关于 3 对称，因此前者的概率也是 0.2。|左侧总面积扣去中间这段，得 $0.5-0.2=0.3$。
 ##随机变量的函数|square|换了计分规则，怎样求新分布？
-先写出新变量的取值范围，再把 $Y\le y$ 翻译成对 X 的限制。这样就能求出 Y 的分布函数，连续的部分再求导得到密度。
-正方形边长在 0 到 2 米内均匀变化。面积等于边长的平方，面积不超过 1 的概率就是边长不超过 1 的概率。
-$F_Y(y)=P(g(X)\le y)$；$f_Y(y)=F_Y'(y)$（可导处）
+先写出新变量的取值范围。离散型把映射到同一个新值的概率相加。求连续型新变量的密度时，先把 $Y\le y$ 翻译成对 X 的限制，算出分布函数，再分段求导。
+温差取 −2 和 2 时，平方都得到 4，要把两个概率加起来。如果正方形的边长在 0 到 2 米内均匀变化，面积不超过 1 的概率就等于边长不超过 1 的概率。
+离散型 $P(Y=y)=\sum_{g(x_i)=y}P(X=x_i)$；通用 $F_Y(y)=P(g(X)\le y)$；Y 为连续型时 $f_Y(y)=F_Y'(y)$（几乎处处）
 若 X 也能取负值，$X^2\le y$ 在 $y\ge0$ 时要保留从 $-\sqrt y$ 到 $\sqrt y$ 的整个区间。
 B2 第5页 · 四|$X\sim U(0,2)$，求 $Y=X^2$ 的概率密度。|在 $0<y<4$ 时为 $1/(4\sqrt y)$，其他处可取 0。|边长从 0 到 2，所以面积在 0 到 4。$y\le0$ 时分布函数为 0，$y\ge4$ 时为 1。|中间这段利用非负性取平方根，$P(X^2\le y)=P(X\le\sqrt y)$。|均匀分布用长度比，得到 $F_Y(y)=\sqrt y/2$。|对 $y^{1/2}/2$ 求导，指数乘到前面再减 1，得 $y^{-1/2}/4$。
 @@多维随机变量及其分布
@@ -240,6 +247,29 @@ const chapters=notes.trim().split('@@').slice(1).map((block,c)=>{
  });
  return {name:name.trim(),sections,count:sections.reduce((v,x)=>v+x.problems.length,0)};
 });
+// 先给原卷题编号，再追加配对练习，已有收藏仍然指向原题。
+function addPractice(lab,items){
+ const section=all.find(x=>x.lab===lab);
+ for(const line of items.trim().split(/\r?\n/)){
+  const [src,q,a,...steps]=line.split('|');
+  const p={id:bank.length,src,q,a,steps,parent:section.id};
+  bank.push(p);section.problems.push(p);chapters[section.c].count++;
+ }
+}
+addPractice('cdf',String.raw`
+B1 第2页 · 一(3) 改编|已知连续型随机变量的密度 $f(x)=\frac12 e^{-\lvert x\rvert}$，求分布函数 $F(x)$，再比较 $f(0)$、$F(0)$ 和 $P(X=0)$。|$F(x)=\begin{cases}\tfrac12e^x&x<0\\1-\tfrac12e^{-x}&x\ge0\end{cases}$。前两个数均为 0.5，单点概率为 0。|密度中的绝对值在 0 左右有不同写法。$t<0$ 时 $-\lvert t\rvert=t$，$t\ge0$ 时 $-\lvert t\rvert=-t$。|若 $x<0$，只需积左半边，$F(x)=\int_{-\infty}^x e^t/2\,dt=e^x/2$。|到 0 为止已经积了 $1/2$。若 $x\ge0$，再加 $\int_0^x e^{-t}/2\,dt=(1-e^{-x})/2$，合计 $1-e^{-x}/2$。|在 0 处，密度的高度和左侧面积碰巧都等于 $1/2$。单个点宽度为 0，所以概率仍为 0。|检查两段在 0 处相接，且 $F(-\infty)=0$、$F(+\infty)=1$。原卷答案第一段的条件应为 $x<0$。
+`);
+addPractice('bin',String.raw`
+补充题 · 伯努利分布|一次抽奖中奖的概率为 0.3，中奖记 $X=1$，未中记 $X=0$。求分布律、$F(0.5)$ 以及 $P(0<X\le1)$。|$P(X=0)=0.7$，$P(X=1)=0.3$，后两问分别为 0.7、0.3。|只有中和不中两种结果，未中的概率为 $1-0.3=0.7$。|$F(0.5)$ 把所有不超过 0.5 的取值加起来，只有 0 符合，得 0.7。|$P(0<X\le1)=F(1)-F(0)=1-0.7=0.3$。若把左端改成闭端点，0 也算进去，结果变成 1。
+A2 第3页 · 一(6) 改编|X 服从参数为 2 的泊松分布。求 $P(X=2)$、$F(2)$ 和 $P(X\ge2)$。|分别是 $2e^{-2}$、$5e^{-2}$ 和 $1-3e^{-2}$。|代入分布律 $p_k=e^{-2}2^k/k!$。先算 $p_0=e^{-2}$、$p_1=2e^{-2}$。|恰好两次的概率为 $p_2=e^{-2}2^2/2!=2e^{-2}$。|至多两次要把前三项相加，$F(2)=(1+2+2)e^{-2}$。|至少两次的反面是零次或一次，所以 $P(X\ge2)=1-F(1)=1-3e^{-2}$。若减去 $F(2)$ 就会漏掉恰好两次。
+B2 第3页 · 二(3)|独立同分布的 X、Y 满足 $P(X=k)=pq^{k-1}$，$k=1,2,\ldots$，$0<p<1$，$q=1-p$。求 $P(X=Y)$。|$p/(2-p)$。|相等包括两人都在第 1 次成功、都在第 2 次成功等互斥情况，逐项相加。|利用独立性，每一项 $P(X=k,Y=k)=p^2q^{2(k-1)}$。|提出 $p^2$，剩下 $1+q^2+q^4+\cdots$。它的公比为 $q^2<1$，无穷等比和为 $1/(1-q^2)$。|代回 $q=1-p$，化简 $p^2/[1-(1-p)^2]=p^2/(2p-p^2)=p/(2-p)$。
+`);
+addPractice('density',String.raw`
+B1 第4页 · 五 改编|一只元件的寿命 X 服从速率为 0.5 的指数分布，单位为千小时。写出密度与分布函数，求元件在 100 小时到 500 小时之间失效的概率。|当 $x\ge0$ 时 $f(x)=0.5e^{-0.5x}$，$F(x)=1-e^{-0.5x}$，负半轴上二者为 0。所求约为 0.1724。|速率为 0.5，代入密度 $\lambda e^{-\lambda x}$。寿命非负，因此负值处没有概率。|把密度从 0 积到 x，得 $[-e^{-0.5t}]_0^x=1-e^{-0.5x}$。|统一单位，100 小时是 0.1 千小时，500 小时是 0.5 千小时。|用累计概率作差，$F(0.5)-F(0.1)=e^{-0.05}-e^{-0.25}\approx0.1724$。切记作差的是 F，密度 f 需要先积分。
+`);
+addPractice('square',String.raw`
+A1 第2页 · 一(3) 改编|X 取 $-1,0,1,2$ 的概率依次是 $0.1,0.4,0.2,0.3$。求 $Y=X^2$ 的分布律和分布函数。|Y 取 $0,1,4$ 的概率分别为 $0.4,0.3,0.3$。$F_Y(y)=\begin{cases}0&y<0\\0.4&0\le y<1\\0.7&1\le y<4\\1&y\ge4\end{cases}$。|先把四个值分别平方，得到 $1,0,1,4$。去掉重复值，按从小到大排列。|只有 $X=0$ 产生 0，所以 $P(Y=0)=0.4$。$X=-1$ 或 $X=1$ 都产生 1，相加得 $0.1+0.2=0.3$。|仅 $X=2$ 对应 $Y=4$，概率为 0.3。核对三项之和为 1。|求 F 时从左向右累加。到 0 时跳到 0.4，到 1 时跳到 0.7，到 4 时跳到 1。分段时等号归右边的新台阶。
+`);
 const storageKey='probability.room.v1';let state={done:[],star:[],current:0,dark:false},persistent=true;
 try{Object.assign(state,JSON.parse(localStorage.getItem(storageKey)))}catch{persistent=false}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{persistent=false}}
@@ -275,11 +305,15 @@ function go(id){
  root.innerHTML=`<section class="card"><div class="heading row">${badge('概念背诵区','book')}<button class="minor" id="mark" onclick="mark()"></button></div><div class="split"><div class="words"><h3>${x.ask}</h3><p>${math(x.concept)}</p><div class="case"><b>生活案例</b>${math(x.example)}</div>${formulas(x.formula)}<div class="tip">${icon('idea')}<div>${math(x.tip)}</div></div></div><section class="lab" id="lab" aria-label="互动实验"></section></div></section>
  <section class="card"><div class="row">${badge('例题练习区','pen',true)}<small>先尝试，再核对</small></div>${x.problems.map(question).join('')}</section>
  <div class="foot row">${x.id?`<button class="minor" onclick="go(${x.id-1})">${icon('left')} 上一节</button>`:''}<button class="action" onclick="quiz(${x.c})">本章自测</button>${x.id+1<all.length?`<button class="mainBtn" onclick="go(${x.id+1})">${all[x.id+1].c===x.c?'下一节':'下一章'}<span> · ${all[x.id+1].title}</span>${icon('right')}</button>`:`<button class="mainBtn" onclick="quiz()">综合自测 ${icon('right')}</button>`}</div>`;
+ if(distGroups[x.lab]){
+   const pair=root.querySelector('.split'),words=pair.querySelector('.words');pair.className='lessonPair';
+   const rules=document.createElement('div');rules.append(words.querySelector('.formula'),words.querySelector('.tip'));pair.insertBefore(rules,$('lab'));
+ }
  progress();typeset(root);experiment(x.lab);window.scrollTo(0,0);
 }
 function modal(title,html){drawer(false);$('dialogName').textContent=title;const box=$('contents');clear(box);box.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;typeset(box)}
-function sheet(){modal('公式速查',`<input autofocus id="searchBox" type="search" placeholder="搜索知识点，如 正态、贝叶斯、方差" aria-label="搜索知识点" oninput="filterSheet(this.value)"><small>点击小节名回到相应讲解。临界值下标表示右尾面积。</small><div id="nothing" hidden>未找到相应公式，试试更短的关键词。</div>`+all.map(x=>`<section class="formItem"><button onclick="go(${x.id})">${x.num} ${x.title} ${icon('right')}</button>${formulas(x.formula+(x.id===0?String.raw`；$P(A\cup B)=P(A)+P(B)-P(AB)$`:''))}</section>`).join(''))}
-function filterSheet(v){let count=0;document.querySelectorAll('.formItem').forEach((e,i)=>{const x=all[i];e.hidden=![x.title,x.formula,x.concept,x.tip,chapters[x.c].name].join('').toLowerCase().includes(v.trim().toLowerCase());if(!e.hidden)count++});$('nothing').hidden=count>0}
+function sheet(){modal('公式速查',`<input autofocus id="searchBox" type="search" placeholder="搜索知识点，如 正态、贝叶斯、方差" aria-label="搜索知识点" oninput="filterSheet(this.value)"><small>点击名称回到对应讲解。临界值下标表示右尾面积。</small><div class="shortcuts"><button onclick="$('searchBox').value='分布图';filterSheet('分布图')">常见分布图与公式</button><button onclick="$('searchBox').value='';filterSheet('')">全部公式</button></div><div id="nothing" hidden>未找到相应公式，试试更短的关键词。</div>`+all.map(x=>`<section class="formItem" data-section="${x.id}"><button onclick="go(${x.id})">${x.num} ${x.title} ${icon('right')}</button>${formulas(x.formula+(x.id===0?String.raw`；$P(A\cup B)=P(A)+P(B)-P(AB)$`:''))}</section>`+(x.lab==='cdf'?distSheet():'' )).join(''))}
+function filterSheet(v){let count=0;document.querySelectorAll('.formItem').forEach(e=>{const x=all[e.dataset.section],haystack=x?[x.title,x.formula,x.concept,x.tip,chapters[x.c].name].join(''):e.dataset.keywords;e.hidden=!haystack.toLowerCase().includes(v.trim().toLowerCase());if(!e.hidden)count++});$('nothing').hidden=count>0}
 function favorites(){let pos=dlg.scrollTop;modal('我的收藏',`<div id="savedList">${state.star.length?state.star.map((id,i)=>`<div>${question(bank[id],i)}<button class="plain small" style="margin-top:8px" onclick="go(${bank[id].parent})">复习 ${all[bank[id].parent].title}${icon('right')}</button></div>`).join(''):'还没有收藏。点击例题右上角的星标，就可以在这里集中复习。'}</div>`);dlg.scrollTop=pos}
 function guide(){modal('使用说明与题目来源',`<h3>从哪里开始？</h3><p>零基础可以按目录顺序学。每节先读概念，动手改变实验条件，然后合上讲解，用纸笔独立做题。能说出每一步的理由后，点击“标记掌握”。考前可以从“闭卷自测”抽题，或用星标集中复习错题。</p><div class="note">${persistent?'进度、收藏和上次位置保存在当前浏览器的本地存储中。移动文件、清除浏览器数据或使用隐私模式可能影响记录。':'当前浏览器不允许本地存储，进度仅在本次打开期间有效。'}</div><h3>读懂常见符号</h3><p>${math(String.raw`$A\cup B$ 表示至少发生一个，$AB=A\cap B$ 表示同时发生，$\bar A$ 表示 A 没发生。$X\sim N(\mu,\sigma^2)$ 读作 X 服从均值为 μ、方差为 σ² 的正态分布。$\sum$ 是连续相加，$\prod$ 是连续相乘，$\int$ 可以用来计算曲线下的面积。`)}</p><p>本页用右尾标记临界值。例如 z₀.₀₂₅ 表示右边留 2.5% 面积的位置，等于 1.96。实验中的频率会随随机结果波动，图中数值按显示位数取近似。</p><h3>四份期末模拟卷</h3><p>A1　7536496.pdf　　A2　7536498.pdf<br>B1　7536500.pdf　　B2　7536502.pdf</p><p>共 ${all.length} 节、${bank.length} 道练习，其中 ${bank.filter(p=>!p.src.startsWith('补充')).length} 道选自或改编自上传试卷。页码从封面算起。题干有精简，保留考点和计算数据。改动情境、设问的题目已注明改编。分步解析按题干重新计算。</p><p class="note">核对提示　A1 一(2) 的 0.8 是分母，条件概率为 0.75。A1 六的相关系数因 $Y=-1$ 而为正。B1 八(2) 用题给的 $s=0.8$ 计算得到下限约为 0.230。</p><small>数学排版采用内嵌的 MathJax 3.2.2（Apache License 2.0）。页面无需联网。</small>`)}
 function quiz(c=-1){
@@ -310,8 +344,170 @@ function bars(vals,labels,hi=-1,max=Math.max(...vals)){
 }
 const bell=z=>Math.exp(-z*z/2);
 function phi(x){const h=x/120;let sum=1+bell(x);for(let i=1;i<120;i++)sum+=bell(h*i)*(i%2?4:2);return .5+h*sum/(3*Math.sqrt(2*Math.PI))}
+// 第二章的图、公式和速查表共用同一套分布定义。所有 x 均为原变量的取值。
+const distGroups={cdf:['parcel','wait'],bin:['binomial','bernoulli','geometric','poisson'],density:['uniform','exponential','gaussian','ramp'],normal:['gaussian']};
+const distDefs={
+ parcel:{name:'离散型 · 包裹件数',intro:'拖到 1，再拖到 1.5。累计概率不变，但件数不可能恰好等于 1.5。',
+  eq:String.raw`$p(0)=0.2,\ p(1)=0.5,\ p(2)=0.3$`,F:String.raw`$F(x)=\sum_{k\le x}p(k)$`,
+  params:[],make:()=>discrete([.2,.5,.3],0,1,1.1,.49,.1)},
+ bernoulli:{name:'伯努利分布',intro:'一次试验只有成败两种结果。成功记 1，失败记 0，成功的概率是 p，也叫两点分布。',
+  eq:String.raw`$p(0)=1-p,\quad p(1)=p$`,F:String.raw`$F(x)=\begin{cases}0&x<0\\1-p&0\le x<1\\1&x\ge1\end{cases}$`,
+  moments:String.raw`$E(X)=p,\quad D(X)=p(1-p)$`,params:[['成功率 p',0,1,.05,.3]],make:p=>discrete([1-p,p],0,0,p,p*(1-p),.1)},
+ binomial:{name:'二项分布',intro:'X 记录 n 次独立试验中成功的次数。每次成功率相同，组合数表示选出哪 k 次成功。',
+  eq:String.raw`$p(k)=C_n^k p^k(1-p)^{n-k},\quad k=0,\ldots,n$`,F:String.raw`$F(x)=\sum_{0\le k\le\min(x,n)}p(k)$`,
+  moments:String.raw`$E(X)=np,\quad D(X)=np(1-p)$`,params:[['试验次数 n',1,12,1,3],['成功率 p',0,1,.05,.4]],
+  make:(n,p)=>{let c=1;return discrete(seq(n+1,k=>{if(k)c*= (n-k+1)/k;return c*p**k*(1-p)**(n-k)}),0,1,n*p,n*p*(1-p))}},
+ geometric:{name:'几何分布',intro:'独立重复试验，成功率固定为 p。从第 1 次数起，首次成功的那次也算进去。前 k−1 次都失败，第 k 次才成功。',
+  eq:String.raw`$p(k)=(1-p)^{k-1}p,\quad k=1,2,\ldots$`,F:String.raw`$F(x)=\begin{cases}0&x<1\\1-(1-p)^{\lfloor x\rfloor}&x\ge1\end{cases}$`,
+  moments:String.raw`$E(X)=1/p,\quad D(X)=(1-p)/p^2$`,params:[['成功率 p',.1,1,.05,.35]],make:p=>discrete(seq(12,i=>p*(1-p)**i),1,3,1/p,(1-p)/(p*p))},
+ poisson:{name:'泊松分布',intro:'固定时段内平均发生 λ 次。把时段和参数的时间单位对齐，再求恰好 k 次或至多 k 次。',
+  eq:String.raw`$p(k)=e^{-\lambda}\dfrac{\lambda^k}{k!},\quad k=0,1,\ldots$`,F:String.raw`$F(x)=\sum_{0\le k\le x}e^{-\lambda}\dfrac{\lambda^k}{k!}$`,
+  moments:String.raw`$E(X)=D(X)=\lambda$`,params:[['平均次数 λ',.5,7,.1,2]],make:l=>{let p=Math.exp(-l);return discrete(seq(15,k=>k?(p*=l/k):p),0,2,l,l)}},
+ uniform:{name:'均匀分布',intro:'在区间 [a,b] 上，等长的子区间有相同概率。图中固定 a = 0，试试把 b 调到 0.5，密度高度就会变成 2。',
+  eq:String.raw`$f(x)=\begin{cases}1/(b-a)&a\le x\le b\\0&\text{其他}\end{cases}$`,F:String.raw`$F(x)=\begin{cases}0&x<a\\(x-a)/(b-a)&a\le x\le b\\1&x>b\end{cases}$`,
+  moments:String.raw`$E(X)=(a+b)/2,\quad D(X)=(b-a)^2/12$`,params:[['右端点 b',.5,10,.5,2]],
+  make:b=>({a:-b*.25,b:1.25*b,left:0,right:b,ticks:[0,b/2,b],top:1.2/b,mean:b/2,variance:b*b/12,x:b/2,step:.025,f:t=>t<0||t>b?0:1/b,F:t=>Math.min(1,Math.max(0,t/b))})},
+ exponential:{name:'指数分布',intro:'以 λ 表示单位时间内的平均到达次数。若到达符合泊松过程，等待下一次到达的平均时间是 1/λ。',
+  eq:String.raw`$f(x)=\begin{cases}\lambda e^{-\lambda x}&x\ge0\\0&x<0\end{cases}$`,F:String.raw`$F(x)=\begin{cases}1-e^{-\lambda x}&x\ge0\\0&x<0\end{cases}$`,
+  moments:String.raw`$E(X)=1/\lambda,\quad D(X)=1/\lambda^2$`,params:[['速率 λ',.5,3,.1,1]],
+  make:l=>({a:-1,b:6,left:0,right:6,ticks:[0,1,2,3,4,5,6],top:Math.max(1.1,l*1.1),mean:1/l,variance:1/l**2,x:1,step:.05,f:t=>t<0?0:l*Math.exp(-l*t),F:t=>t<0?0:1-Math.exp(-l*t)})},
+ gaussian:{name:'正态分布',intro:'改变 μ 看中心平移，改变 σ 看峰高与宽度。图中坐标刻度固定，蓝色阴影从左侧累积到 x。',
+  eq:String.raw`$f(x)=\dfrac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}$`,F:String.raw`$F(x)=\Phi\!\left(\dfrac{x-\mu}{\sigma}\right)$`,
+  moments:String.raw`$E(X)=\mu,\quad D(X)=\sigma^2,\quad \sigma>0$`,params:[['均值 μ',-2,2,.1,0],['标准差 σ',.75,2,.05,1]],
+  make:(m,s)=>({a:-6,b:6,left:-6,right:6,ticks:[-6,-4,-2,0,2,4,6],top:.56,mean:m,variance:s*s,x:1,step:.01,s,f:t=>bell((t-m)/s)/(s*Math.sqrt(2*Math.PI)),F:t=>{const z=(t-m)/s;return z<=-8?0:z>=8?1:phi(z)}})},
+ ramp:{name:'例题 · 斜线密度',intro:'对应 A1 卷第一大题第 4 小题。拖到 x = 2，先找左侧三角形的面积，再用总面积 1 减去它。',
+  eq:String.raw`$f(x)=\begin{cases}x/8&0\le x\le4\\0&\text{其他}\end{cases}$`,F:String.raw`$F(x)=\begin{cases}0&x<0\\x^2/16&0\le x\le4\\1&x>4\end{cases}$`,
+  params:[],make:()=>({a:-1,b:5,left:0,right:4,ticks:[0,1,2,3,4],top:.6,mean:8/3,variance:8/9,x:2,step:.1,f:t=>t<0||t>4?0:t/8,F:t=>t<=0?0:t>=4?1:t*t/16})}
+};
+distDefs.wait={...distDefs.uniform,name:'连续型 · 到达时间',intro:'到达时间在 0 到 2 小时内均匀分布。把 x 从 1 拖到 1.5，密度保持 0.5，左侧面积从 0.5 增至 0.75。',params:[],make:()=>distDefs.uniform.make(2),eq:String.raw`$f(x)=\begin{cases}0.5&0\le x\le2\\0&\text{其他}\end{cases}$`,F:String.raw`$F(x)=\begin{cases}0&x<0\\x/2&0\le x\le2\\1&x>2\end{cases}$`};
+function discrete(values,start,x,mean,variance,step=1){
+ const end=start+values.length-1,points=seq(values.length,i=>start+i),cumulative=[];
+ let sum=0;for(const v of values)cumulative.push(Math.min(1,sum+=v));
+ return {discrete:true,points,start,end,x,step,mean,variance,a:start-1,b:end+1,top:Math.min(1,Math.ceil(Math.max(...values)*11)/10),
+  ticks:points.filter((k,i)=>values.length<10||i%2===0),tail:Math.max(0,1-sum),f:k=>values[k-start]||0,
+  F:t=>t<start?0:cumulative[Math.min(end,Math.floor(t))-start]};
+}
+const probNum=n=>n>0&&n<.0000005?'< 0.0000005':n<1&&n>.9999995?'> 0.9999995':(fmt(n,6)===n?'= ':'≈ ')+fmt(n,6);
+function distChart(d,x,isF,zone=0){
+ const {a,b,f,F,points,discrete,s,mean}=d,yMax=isF?1:d.top,col='currentColor',muted='var(--muted)',grid='var(--line)';
+ const X=v=>38+308*(v-a)/(b-a),Y=v=>151-121*v/yMax;
+ const sample=(fn,l,r)=>seq(181,i=>{let t=l+(r-l)*i/180;return `${fmt(X(t),2)},${fmt(Y(fn(t)),2)}`});
+ let g='';
+ for(const t of [0,.5,1]){const h=Y(t*yMax);g+=line(38,h,346,h,t===0?axis:grid)+text(17,h+4,fmt(t*yMax,2),muted,12)}
+ g+=line(38,30,38,151)+d.ticks.map(t=>line(X(t),151,X(t),155)+text(X(t),170,fmt(t,2),muted,12)).join('')+text(357,155,'x',muted);
+ if(discrete){
+  if(isF){
+   let prev=0,l=a;
+   for(const k of points){const v=F(k);g+=line(X(l),Y(prev),X(k),Y(prev),col,2.5);
+    if(v-prev>.000001)g+=line(X(k),Y(prev),X(k),Y(v),axis,1,'3 4')+`<circle cx="${X(k)}" cy="${Y(prev)}" r="3.3" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/>`;
+    g+=dot(X(k),Y(v),3.1,col);prev=v;l=k;
+   }g+=line(X(l),Y(prev),X(b),Y(prev),col,2.5);
+  }else{
+   const w=Math.min(36,(X(a+1)-X(a))*.62);
+   for(const k of points){const y=Y(f(k));g+=rect(X(k)-w/2,y,w,Math.max(0,151-y),col,k<=x?.86:.19,2);
+    if(points.length<=5)g+=text(X(k),y-7,fmt(f(k),3),col,12);
+   }
+  }
+ }else{
+  if(isF){
+   if(d.left>a)g+=line(X(a),Y(0),X(d.left),Y(0),col,2.5);
+   g+=path(sample(F,d.left,d.right),col,2.5);
+   if(d.right<b)g+=line(X(d.right),Y(1),X(b),Y(1),col,2.5);
+  }else{
+   const l=zone?mean-zone*s:d.left,r=zone?mean+zone*s:Math.min(d.right,x);
+   if(r>l)g+=poly(`${X(l)},151 ${sample(f,l,r).join(' ')} ${X(r)},151`,col,.23);
+   for(const [u,v] of [[a,d.left],[d.right,b]])if(u<v){let edge=u===a?v:u;g+=line(X(u),151,X(v),151,col,2.4)+line(X(edge),151,X(edge),Y(f(edge)),axis,1.4,'4 3')}
+   g+=path(sample(f,d.left,d.right),col,2.5);
+  }
+  if(s){
+   g+=line(X(mean),26,X(mean),151,muted,1.3,'3 3')+text(X(mean),15,'μ',muted,14);
+   if(isF)g+=line(38,Y(.5),X(mean),Y(.5),muted,1,'4 3')+dot(X(mean),Y(.5),3.4,col);
+   else for(const dir of [-1,1]){let t=mean+dir*s,tx=X(t);g+=line(tx,25,tx,151,axis,1,'3 4')+text(tx,15,dir<0?'μ−σ':'μ+σ',muted,12)+dot(tx,Y(f(t)),3.3,col)}
+  }
+ }
+ const valueAt=isF?F:f;
+ for(const v of (zone?[mean-zone*s,mean+zone*s]:[x])){
+  let px=X(v),py=Y(valueAt(v));g+=line(px,28,px,151,gold,1.6,'4 3');
+  if(isF)g+=line(38,py,px,py,gold,1.2,'3 4');
+  g+=dot(px,py,4.3,gold);
+ }
+ const label=isF?'累计概率 F(x)':discrete?'分布律 p(k)':'概率密度 f(x)';
+ return `<svg class="chart" viewBox="0 0 368 180" role="img" aria-label="${label}">${g}</svg>`;
+}
+function distSheet(){
+ return ['bernoulli','binomial','geometric','poisson','uniform','exponential','gaussian'].map(key=>{
+  const def=distDefs[key],d=def.make(...def.params.map(p=>p[4])),kind=d.discrete?'离散型 · 分布律':'连续型 · 密度',lab=d.discrete?'bin':d.s?'normal':'density';
+  return `<section class="formItem distSheet" data-keywords="${kind} ${def.name} 分布图 分布函数 期望 方差 ${def.intro}"><div>${distChart(d,d.x,false)}${distChart(d,d.x,true)}</div><div><button onclick="openDist('${lab}','${key}')">${def.name} ${icon('right')}</button> <span>${kind}</span><div class="distEq" style="color:var(--blue)">${math(def.eq)}</div><div class="distEq" style="color:var(--good)">${math(def.F)}</div><div class="distEq">${math(def.moments)}</div></div></section>`;
+ }).join('');
+}
+function openDist(lab,key){go(all.find(x=>x.lab===lab).id);distributionLab(lab,key);$('lab').scrollIntoView({block:'center'})}
+function distributionLab(group,key=distGroups[group][0]){
+ const root=$('lab'),def=distDefs[key],options=distGroups[group];
+ const heading={cdf:'同一个 x，读两张图',bin:'离散型分布图',density:'连续型分布图',normal:'正态分布的 μ 和 σ'}[group];
+ const values=def.params.map(p=>p[4]),initial=def.make(...values);
+ let zone=0;
+ const slider=([label,min,max,step,v],i)=>`<label><span class="row">${label}<output id="read${i}">${v}</output></span><input aria-label="${label}" type="range" min="${min}" max="${max}" step="${step}" value="${v}" id="param${i}"></label>`;
+ const graph=(title,eq,i)=>`<figure class="graph"><figcaption>${title}</figcaption><div id="plot${i}"></div><div class="reading" id="value${i}"></div><div class="distEq">${math(eq)}</div></figure>`;
+ clear(root);root.classList.add('distLab');
+ root.innerHTML=`<div class="row"><h3 class="flex">${icon('flask')}${heading}</h3><button onclick="distributionLab('${group}','${key}')">${icon('reset')}重置</button></div>
+ ${options.length>1?`<div class="distOptions">${options.map(k=>`<button class="pick ${key===k?'on':''}" aria-pressed="${key===k}" onclick="distributionLab('${group}','${k}')">${distDefs[k].name}</button>`).join('')}</div>`:''}
+ <p class="prompt">${def.intro}</p><div class="sliders">${def.params.map(slider).join('')}${slider(['门槛 x',initial.a,initial.end??initial.b,initial.step,initial.x],'X')}</div>
+ ${initial.s?`<div class="zones">${['左侧累计','μ ± σ','μ ± 2σ','μ ± 3σ'].map((s,i)=>`<button class="pick" data-zone="${i}">${s}</button>`).join('')}</div>`:''}
+ <div class="graphs">${graph(initial.discrete?'分布律 p(k) · 看柱高':'概率密度 f(x) · 看面积',def.eq,0)}${graph('分布函数 F(x) · 看累计值',def.F,1)}</div>
+ <div class="chartKey" id="distLegend"></div><div class="explain" id="distNote" aria-live="polite"></div>
+ ${group==='cdf'?'':`<div class="summary"><div class="distEq">${def.moments?math(def.moments):''}</div><div class="stats" id="distStats"></div></div>`}
+ <div class="shortcuts"><button onclick="sheet();$('searchBox').value='分布图';filterSheet('分布图')">${icon('layers')}七种分布图与公式</button></div>`;
+ const threshold=$('paramX');
+ const zoneButtons=[...root.querySelectorAll('[data-zone]')];
+ function update(){
+  const args=values.map((_,i)=>{let v=+$('param'+i).value;$('read'+i).value=v;return v});
+  const d=def.make(...args);
+  if(d.s&&zone===3){d.a=d.left=-8;d.b=d.right=8;d.ticks=[-8,-6,-4,-2,0,2,4,6,8]}
+  const max=d.end??d.b,min=d.a;
+  threshold.min=min;threshold.max=max;
+  const x=+threshold.value,p=d.f(x),F=d.F(x),m=d.mean,s=d.s;
+  $('readX').value=x;
+  threshold.closest('label').style.display=zone?'none':'';
+  zoneButtons.forEach((btn,i)=>{btn.classList.toggle('on',zone===i);btn.setAttribute('aria-pressed',zone===i)});
+  for(let i=0;i<2;i++)$('plot'+i).innerHTML=distChart(d,x,!!i,zone);
+  let first,second,note,legend;
+  if(zone){
+   const l=fmt(m-zone*s),r=fmt(m+zone*s),lower=d.F(l),upper=d.F(r);
+   first=`区间 [${l}, ${r}] 内的面积 ≈ ${((upper-lower)*100).toFixed(2)}%`;
+   second=`F(${r}) − F(${l}) ≈ ${fmt(upper-lower,6)}`;
+   legend=`两条橙线分别在 ${l} 和 ${r}，对应的累计概率约为 ${fmt(lower,6)} 和 ${fmt(upper,6)}。`;
+   note=`离均值不超过 ${zone} 个标准差的概率为 2Φ(${zone}) − 1。改变 μ 或 σ，阴影的位置或宽度会变，面积保持不变。`;
+  }else{
+   first=d.discrete?`P(X = ${x}) ${probNum(p)}`:`高度 f(${x}) ≈ ${fmt(p,5)}，单点概率为 0`;
+   second=`F(${x}) = P(X ≤ ${x}) ${probNum(F)}`;
+   if(d.discrete){
+    legend='蓝柱相加得到累计值。台阶左端的实心点表示取到，右端的空心点表示不取。';
+    note=`在 ${x} 处，F 从左极限 ${fmt(Math.max(0,F-p),6)} 跳到 ${fmt(F,6)}，差值约为 ${fmt(p,6)}。`;
+    if(p===0)note=`在 ${x} 处没有跳跃，因此 P(X = ${x}) = 0。F 仍要算上左边的所有概率。`;
+    if(key==='geometric')note+=' 公式中的 ⌊x⌋ 表示向下取整。';
+    if(key==='geometric'||key==='poisson')note+=` 图只画到 ${d.end}，其余取值的总概率约为 ${fmt(d.tail,6)}。`;
+   }else{
+    legend='橙线标出同一个 x。密度图中蓝色阴影的面积，等于分布函数图上橙点的高度。';
+    note=`P(X > ${x}) = 1 − F(${x}) ≈ ${fmt(1-F,6)}。`;
+    if(s)note=`μ − σ = ${fmt(m-s)}，μ = ${m}，μ + σ = ${fmt(m+s)}。标准化后 z ≈ ${fmt((x-m)/s)}。${note} 图只显示部分横轴，概率包含完整尾部。`;
+    else if(key==='wait'||key==='uniform')note+=` 从 0 到 ${fmt(Math.min(d.right,Math.max(x,0)))} 的宽度乘以高度 1/${d.right}，得到 ${fmt(F,6)}。`;
+    else if(key==='exponential'&&x>=0)note+=` 这正是等待时间超过 ${x} 的概率。`;
+   }
+  }
+  $('value0').textContent=first;$('value1').textContent=second;$('distLegend').textContent=legend;$('distNote').textContent=note;
+  if($('distStats'))$('distStats').textContent=`当前均值 ≈ ${fmt(m,4)}　方差 ≈ ${fmt(d.variance,4)}${s?`　标准差 = ${s}　峰高 ≈ ${fmt(d.f(m),4)}`:''}`;
+ }
+ zoneButtons.forEach((btn,i)=>btn.onclick=()=>{zone=i;update()});
+ root.querySelectorAll('input').forEach(input=>input.oninput=()=>{
+  if(key==='uniform'&&input!==threshold){
+   const b=+input.value;threshold.min=-b*.25;threshold.max=b*1.25;threshold.value=b/2;
+  }
+  update();
+ });typeset(root);update();
+}
 function experiment(key){
  const lab=$('lab');
+ if(distGroups[key]){distributionLab(key);return}
  function init(title,intro){lab.innerHTML=`<div class="row"><h3 class="flex">${icon('flask')}${title}</h3><button onclick="experiment('${key}')">${icon('reset')}重置</button></div><p>${intro}</p><div id="view"></div><div id="inputs"></div>`}
  function slider(title,intro,label,min,max,step,value,draw){init(title,intro);$('inputs').innerHTML=`<label><span class="row">${label}<output id="val"></output></span><input id="range" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;const update=()=>{const x=+$('range').value; $('val').value=x;const [img,txt]=draw(x);$('view').innerHTML=img+`<div class="result" aria-live="polite">${txt}</div>`};$('range').oninput=update;update()}
  function pick(title,intro,opts,draw){init(title,intro);$('inputs').innerHTML=`<div class="controls">${opts.map(t=>`<button class="pick">${t}</button>`).join('')}</div>`;const bs=[...lab.querySelectorAll('.pick')];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(a=>{a.classList.toggle('on',a===b);a.setAttribute('aria-pressed',a===b)});$('view').innerHTML=draw(i)});bs[0].click()}
@@ -330,10 +526,6 @@ function experiment(key){
   $('once').onclick=()=>run(1);$('many').onclick=()=>run(die?100:1000);run(0);break}
  case 'cond':pick('筛选骰子点数','蓝色表示点数大于 3。切换已知条件，看看分母怎么变。',['无限制','已知偶数','已知奇数'],i=>{let keep=[1,2,3,4,5,6].filter(v=>!i||v%2===i-1),h=keep.filter(v=>v>3).length;return svg(seq(6,j=>{let v=j+1,x=56+94*(j%3),y=35+72*Math.floor(j/3),on=keep.includes(v);return rect(x-30,y-28,60,56,on&&v>3?blue:axis,on?1:.15,9)+text(x,y+7,v,on?'white':axis,21)}).join(''))+report(`符合条件 ${h} 个 / 剩余 ${keep.length} 个 = ${pct(h/keep.length)}`)});break;
  case 'bayes':slider('次品来自哪台机床？','甲、乙次品率分别为 3% 和 2%。改变甲的产量占比。','甲的产量占比（%）',0,100,1,30,x=>{let p=x*.03/(x*.03+(100-x)*.02);return [svg(text(150,25,'次品的来源构成')+rect(10,44,280,30,gold)+rect(10,44,280*p,30,blue,1)+text(62,103,'甲 '+pct(p),blue,15)+text(232,103,'乙 '+pct(1-p),gold,15)),`全部次品率 ${fmt(2+x*.01)}%，${x===40?'两者一样可能':p>.5?'甲更可能':'乙更可能'}。`]});break;
- case 'cdf':slider('阶梯状的分布函数','0、1、2 个包裹的概率分别为 0.2、0.5、0.3。','门槛 x',-1,3,.1,1,x=>{let y=x<0?0:x<1?.2:x<2?.7:1;return [svg(line(24,120,280,120)+path(['24,120','88,120','88,100','152,100','152,50','216,50','216,20','280,20'])+line(88+64*x,12,88+64*x,120,gold,1.5,'4 3')+dot(88+64*x,120-y*100,5,gold)+[0,1,2].map((i)=>text(88+i*64,138,i)+dot(88+i*64,[100,50,20][i])+text(14,[104,54,24][i],[.2,.7,1][i])).join('')),`F(${x}) = ${y}`]});break;
- case 'bin':slider('二项分布','固定做 3 次独立试验。每根柱子对应一种成功次数。','单次成功率 p',0,1,.05,.4,x=>[bars(seq(4,i=>[1,3,3,1][i]*x**i*(1-x)**(3-i)),['0 次','1 次','2 次','3 次'],-1,1),`平均成功 ${fmt(3*x)} 次，方差 ${fmt(3*x*(1-x),4)}`]);break;
- case 'density':slider('用面积算概率','密度 f(x) = x / 8，蓝色表示超过门槛的部分。','门槛 a',0,4,.1,2,x=>[curve(t=>t/8,0,4,[0,1,2,3,4],[[x,4]],[x]),`P(X > ${x}) = 1 − ${x}² / 16 ≈ ${pct(1-x*x/16)}`]);break;
- case 'normal':slider('标准正态分布','蓝色阴影是 z 左侧的概率，橙色虚线标出 z。','标准分数 z',-3.5,3.5,.01,1.96,x=>[curve(bell,-4,4,[-3,-2,-1,0,1,2,3],[[-4,x]],[x]),`Φ(${x}) ≈ ${phi(x).toFixed(4)}，右尾 ≈ ${(1-phi(x)).toFixed(4)}`]);break;
  case 'square':slider('从边长到面积','外框边长 2 米。把允许的最大面积变大，观察对应边长。','面积上限 y（平方米）',0,4,.1,1,x=>{let d=Math.sqrt(x)*60;return [svg(rect(91,7,120,120,axis,.22)+rect(91,127-d,d,d,blue,.5)+text(250,65,'边长上限')+text(250,88,fmt(Math.sqrt(x))+' 米',blue,14)+text(80,13,'2')+text(211,141,'2')+text(80,139,'0')),`边长不超过 ${fmt(Math.sqrt(x))} 米的概率为 ${pct(d/120)}。`]});break;
  case 'joint':pick('按列观察联合分布','行从上至下是 Y = −1、0、1。点选一列，再除以列和。',['X = 1','X = 2','X = 3'],i=>{let cols=[[.2,.1,.1],[.1,0,.1],[0,.3,.1]],s=cols[i].reduce((a,b)=>a+b,0);return svg(cols.map((col,k)=>text(85+75*k,16,'X = '+(k+1))+col.map((v,j)=>rect(50+75*k,24+39*j,70,34,k===i?blue:axis,k===i?.85:.15,6)+text(85+75*k,46+j*39,v,k===i?'white':'currentColor',15)+(k===0?text(23,46+j*39,'Y='+ (j-1)):'')).join('')).join(''))+report(`列和 ${fmt(s)}，条件概率为 ${cols[i].map(v=>fmt(v/s)).join('、')}。`)});break;
  case 'area':slider('两人见面','两人在 60 分钟内独立均匀到达，先到的人等同样久。蓝色是能见面的区域。','愿意等待的分钟数',0,60,1,15,x=>{let d=2*x;return [svg(rect(90,6,120,120,axis,.17)+poly(`90,126 90,${126-d} ${210-d},6 210,6 210,${6+d} ${90+d},126`,blue,.55)+line(90,126,210,6)+text(71,14,'60')+text(83,138,'0')+text(222,138,'60')+text(148,141,'甲到达时间')+text(47,70,'乙到达时间')),`见面概率 ≈ ${pct(1-(1-x/60)**2)}，两角的浅色区域表示错过。`]});break;
