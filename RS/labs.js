@@ -11,7 +11,9 @@ const LABS = [
   { id: 'freq', no: '06', tag: '第7章 · 频率域滤波', title: '频率域滤波器：理想、巴特沃斯、高斯', hook: '同一个 D₀，过渡带越陡，振铃风险越高', desc: '调节截止频率 D₀、阶数 n 与低通/高通，实时看二维传递函数热图与一维剖面曲线如何变化。', src: '公式见 复习.pdf p.394–411｜汇编 P.333–350' },
   { id: 'otsu', no: '07', tag: '第10章 · 阈值分割', title: 'Otsu 阈值搜索：让类间方差最大', hook: '最佳阈值不是“最中间的灰”，而是 G 的峰值', desc: '拖动阈值 T，实时查看目标/背景概率、均值与类间方差 G；一键跳到 Otsu 最优阈值并查看分割结果。', src: '公式见 第10章 …提取.pdf p.14–15｜汇编 P.400–401' },
   { id: 'morph', no: '08', tag: '第10章 · 数学形态学', title: '形态学沙盘：腐蚀、膨胀、开、闭', hook: '先瘦再胖去碎块，先胖再瘦补空洞', desc: '点击 9×9 二值网格编辑目标，切换十字/方形结构元素与四种运算，比较前后像元数量和形状变化。', src: '公式见 第10章 …提取.pdf p.23–30｜汇编 P.408–415' },
-  { id: 'convcalc', no: '09', tag: '第13章 · CNN', title: '卷积输出尺寸计算器', hook: '向下取整，不是四舍五入', desc: '拖动输入尺寸、卷积核、填充与步长，自动代入 n_out=⌊(n_in+2p−f)/s+1⌋，并显示尺寸变化示意。', src: '公式见 13-2 卷积神经网络基础.pdf p.12｜汇编 P.541' }
+  { id: 'convcalc', no: '09', tag: '第13章 · CNN', title: '卷积输出尺寸计算器', hook: '向下取整，不是四舍五入', desc: '拖动输入尺寸、卷积核、填充与步长，自动代入 n_out=⌊(n_in+2p−f)/s+1⌋，并显示尺寸变化示意。', src: '公式见 13-2 卷积神经网络基础.pdf p.12｜汇编 P.541' },
+  { id: 'rf', no: '10', tag: '第13章 · 感受野（重点）', title: '感受野逐层动画与计算器', hook: '越深越大；步长越靠前，放大越明显', desc: '编辑卷积核 k、步长 s、空洞率 d、填充 p 与层数，逐层播放感受野扩张动画，同步核对 r_l、累计步长 J_l、输出尺寸与闭式结果。', src: '课程定性结论：汇编 P.541｜递推/闭式为资料未覆盖的补充内容：Araujo, Norris & Sim (2019), Distill（CC BY 4.0）' },
+  { id: 'convslide', no: '11', tag: '第13章 · 卷积/空洞', title: '卷积滑动与空洞卷积动画', hook: '看卷积核一步步扫过输入，空洞在哪里', desc: '调节卷积核 k、步长 s、填充 p 与空洞率 d，播放卷积核滑动，实时生成输出特征图，并观察单层感受野跨度 k_eff=d(k−1)+1。', src: '单层输出尺寸：汇编 P.541｜空洞等效核为补充：Araujo, Norris & Sim (2019), Distill（CC BY 4.0）' }
 ];
 const LAB_RENDERERS = {};
 
@@ -553,6 +555,349 @@ LAB_RENDERERS.convcalc = function (host) {
   render();
 };
 
+/* ==================== 10 感受野逐层动画与计算器 ==================== */
+LAB_RENDERERS.rf = function (host) {
+  const DISTILL = 'https://distill.pub/2019/computing-receptive-fields/';
+  const PRESETS = {
+    three: { name: '三层 3×3', layers: [{ k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }] },
+    five: { name: '五层 3×3', layers: [{ k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }] },
+    front: { name: 's=2 放第 1 层', layers: [{ k: 3, s: 2, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }] },
+    back: { name: 's=2 放最后层', layers: [{ k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 1, d: 1, p: 1 }, { k: 3, s: 2, d: 1, p: 1 }] },
+    dilated: { name: '三层空洞 d=2', layers: [{ k: 3, s: 1, d: 2, p: 2 }, { k: 3, s: 1, d: 2, p: 2 }, { k: 3, s: 1, d: 2, p: 2 }] }
+  };
+  host.innerHTML = `<div class="lab-intro"><div><h2>感受野逐层动画与计算器</h2><p>一个输出单元到底“看到”输入图像的哪一块？点击播放，看感受野怎样一层一层扩大；改 k、s、d、p 或层数，表格会同步给出 r<sub>l</sub>、累计步长 J<sub>l</sub> 与输出尺寸。</p><div class="src">${LABS.find(l => l.id === 'rf').src}</div></div></div>
+  <div class="lab-controls">
+    <div class="ctrl" style="flex:1;min-width:280px"><span class="clab">预设网络</span><div class="seg" id="rf-presets"></div></div>
+    <div class="ctrl" style="min-width:170px"><label>输入尺寸 n<sub>in</sub>：<output id="rf-nv">32</output></label><div class="range"><input type="range" id="rf-n" min="16" max="64" step="2" value="32"></div></div>
+  </div>
+  <div class="demo-tip">${icon('bulb')} 重点：普通 3×3 每加一层只多 2；把步长放在靠前的层，会放大后面各层的增量；空洞卷积不增加参数，却把等效核从 k 扩大到 d(k−1)+1。</div>
+  <div class="lab-stage">
+    <div class="lab-panel">
+      <div class="lp-head"><h4>感受野扩张动画</h4><span class="tag" id="rf-animtag">第 0 / L 层</span></div>
+      <canvas id="rf-canvas"></canvas>
+      <div class="lab-playbar"><button class="btn primary sm" id="rf-play">▶ 播放动画</button><button class="btn ghost sm" id="rf-prev">← 上一层</button><button class="btn ghost sm" id="rf-next">下一层 →</button><button class="btn ghost sm" id="rf-reset">${icon('reset')} 重置</button></div>
+    </div>
+    <div class="lab-panel">
+      <div class="lp-head"><h4>当前层读数与代入</h4><span class="tag">逐层递推（补充）</span></div>
+      <div class="m" id="rf-live" style="font-size:17px"></div>
+      <div class="readouts" id="rf-read"></div>
+      <div class="lp-note" id="rf-layer-note"></div>
+    </div>
+    <div class="lab-panel wide">
+      <div class="lp-head"><h4>逐层计算表（点击任一行跳到该层）</h4><span class="tag">r<sub>l</sub> = r<sub>l−1</sub> + d<sub>l</sub>(k<sub>l</sub>−1)·J<sub>l−1</sub>　·　J<sub>l</sub> = J<sub>l−1</sub>·s<sub>l</sub></span></div>
+      <div class="tablewrap"><table class="minitable rf-table" id="rf-table"></table></div>
+      <div class="lp-note" id="rf-check"></div>
+    </div>
+    <div class="lab-panel wide">
+      <div class="lp-head"><h4>层编辑器（1–5 层）</h4><button class="btn ghost sm" id="rf-add">+ 添加一层</button></div>
+      <div class="layeredit" id="rf-layers"></div>
+      <div class="lp-note">k = 卷积核边长（1/3/5/7），s = 步长（1/2/3），d = 空洞率（1 即普通卷积），p = 单侧填充（0–3）。修改任一项会立即重算并重置动画；输入尺寸较小时，若某层输出尺寸不足则标为“无效”。</div>
+    </div>
+  </div>
+  <div class="lab-explain"><b>为什么感受野会逐层变大？</b>第 l 层的一个输出单元由上一层一个 k<sub>l</sub>×k<sub>l</sub> 邻域算出；上一层每个单元本身又覆盖 r<sub>l−1</sub> 的区域。相邻两个卷积核位置在输入上相隔 J<sub>l−1</sub>=s<sub>1</sub>…s<sub>l−1</sub> 个像素，所以本层把 r 增加 (k<sub>eff,l</sub>−1)·J<sub>l−1</sub>。<b>资料边界：</b>课程资料 P.541 只给定性结论（越深层、步长越大，感受野越大）与单层输出尺寸公式，没有给多层递推/闭式；本实验的递推式、闭式与空洞等效核补充自 <a href="${DISTILL}" target="_blank" rel="noopener noreferrer">Araujo, Norris & Sim (2019), <i>Computing Receptive Fields of Convolutional Neural Networks</i>, Distill（CC BY 4.0）</a>。padding 只影响输出尺寸，不影响感受野大小。<div class="src">课程依据：13-2 卷积神经网络基础.pdf p.5–15｜汇编 P.534–544　｜　补充来源：Distill, DOI: 10.23915/distill.00021</div></div>`;
+
+  const state = { preset: 'three', n: 32, layers: PRESETS.three.layers.map(x => ({ ...x })) };
+  let rows = [];
+  const anim = { layer: 0, progress: 1, playing: false, last: 0 };
+  const $h = id => host.querySelector('#' + id);
+  const segPresets = $h('rf-presets');
+  segPresets.innerHTML = Object.entries(PRESETS).map(([k, p]) => `<button data-p="${k}">${p.name}</button>`).join('') + `<button data-p="custom">自定义</button>`;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  function compute() {
+    let r = 1, J = 1, n = state.n, ok = true; const out = [];
+    state.layers.forEach((L, idx) => {
+      const keff = L.d * (L.k - 1) + 1, nin = n, num = nin + 2 * L.p - keff;
+      let nout = 0, valid = true;
+      if (num < 0) { valid = false; nout = 0; } else { nout = Math.floor(num / L.s) + 1; if (nout <= 0) { valid = false; nout = 0; } }
+      const rPrev = r, jPrev = J;
+      r = r + (keff - 1) * J; J = J * L.s;
+      out.push({ idx: idx + 1, ...L, keff, nin, nout, valid, rPrev, jPrev, r, J });
+      n = valid ? nout : 0; if (!valid) ok = false;
+    });
+    return { rows: out, ok, nout: n, rf: r, jump: J };
+  }
+
+  function drawCanvas() {
+    const cv = $h('rf-canvas'); if (!cv) return;
+    const W = 640, H = 480, ctx = cvs(cv, W, H), N = state.n, L = rows.length, layer = anim.layer, prog = clamp(anim.progress, 0, 1);
+    ctx.fillStyle = '#f5f8f7'; ctx.fillRect(0, 0, W, H);
+    const prevR = layer > 1 ? rows[layer - 2].r : 1, targetR = layer > 0 ? rows[layer - 1].r : 1;
+    const rDraw = layer > 0 ? prevR + (targetR - prevR) * ease(prog) : 1;
+    const cx = N / 2, cy = N / 2;
+    const cell = Math.min((W - 36) / N, (H - 108) / N), grid = cell * N, gx = (W - grid) / 2, gy = 48 + (H - 86 - grid) / 2;
+    const inside = (i, R) => { const lo = cx - R / 2, hi = cx + R / 2; return (i + 0.5) >= lo - 1e-9 && (i + 0.5) < hi - 1e-9; };
+    // 网格
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const inNew = inside(x, rDraw) && inside(y, rDraw), inPrev = layer > 0 && inside(x, prevR) && inside(y, prevR);
+      if (inNew && inPrev) ctx.fillStyle = 'rgba(47,179,173,.55)';
+      else if (inNew) ctx.fillStyle = 'rgba(223,95,18,.72)';
+      else ctx.fillStyle = '#eef4f2';
+      ctx.fillRect(gx + x * cell, gy + y * cell, Math.ceil(cell), Math.ceil(cell));
+    }
+    // 网格线
+    ctx.strokeStyle = N <= 40 ? 'rgba(89,118,128,.28)' : 'rgba(89,118,128,.15)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= N; i++) { const xx = gx + i * cell, yy = gy + i * cell; ctx.beginPath(); ctx.moveTo(xx, gy); ctx.lineTo(xx, gy + grid); ctx.stroke(); ctx.beginPath(); ctx.moveTo(gx, yy); ctx.lineTo(gx + grid, yy); ctx.stroke(); }
+    ctx.strokeStyle = '#0d2238'; ctx.lineWidth = 1.4; ctx.strokeRect(gx, gy, grid, grid);
+    // 中心标记：放在当前高亮区域的正中（偶数边长 RF 会偏移半格，符合取整后的实际覆盖）
+    const rangeFor = R => { let mn = null, mx = null; for (let i = 0; i < N; i++) if (inside(i, R)) { if (mn === null) mn = i; mx = i; } return mn === null ? [cx, cx] : [mn, mx]; };
+    const xr = rangeFor(rDraw), yr = rangeFor(rDraw); const ccx = gx + (xr[0] + xr[1] + 1) / 2 * cell, ccy = gy + (yr[0] + yr[1] + 1) / 2 * cell;
+    ctx.strokeStyle = '#0d2238'; ctx.lineWidth = Math.max(1.2, cell * .08); ctx.beginPath(); ctx.arc(ccx, ccy, Math.max(2.6, cell * .22), 0, 7); ctx.stroke();
+    ctx.fillStyle = '#0d2238'; ctx.beginPath(); ctx.arc(ccx, ccy, Math.max(1.4, cell * .09), 0, 7); ctx.fill();
+    // 顶部文字
+    ctx.textAlign = 'left'; ctx.fillStyle = '#173c52'; ctx.font = '600 13px "Segoe UI","Microsoft YaHei",sans-serif'; ctx.fillText(`输入 ${N}×${N} 网格 · 第 ${layer} / ${L} 层输出单元的感受野`, 16, 22);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#df5f12'; ctx.font = '700 16px "Cascadia Mono",Consolas,monospace'; ctx.fillText(`RF = ${rDraw.toFixed(2)} × ${rDraw.toFixed(2)}`, W - 16, 23);
+    // 底部图例
+    const ly = H - 24; ctx.textAlign = 'left'; ctx.font = '12px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(47,179,173,.75)'; ctx.fillRect(18, ly - 10, 12, 12); ctx.fillStyle = '#516a7d'; ctx.fillText(layer > 0 ? '上一层已有的感受野' : '输入层：1 个像元', 36, ly);
+    ctx.fillStyle = 'rgba(223,95,18,.8)'; ctx.fillRect(190, ly - 10, 12, 12); ctx.fillStyle = '#516a7d'; ctx.fillText(layer > 0 ? '本层新增覆盖' : '等待第 1 层', 208, ly);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#5f7486'; ctx.fillText(layer > 0 ? `J_${layer - 1} = ${rows[layer - 1] ? rows[layer - 1].jPrev : 1} → J_${layer} = ${rows[layer - 1] ? rows[layer - 1].J : 1}` : 'r₀ = 1，J₀ = 1', W - 16, ly);
+    if (layer > 0 && targetR > N) { ctx.textAlign = 'center'; ctx.fillStyle = '#b3401b'; ctx.font = '600 12px "Segoe UI","Microsoft YaHei",sans-serif'; ctx.fillText(`理论 RF = ${targetR} 已超过输入边长 ${N}，实际只能覆盖整幅输入`, W / 2, H - 42); }
+    else if (layer > 0 && rows[layer - 1] && rows[layer - 1].d > 1) { ctx.textAlign = 'center'; ctx.fillStyle = '#94652f'; ctx.font = '12px "Segoe UI","Microsoft YaHei",sans-serif'; ctx.fillText(`本层空洞率 d=${rows[layer - 1].d}：外框表示感受野跨度，单层采样点之间有空隙`, W / 2, H - 42); }
+  }
+
+  function syncLayerUI() {
+    const L = rows.length, layer = clamp(anim.layer, 0, L), cur = layer > 0 ? rows[layer - 1] : null;
+    $h('rf-animtag').textContent = `第 ${layer} / ${L} 层`;
+    $h('rf-play').innerHTML = anim.playing ? '⏸ 暂停动画' : (layer >= L ? '▶ 再播一次' : '▶ 播放动画');
+    // 当前读数
+    const rfVal = cur ? cur.r : 1, jVal = cur ? cur.J : 1, nVal = cur ? cur.nout : state.n, keff = cur ? cur.keff : '—';
+    $h('rf-read').innerHTML = `<div class="ro hot"><small>当前层 l</small><b>${layer} / ${L}</b></div><div class="ro hot"><small>感受野 r<sub>l</sub></small><b>${rfVal} × ${rfVal}</b></div><div class="ro"><small>累计步长 J<sub>l</sub></small><b>${jVal}</b></div><div class="ro"><small>本层输出 n<sub>l</sub></small><b>${cur ? (cur.valid ? cur.nout + ' × ' + cur.nout : '无效') : state.n + ' × ' + state.n}</b></div><div class="ro"><small>等效核跨度 k<sub>eff,l</sub></small><b>${keff}</b></div>`;
+    if (!cur) {
+      $h('rf-live').innerHTML = `${mrow('r<sub>0</sub> = 1, &nbsp; J<sub>0</sub> = 1')}`;
+      $h('rf-layer-note').innerHTML = '输入层的 1 个像元就是最小感受野（1×1）。点“播放动画”或“下一层”，看第 1 层卷积把它扩大到 k<sub>1</sub>×k<sub>1</sub>（普通卷积 d=1、s 无关）。';
+    } else {
+      $h('rf-live').innerHTML = `${mrow(`r<sub>${cur.idx}</sub> = r<sub>${cur.idx - 1}</sub> + d<sub>${cur.idx}</sub>(k<sub>${cur.idx}</sub>−1)·J<sub>${cur.idx - 1}</sub>`)}${mrow(`= ${cur.rPrev} + ${cur.d}×(${cur.k}−1)×${cur.jPrev} = <b style="color:#df5f12;font-style:normal">${cur.r}</b>`)}`;
+      const extra = cur.d > 1 ? ` 本层 d=${cur.d}，所以等效核跨度 k<sub>eff</sub>=${cur.d}×(${cur.k}−1)+1=<b>${cur.keff}</b>；这正是空洞卷积“不增参数却扩大跨度”的原因。` : '';
+      $h('rf-layer-note').innerHTML = `第 ${cur.idx} 层：r<sub>${cur.idx}</sub>=${cur.r}，J<sub>${cur.idx}</sub>=${cur.J}（下一步每个输入像素的间距）。${extra}${cur.d > 1 ? '' : cur.s > 1 ? ` 本层步长 s=${cur.s}，不会改变本层 r，但会把 J 从 ${cur.jPrev} 放大到 ${cur.J}，让后面各层每层增量乘上 ${cur.J}。` : ''}`;
+    }
+    // 表格高亮
+    host.querySelectorAll('#rf-table tbody tr').forEach(tr => tr.classList.toggle('hot', +tr.dataset.layer === layer));
+    drawCanvas();
+  }
+
+  function renderTable() {
+    const tb = $h('rf-table');
+    tb.innerHTML = `<thead><tr><th>层 l</th><th>k</th><th>s</th><th>d</th><th>k<sub>eff</sub></th><th>p</th><th>n<sub>in</sub> → n<sub>out</sub></th><th>r<sub>l−1</sub> → r<sub>l</sub></th><th>J<sub>l</sub></th></tr></thead><tbody>${rows.map(r => `<tr data-layer="${r.idx}" class="clickable ${r.idx === anim.layer ? 'hot' : ''}"><td>L${r.idx}</td><td>${r.k}</td><td>${r.s}</td><td>${r.d}</td><td>${r.keff}</td><td>${r.p}</td><td>${r.valid ? `${r.nin} → ${r.nout}` : `<span style="color:#b3401b">${r.nin} → 无效</span>`}</td><td>${r.rPrev} → <b>${r.r}</b></td><td>${r.J}</td></tr>`).join('')}</tbody>`;
+    // 闭式核对
+    const terms = rows.map((r, i) => { const prod = rows.slice(0, i).reduce((a, x) => a * x.s, 1); return `(${r.keff}−1)×${prod}`; });
+    const sum = rows.reduce((a, r, i) => a + (r.keff - 1) * rows.slice(0, i).reduce((x, y) => x * y.s, 1), 0);
+    let note = `<b>闭式核对：</b>r₀ = 1 + Σ (k<sub>eff,l</sub>−1)·∏<sub>i&lt;l</sub>s<sub>i</sub> = 1 + ${terms.join(' + ')} = <b>${1 + sum}</b>，与逐层递推的 r<sub>L</sub>=<b>${rows.length ? rows[rows.length - 1].r : 1}</b> 一致。`;
+    if (rows.some(r => !r.valid)) note += ` <span style="color:#b3401b">注意：输入尺寸 n<sub>in</sub>=${state.n} 过小，至少一层的输出尺寸无效（被填充/空洞跨度“撑不下”），请增大输入或调整 k、p、s、d。</span>`;
+    if (rows.length && rows[rows.length - 1].r > state.n) note += ` <span style="color:#94652f">最终理论感受野 ${rows[rows.length - 1].r} 已大于输入边长 ${state.n}，实际有效覆盖受输入边界限制；闭式仍按理论跨度计。</span>`;
+    note += `<br><span style="color:#7c8f9c">闭式与递推为【资料未覆盖·补充】，来源：<a href="${DISTILL}" target="_blank" rel="noopener noreferrer" style="color:#0e7075;font-weight:650">Distill (2019)，CC BY 4.0</a>；资料 P.541 只给定性结论与单层输出尺寸公式。</span>`;
+    $h('rf-check').innerHTML = note;
+  }
+
+  function renderEditor() {
+    const opts = (arr, cur) => arr.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
+    $h('rf-layers').innerHTML = state.layers.map((L, i) => `<div class="lrow"><b>L${i + 1}</b><label>k <select data-i="${i}" data-f="k">${opts([1, 3, 5, 7], L.k)}</select></label><label>s <select data-i="${i}" data-f="s">${opts([1, 2, 3], L.s)}</select></label><label>d <select data-i="${i}" data-f="d">${opts([1, 2, 3], L.d)}</select></label><label>p <select data-i="${i}" data-f="p">${opts([0, 1, 2, 3], L.p)}</select></label><span class="lrow-out">n<sub>out</sub> = ${rows[i] ? (rows[i].valid ? rows[i].nout : '无效') : '—'}　·　r<sub>${i + 1}</sub> = ${rows[i] ? rows[i].r : '—'}</span><button class="lr-del" data-del="${i}" title="删除这一层" ${state.layers.length <= 1 ? 'disabled' : ''}>×</button></div>`).join('');
+    $h('rf-add').disabled = state.layers.length >= 5;
+    segPresets.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.p === state.preset));
+  }
+
+  function refreshAll(resetAnim = true) {
+    const res = compute(); rows = res.rows;
+    if (resetAnim) { anim.playing = false; anim.layer = 0; anim.progress = 1; anim.last = 0; }
+    anim.layer = clamp(anim.layer, 0, rows.length);
+    $h('rf-nv').textContent = state.n; $h('rf-n').value = state.n;
+    renderTable(); renderEditor(); syncLayerUI();
+  }
+
+  function tick(ts) {
+    const cv = $h('rf-canvas'); if (!cv || !cv.isConnected) { anim.playing = false; return; }
+    if (!anim.playing) return;
+    if (!anim.last) anim.last = ts;
+    const dt = Math.min(64, ts - anim.last); anim.last = ts;
+    const L = rows.length;
+    if (anim.progress >= 1) {
+      if (anim.layer >= L) { anim.playing = false; anim.progress = 1; syncLayerUI(); return; }
+      anim.layer++; anim.progress = 0; syncLayerUI();
+    }
+    anim.progress = Math.min(1, anim.progress + dt / 760);
+    drawCanvas();
+    if (anim.layer >= L && anim.progress >= 1) { anim.playing = false; anim.progress = 1; syncLayerUI(); return; }
+    requestAnimationFrame(tick);
+  }
+
+  segPresets.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.p; if (!PRESETS[k]) return; state.preset = k; state.layers = PRESETS[k].layers.map(x => ({ ...x })); refreshAll(true); };
+  $h('rf-n').oninput = e => { state.n = +e.target.value; refreshAll(true); };
+  $h('rf-layers').onchange = e => { const sel = e.target.closest('select'); if (!sel) return; state.layers[+sel.dataset.i][sel.dataset.f] = +sel.value; state.preset = 'custom'; refreshAll(true); };
+  $h('rf-layers').onclick = e => { const b = e.target.closest('[data-del]'); if (!b || state.layers.length <= 1) return; state.layers.splice(+b.dataset.del, 1); state.preset = 'custom'; refreshAll(true); };
+  $h('rf-add').onclick = () => { if (state.layers.length >= 5) return; state.layers.push({ k: 3, s: 1, d: 1, p: 1 }); state.preset = 'custom'; refreshAll(true); };
+  $h('rf-table').onclick = e => { const tr = e.target.closest('tr[data-layer]'); if (!tr) return; anim.playing = false; anim.layer = +tr.dataset.layer; anim.progress = 1; anim.last = 0; syncLayerUI(); };
+  $h('rf-play').onclick = () => {
+    if (anim.playing) { anim.playing = false; syncLayerUI(); return; }
+    if (anim.layer >= rows.length && anim.progress >= 1) { anim.layer = 0; anim.progress = 1; }
+    anim.playing = true; anim.last = 0; syncLayerUI(); requestAnimationFrame(tick);
+  };
+  $h('rf-next').onclick = () => { anim.playing = false; if (anim.layer < rows.length) { anim.layer++; anim.progress = 0; anim.last = 0; anim.playing = true; syncLayerUI(); requestAnimationFrame(tick); } };
+  $h('rf-prev').onclick = () => { anim.playing = false; if (anim.layer > 0) { anim.layer--; anim.progress = 1; anim.last = 0; syncLayerUI(); } };
+  $h('rf-reset').onclick = () => { anim.playing = false; anim.layer = 0; anim.progress = 1; anim.last = 0; syncLayerUI(); };
+  refreshAll(true);
+};
+
+/* ==================== 11 卷积滑动与空洞卷积动画 ==================== */
+LAB_RENDERERS.convslide = function (host) {
+  const DISTILL = 'https://distill.pub/2019/computing-receptive-fields/';
+  const IN = 9, base = [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 1, 1, 0, 0, 0, 1, 1, 0],
+    [0, 1, 1, 0, 1, 0, 1, 1, 0],
+    [0, 1, 1, 0, 0, 0, 1, 1, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ];
+  const PRESETS = {
+    normal: { name: '3×3 · s1 · p1 · d1', k: 3, s: 1, p: 1, d: 1 },
+    stride: { name: '3×3 · s2 · p1 · d1', k: 3, s: 2, p: 1, d: 1 },
+    dilated: { name: '3×3 · s1 · p2 · d2（空洞）', k: 3, s: 1, p: 2, d: 2 },
+    k5: { name: '5×5 · s1 · p2 · d1', k: 5, s: 1, p: 2, d: 1 },
+    k1: { name: '1×1 · s1 · p0 · d1', k: 1, s: 1, p: 0, d: 1 }
+  };
+  const state = { preset: 'normal', k: 3, s: 1, p: 1, d: 1, playing: false, step: 0, progress: 1, last: 0 };
+  let geo = { keff: 3, nout: 9, total: 81, invalid: false, offsets: [] };
+  host.innerHTML = `<div class="lab-intro"><div><h2>卷积滑动与空洞卷积动画</h2><p>看一个卷积核如何按步长扫过 9×9 输入（含 padding），每停一次就算出一个输出值；切换空洞率 d，会看到采样点之间出现空洞，等效核跨度变为 k<sub>eff</sub>=d(k−1)+1。</p><div class="src">${LABS.find(l => l.id === 'convslide').src}</div></div></div>
+  <div class="lab-controls">
+    <div class="ctrl" style="flex:1;min-width:260px"><span class="clab">预设</span><div class="seg" id="cs-presets"></div></div>
+    <div class="ctrl"><label>卷积核 k</label><div class="seg" id="cs-k"></div></div>
+    <div class="ctrl"><label>步长 s</label><div class="seg" id="cs-s"></div></div>
+    <div class="ctrl"><label>单侧填充 p</label><div class="seg" id="cs-p"></div></div>
+    <div class="ctrl"><label>空洞率 d</label><div class="seg" id="cs-d"></div></div>
+  </div>
+  <div class="lab-stage">
+    <div class="lab-panel">
+      <div class="lp-head"><h4>输入 9×9 + 填充（浅灰格）</h4><span class="tag" id="cs-pos">位置 1 / 1</span></div>
+      <canvas id="cs-canvas"></canvas>
+      <div class="lab-playbar"><button class="btn primary sm" id="cs-play">▶ 播放滑动</button><button class="btn ghost sm" id="cs-prev">← 上一步</button><button class="btn ghost sm" id="cs-next">下一步 →</button><button class="btn ghost sm" id="cs-reset">${icon('reset')} 重置</button></div>
+    </div>
+    <div class="lab-panel">
+      <div class="lp-head"><h4>输出特征图</h4><span class="tag" id="cs-otag">正在计算…</span></div>
+      <canvas id="cs-out"></canvas>
+      <div class="readouts" id="cs-read"></div>
+      <div class="m" id="cs-live" style="font-size:17px;margin-top:9px"></div>
+    </div>
+  </div>
+  <div class="lab-explain"><b>看动画时注意三件事：</b>① 橙色圈出的是本步实际参与乘加求和的输入格；空洞率 d=2 时，3×3 卷积核的 9 个采样点跨度为 5×5，但中间有些格子不被采样，所以<b>单层感受野跨度 k<sub>eff</sub>=5，但本层真正读到的位置有空洞</b>；② padding 格是补出来的 0，不参与真实输入的感受野大小；③ 输出边长用 k<sub>eff</sub> 代入：n<sub>out</sub>=⌊(n<sub>in</sub>+2p−k<sub>eff</sub>)/s+1⌋。单层输出尺寸公式来自汇编 P.541（原式为普通卷积核 f）；用 k<sub>eff</sub>=d(k−1)+1 替换 k 的做法补充自 <a href="${DISTILL}" target="_blank" rel="noopener noreferrer">Araujo, Norris & Sim (2019), Distill（CC BY 4.0）</a>，不属于课程资料原式。<div class="src">输入图案与输出数值由程序现场计算（0/1 图案，输出为采样到的 1 的个数）。</div></div>`;
+
+  const $h = id => host.querySelector('#' + id);
+  const pbox = $h('cs-presets'); pbox.innerHTML = Object.entries(PRESETS).map(([k, p]) => `<button data-p="${k}">${p.name}</button>`).join('') + `<button data-p="custom">自定义</button>`;
+  const mk = (id, arr, key) => { $(id).innerHTML = arr.map(v => `<button data-v="${v}">${v}</button>`).join(''); };
+  mk('#cs-k', [1, 3, 5, 7], 'k'); mk('#cs-s', [1, 2, 3], 's'); mk('#cs-p', [0, 1, 2, 3], 'p'); mk('#cs-d', [1, 2, 3], 'd');
+  function geoCompute() {
+    const keff = state.d * (state.k - 1) + 1, total = (IN + 2 * state.p - keff);
+    const nout = total < 0 ? 0 : Math.floor(total / state.s) + 1;
+    const offs = [], c = (state.k - 1) / 2;
+    for (let dy = 0; dy < state.k; dy++) for (let dx = 0; dx < state.k; dx++) offs.push([Math.round((dx - c) * state.d), Math.round((dy - c) * state.d), dy * state.k + dx]);
+    return { keff, nout, avail: total, total, invalid: nout <= 0, offsets: offs };
+  }
+  const cellValue = (pr, pc) => { const ir = pr - state.p, ic = pc - state.p; return (ir < 0 || ic < 0 || ir >= IN || ic >= IN) ? 0 : base[ir][ic]; };
+  const isPad = (pr, pc) => (pr < state.p || pc < state.p || pr >= state.p + IN || pc >= state.p + IN);
+  function outputAt(oi, oj) { let s = 0, cnt = 0; for (const [dx, dy] of geo.offsets) { const pr = oi * state.s + dx + (geo.keff - 1) / 2, pc = oj * state.s + dy + (geo.keff - 1) / 2; if (!isPad(pr, pc)) { s += cellValue(pr, pc); cnt++; } } return { sum: s, count: cnt }; }
+  // Precompute output values
+  let out = [];
+  function recompute() {
+    geo = geoCompute(); out = [];
+    if (!geo.invalid) for (let i = 0; i < geo.nout; i++) { const row = []; for (let j = 0; j < geo.nout; j++) row.push(outputAt(i, j)); out.push(row); }
+    geo.total = geo.invalid ? 0 : geo.nout * geo.nout;
+    state.step = clamp(state.step, 0, Math.max(0, geo.total - 1)); state.progress = 1; state.playing = false; state.last = 0;
+  }
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  function stepToRC(step) { return geo.nout > 0 ? [Math.floor(step / geo.nout), step % geo.nout] : [0, 0]; }
+  function drawInput() {
+    const cv = $h('cs-canvas'), W = 580, H = 440, ctx = cvs(cv, W, H); ctx.fillStyle = '#f5f8f7'; ctx.fillRect(0, 0, W, H);
+    const Np = IN + 2 * state.p, cell = Math.min((W - 48) / Np, (H - 86) / Np), grid = cell * Np, gx = (W - grid) / 2, gy = 54 + (H - 80 - grid) / 2;
+    const keff = geo.keff, actualCells = IN + 2 * state.p;
+    // 方格
+    for (let r = 0; r < Np; r++) for (let c = 0; c < Np; c++) {
+      const pad = isPad(r, c), v = cellValue(r, c);
+      ctx.fillStyle = pad ? '#eef2f4' : (v ? '#cfe9e4' : '#ffffff');
+      ctx.fillRect(gx + c * cell, gy + r * cell, Math.ceil(cell), Math.ceil(cell));
+    }
+    ctx.strokeStyle = 'rgba(70,98,112,.28)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= Np; i++) { const xx = gx + i * cell, yy = gy + i * cell; ctx.beginPath(); ctx.moveTo(xx, gy); ctx.lineTo(xx, gy + grid); ctx.stroke(); ctx.beginPath(); ctx.moveTo(gx, yy); ctx.lineTo(gx + grid, yy); ctx.stroke(); }
+    ctx.strokeStyle = '#0d2238'; ctx.lineWidth = 1.3; ctx.strokeRect(gx, gy, grid, grid);
+    // 数字
+    if (cell >= 18) { ctx.font = `600 ${Math.min(12, cell * .4)}px "Cascadia Mono",Consolas,monospace`; ctx.textAlign = 'center'; for (let r = 0; r < Np; r++) for (let c = 0; c < Np; c++) { const pad = isPad(r, c); if (pad) continue; const v = cellValue(r, c); ctx.fillStyle = v ? '#0e6b6e' : '#9aabb6'; ctx.fillText(String(v), gx + (c + .5) * cell, gy + (r + .5) * cell + 4); } }
+    // 卷积核位置（带动画）
+    if (!geo.invalid) {
+      const nout = geo.nout, total = geo.total, st = clamp(state.step, 0, Math.max(0, total - 1)), prog = clamp(state.progress, 0, 1);
+      const posAt = s => { const [r, c] = stepToRC(clamp(s, 0, total - 1)); const tl = (geo.keff - 1) / 2; return { r: r * state.s + tl, c: c * state.s + tl }; };
+      // if step=0 & progress<1 no previous; use a->a. For playback, progress<1 means moving from step-1? We define step = target step; anim progress from previous to target.
+      const cur = posAt(st), prev = posAt(Math.max(0, st - 1));
+      const t = ease(prog), kr = (st === 0 ? cur.r : prev.r + (cur.r - prev.r) * t), kc = (st === 0 ? cur.c : prev.c + (cur.c - prev.c) * t);
+      // 输出位置高亮框（实际卷积核覆盖的外接矩形）
+      const x0 = gx + (kc - (keff - 1) / 2) * cell, y0 = gy + (kr - (keff - 1) / 2) * cell;
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#df5f12'; ctx.lineWidth = 2; ctx.strokeRect(x0 + 1, y0 + 1, keff * cell - 2, keff * cell - 2); ctx.restore();
+      // 采样点
+      for (const [dx, dy] of geo.offsets) {
+        const pr = Math.round((st === 0 ? cur.r : kr) + dx), pc = Math.round((st === 0 ? cur.c : kc) + dy);
+        if (pr < 0 || pc < 0 || pr >= Np || pc >= Np) continue;
+        const pad = isPad(pr, pc); ctx.fillStyle = pad ? 'rgba(223,95,18,.28)' : 'rgba(223,95,18,.34)'; ctx.fillRect(gx + pc * cell + 1, gy + pr * cell + 1, cell - 2, cell - 2);
+        ctx.strokeStyle = '#df5f12'; ctx.lineWidth = Math.min(2.2, Math.max(1.2, cell * .09)); ctx.strokeRect(gx + pc * cell + 1.4, gy + pr * cell + 1.4, cell - 2.8, cell - 2.8);
+      }
+      // 顶部
+      const [sr, sc] = stepToRC(st); ctx.textAlign = 'left'; ctx.fillStyle = '#173c52'; ctx.font = '600 13px "Segoe UI","Microsoft YaHei",sans-serif'; ctx.fillText(`k=${state.k}, s=${state.s}, p=${state.p}, d=${state.d}　→　k_eff=${keff}，n_out=${nout}`, 16, 22);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#df5f12'; ctx.font = '700 15px "Cascadia Mono",Consolas,monospace'; ctx.fillText(`输出 (${sr}, ${sc})`, W - 16, 23);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#738694'; ctx.font = '11.5px "Segoe UI","Microsoft YaHei",sans-serif'; ctx.fillText(`输入 ${IN}×${IN}，四周各补 ${state.p} 格 0（浅灰格，不印数字）`, 16, H - 16);
+    } else { ctx.textAlign = 'center'; ctx.fillStyle = '#b3401b'; ctx.font = '600 15px "Segoe UI","Microsoft YaHei",sans-serif'; ctx.fillText(`有效核跨度 k_eff=${keff} 超过 n_in+2p=${IN + 2 * state.p}，无法放置卷积核`, W / 2, H / 2); }
+  }
+  function drawOutput() {
+    const cv = $h('cs-out'), W = 500, H = 260, ctx = cvs(cv, W, H); ctx.fillStyle = '#f5f8f7'; ctx.fillRect(0, 0, W, H);
+    if (geo.invalid) { ctx.textAlign = 'center'; ctx.fillStyle = '#b3401b'; ctx.font = '600 14px "Segoe UI","Microsoft YaHei",sans-serif'; ctx.fillText('当前参数组合输出尺寸无效', W / 2, H / 2); return; }
+    const n = geo.nout, cell = Math.min((W - 50) / n, (H - 56) / n), grid = cell * n, gx = (W - grid) / 2, gy = 26 + (H - 40 - grid) / 2;
+    const [curR, curC] = stepToRC(clamp(state.step, 0, geo.total - 1)), showStep = state.step, maxVal = state.k * state.k;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const idx = r * n + c, done = idx <= showStep, val = out[r][c].sum, t = clamp(val / maxVal, 0, 1);
+      ctx.fillStyle = !done ? '#eef3f1' : (t < .5 ? `rgba(47,179,173,${.25 + t * .9})` : `rgba(223,95,18,${.35 + (t - .5) * .9})`);
+      ctx.fillRect(gx + c * cell, gy + r * cell, Math.ceil(cell), Math.ceil(cell));
+      ctx.strokeStyle = 'rgba(80,110,120,.28)'; ctx.lineWidth = 1; ctx.strokeRect(gx + c * cell + .5, gy + r * cell + .5, cell - 1, cell - 1);
+      if (done && cell >= 17) { ctx.fillStyle = t > .55 ? '#fff' : '#173c52'; ctx.font = `600 ${Math.min(12, cell * .4)}px "Cascadia Mono",Consolas,monospace`; ctx.textAlign = 'center'; ctx.fillText(String(val), gx + (c + .5) * cell, gy + (r + .5) * cell + 4); }
+    }
+    if (cell >= 16) { ctx.strokeStyle = '#df5f12'; ctx.lineWidth = 2.6; ctx.strokeRect(gx + curC * cell + 1.4, gy + curR * cell + 1.4, cell - 2.8, cell - 2.8); }
+    ctx.textAlign = 'left'; ctx.fillStyle = '#718694'; ctx.font = '11.5px "Segoe UI","Microsoft YaHei",sans-serif'; ctx.fillText(`输出 ${n}×${n}　·　色越暖 = 采到的 1 越多（0–${maxVal}）`, 12, H - 10);
+  }
+  function sync() {
+    const pbox2 = $h('cs-presets'); pbox2.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.p === state.preset));
+    [['#cs-k', 'k'], ['#cs-s', 's'], ['#cs-p', 'p'], ['#cs-d', 'd']].forEach(([id, key]) => $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === state[key])));
+    const total = geo.total, st = geo.invalid ? 0 : clamp(state.step, 0, Math.max(0, total - 1));
+    $h('cs-pos').textContent = geo.invalid ? '参数无效' : `第 ${st + 1} / ${total} 个输出位置`;
+    $h('cs-play').innerHTML = state.playing ? '⏸ 暂停滑动' : (total > 0 && st >= total - 1 ? '▶ 再播一次' : '▶ 播放滑动');
+    $h('cs-next').disabled = geo.invalid || st >= total - 1; $h('cs-prev').disabled = geo.invalid || st <= 0;
+    $h('cs-otag').textContent = geo.invalid ? '无效' : (out[stepToRC(st)[0]] && st === total - 1 && state.progress >= 1 ? '全部输出已算出' : '按行优先逐格填充');
+    if (geo.invalid) {
+      $h('cs-read').innerHTML = `<div class="ro bad"><small>有效核跨度 k_eff</small><b>${geo.keff}</b></div><div class="ro bad"><small>可用跨度 n_in+2p</small><b>${IN + 2 * state.p}</b></div>`;
+      $h('cs-live').innerHTML = `${mrow('k<sub>eff</sub> = ' + geo.keff + ' &gt; n<sub>in</sub> + 2p = ' + (IN + 2 * state.p) + ' ⟹ 无效')}`;
+    } else {
+      const [r, c] = stepToRC(st), cur = out[r][c];
+      $h('cs-read').innerHTML = `<div class="ro hot"><small>输出坐标 (行,列)</small><b>(${r}, ${c})</b></div><div class="ro hot"><small>本步乘加结果</small><b>${cur.sum}</b></div><div class="ro"><small>参与真实输入格</small><b>${cur.count} / ${state.k * state.k}</b></div><div class="ro"><small>等效核跨度 k_eff</small><b>${geo.keff} × ${geo.keff}</b></div><div class="ro"><small>输出尺寸 n_out</small><b>${geo.nout} × ${geo.nout}</b></div><div class="ro"><small>空洞率 d / 步长 s</small><b>${state.d} / ${state.s}</b></div>`;
+      $h('cs-live').innerHTML = `${mrow(`k<sub>eff</sub> = ${state.d}×(${state.k}−1)+1 = ${geo.keff}`)}${mrow(`n<sub>out</sub> = ⌊(${IN} + 2×${state.p} − ${geo.keff}) / ${state.s} + 1⌋ = ⌊${fmt(geo.avail / state.s + 1, 2)}⌋ = ${geo.nout}`)}`;
+    }
+    drawInput(); drawOutput();
+  }
+  function recomputeAndSync() { recompute(); sync(); }
+  // 事件
+  pbox.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.p; if (!PRESETS[k]) return; Object.assign(state, PRESETS[k], { preset: k, step: 0, progress: 1, playing: false }); recomputeAndSync(); };
+  [['#cs-k', 'k'], ['#cs-s', 's'], ['#cs-p', 'p'], ['#cs-d', 'd']].forEach(([id, key]) => $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; state[key] = +b.dataset.v; state.preset = 'custom'; state.step = 0; state.progress = 1; state.playing = false; recomputeAndSync(); });
+  const tick = ts => {
+    const cv = $h('cs-canvas'); if (!cv || !cv.isConnected) { state.playing = false; return; }
+    if (!state.playing || geo.invalid) return; if (!state.last) state.last = ts; const dt = Math.min(64, ts - state.last); state.last = ts;
+    const st = clamp(state.step, 0, geo.total - 1);
+    if (state.progress >= 1) { if (st >= geo.total - 1) { state.playing = false; sync(); return; } state.step = st + 1; state.progress = 0; sync(); }
+    state.progress = Math.min(1, state.progress + dt / 700); drawInput();
+    if (state.step >= geo.total - 1 && state.progress >= 1) { state.playing = false; sync(); return; }
+    requestAnimationFrame(tick);
+  };
+  $h('cs-play').onclick = () => { if (geo.invalid) return; if (state.playing) { state.playing = false; sync(); return; } if (state.step >= geo.total - 1 && state.progress >= 1) { state.step = 0; state.progress = 1; } state.playing = true; state.last = 0; sync(); requestAnimationFrame(tick); };
+  $h('cs-next').onclick = () => { if (geo.invalid || state.step >= geo.total - 1) return; state.playing = false; state.step++; state.progress = 0; state.last = 0; state.playing = true; sync(); requestAnimationFrame(tick); };
+  $h('cs-prev').onclick = () => { if (geo.invalid || state.step <= 0) return; state.playing = false; state.step--; state.progress = 1; state.last = 0; sync(); };
+  $h('cs-reset').onclick = () => { if (geo.invalid) return; state.playing = false; state.step = 0; state.progress = 1; state.last = 0; sync(); };
+  recomputeAndSync();
+};
+
 /* ---------- 实验室挂载与首页小图形 ---------- */
 function mountLab(id, host) { (LAB_RENDERERS[id] || LAB_RENDERERS.curve)(host); }
 function labGlyph(id) {
@@ -565,7 +910,9 @@ function labGlyph(id) {
     freq: `<g stroke="rgba(255,255,255,.3)" fill="none"><circle cx="80" cy="46" r="32"/><circle cx="80" cy="46" r="20"/><circle cx="80" cy="46" r="9"/></g><g fill="rgba(246,197,111,.55)"><circle cx="206" cy="46" r="5"/><circle cx="224" cy="38" r="4"/><circle cx="242" cy="46" r="5"/><circle cx="224" cy="55" r="4"/></g><path d="M20 74 H280" stroke="rgba(255,255,255,.16)"/>`,
     otsu: `<path d="M18 78 L18 64 C40 62 54 20 78 20 C100 20 110 60 130 64 C145 67 154 66 165 52 C176 34 190 32 206 44 C222 56 236 68 280 74" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="2"/><path d="M130 64 C150 76 204 76 228 62" fill="none" stroke="rgba(246,197,111,.7)" stroke-width="2" stroke-dasharray="5 4"/>`,
     morph: `<g stroke="rgba(255,255,255,.4)" fill="none">${Array.from({ length: 4 }, (_, r) => Array.from({ length: 8 }, (_, c) => `<rect x="${34 + c * 27}" y="${17 + r * 15}" width="27" height="15" fill="${(r >= 1 && r <= 2 && c >= 1 && c <= 3) || (r === 2 && c === 5) ? 'rgba(246,197,111,.45)' : 'none'}"/>`).join('')).join('')}</g>`,
-    convcalc: `<g stroke="rgba(255,255,255,.34)" fill="none"><rect x="24" y="22" width="60" height="46"/><rect x="46" y="32" width="16" height="24" stroke="rgba(246,197,111,.85)" stroke-width="2"/></g><path d="M108 46 h44 m-8 -7 8 7 -8 7" stroke="rgba(255,255,255,.6)" stroke-width="2" fill="none"/><g stroke="rgba(255,255,255,.4)" fill="none"><rect x="180" y="30" width="40" height="30"/><rect x="200" y="40" width="12" height="10" stroke="rgba(246,197,111,.85)" stroke-width="2"/></g>`
+    convcalc: `<g stroke="rgba(255,255,255,.34)" fill="none"><rect x="24" y="22" width="60" height="46"/><rect x="46" y="32" width="16" height="24" stroke="rgba(246,197,111,.85)" stroke-width="2"/></g><path d="M108 46 h44 m-8 -7 8 7 -8 7" stroke="rgba(255,255,255,.6)" stroke-width="2" fill="none"/><g stroke="rgba(255,255,255,.4)" fill="none"><rect x="180" y="30" width="40" height="30"/><rect x="200" y="40" width="12" height="10" stroke="rgba(246,197,111,.85)" stroke-width="2"/></g>`,
+    rf: `<g fill="none" stroke="rgba(255,255,255,.28)"><rect x="96" y="14" width="84" height="56"/><rect x="118" y="22" width="40" height="40" stroke="rgba(47,179,173,.75)" stroke-width="1.6"/><rect x="130" y="30" width="16" height="24" stroke="rgba(246,197,111,.95)" stroke-width="2"/></g><g stroke="rgba(255,255,255,.5)" stroke-width="1.6" fill="none"><path d="M222 26 h34 v32 h-34z"/><path d="M234 34 h10 v16 h-10z" stroke="rgba(246,197,111,.95)"/><path d="M196 42 h18 m-5 -4 5 4 -5 4"/></g>`,
+    convslide: `<g stroke="rgba(255,255,255,.24)" fill="none">${Array.from({ length: 5 }, (_, r) => Array.from({ length: 7 }, (_, c) => `<rect x="${30 + c * 23}" y="${12 + r * 12}" width="23" height="12"/>`).join('')).join('')}</g><g fill="rgba(246,197,111,.85)"><circle cx="99" cy="36" r="3"/><circle cx="122" cy="36" r="3"/><circle cx="145" cy="36" r="3"/><circle cx="99" cy="48" r="3"/><circle cx="145" cy="48" r="3"/><circle cx="99" cy="60" r="3"/><circle cx="122" cy="60" r="3"/><circle cx="145" cy="60" r="3"/></g><rect x="96" y="33" width="52" height="30" fill="none" stroke="rgba(246,197,111,.95)" stroke-width="2"/>`
   };
   return `<svg class="lc-glyph" viewBox="0 0 300 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g[id] || g.curve}</svg>`;
 }

@@ -27,7 +27,8 @@ const ICON = {
   target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM12 12h.1',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3.5 2',
   spark: 'm12 2 2.2 6.3L21 10l-5.6 2.2L14 19l-2.5-5.4L5 12l5.9-1.9ZM19 17l.8 2.2L22 20l-1.8.8L19 23l-.8-2.2L16 20l2.2-.8Z',
-  book2: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11'
+  book2: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5'
 };
 function icon(n, cls = '') { return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n] || ICON.info}"/></svg>`; }
 
@@ -88,7 +89,7 @@ function heroMarkup() {
         <a class="btn primary" href="#lesson/${nxt.id}">${store.done.length ? '继续复习' : '开始复习'} · ${chapterShort(nxt)} ${icon('arrow')}</a>
         <a class="btn ghost" href="#lab">${icon('flask')} 打开交互实验室</a>
       </div>
-      <div class="hero-note"><span>${icon('check')} 公式逐条标注来源</span><span>${icon('check')} 资料缺口与冲突不硬补</span><span>${icon('check')} 无外部字体与装饰大图</span></div>
+      <div class="hero-note"><span>${icon('check')} 公式逐条标注来源</span><span>${icon('check')} 资料缺口与冲突不硬补</span><span>${icon('check')} 不含资料原图，纯文字 + 自绘交互</span></div>
     </div>
     <div class="hero-panel">
       <div class="hp-head"><span>COURSE PIPELINE</span><b>一条主线看懂课程</b></div>
@@ -134,25 +135,28 @@ function viewHome() {
     <section class="home-sec"><div class="sec-head"><div><div class="kicker">CHAPTER MAP</div><h2>${CHAPTERS.length} 个专题，一张地图</h2><p>覆盖汇编第2–7章、第9–13章；每章标出公式数、自测题数与原始出处。</p></div><a href="#lesson/${nextChapter().id}">从下一章继续 ${icon('arrow')}</a></div>
       <div class="chapter-grid">${CHAPTERS.map(chCard).join('')}</div></section>
     <section class="home-sec home-split">
-      <div><div class="sec-head"><div><div class="kicker">FORMULA HIGHLIGHTS</div><h2>先啃这 6 组高频公式</h2><p>不是“押题”，而是后续章节反复调用的工具。点开可看变量说明与资料原页。</p></div><a href="#formulas">全部 ${FORMULAS.length} 组 ${icon('arrow')}</a></div>
+      <div><div class="sec-head"><div><div class="kicker">FORMULA HIGHLIGHTS</div><h2>先啃这 6 组高频公式</h2><p>不是“押题”，而是后续章节反复调用的工具。点开可看变量说明、易错提示与出处。</p></div><a href="#formulas">全部 ${FORMULAS.length} 组 ${icon('arrow')}</a></div>
         <div class="hot-list">${HOT.map(([k, name, f], i) => `<a class="hot" href="#formulas/${k}"><span class="hn">${String(i + 1).padStart(2, '0')}</span><span><b>${name}</b><small>${FMAP[k].src}</small></span><span class="hx">${f}</span>${icon('chevron')}</a>`).join('')}</div></div>
       <div><div class="sec-head"><div><div class="kicker">READ THE BOUNDARY</div><h2>先说明：资料的边界</h2><p>宁可标注“资料未覆盖/待核对”，也不编造公式和结论。</p></div></div>
         <div class="boundary-card"><h3>${icon('warning')} 使用前请先知道</h3><ul>${BOUNDARY_GLOBAL.map(b => `<li><b>${b[0]}：</b>${b[1]}</li>`).join('')}</ul><a href="#sources">打开完整资料索引与待核对清单 ${icon('arrow')}</a></div></div>
     </section>
     <section class="home-sec"><div class="sec-head"><div><div class="kicker">INTERACTIVE LAB</div><h2>9 个交互实验，把公式调出来</h2><p>每个实验只用前面学过的公式；演示数据若为合成，界面中会明确标注。</p></div><a href="#lab">进入实验室 ${icon('arrow')}</a></div>
-      <div class="featured-labs">${['curve', 'histeq', 'corr'].map(id => LABS.find(l => l.id === id)).map(labCard).join('')}</div></section>`;
+      <div class="featured-labs">${['rf', 'curve', 'histeq'].map(id => LABS.find(l => l.id === id)).map(labCard).join('')}</div></section>`;
 }
 
 /* ---------- 公式卡片 ---------- */
+function fcSource(f) {
+  return `<span class="fc-srcwrap">${srcEl('来源：' + f.src)}${f.link ? `<a class="fc-link" href="${f.link}" target="_blank" rel="noopener noreferrer">${icon('link')}${f.linkLabel || '公开来源'} ↗</a>` : ''}</span>`;
+}
 function formulaCard(f, opts = {}) {
   const on = store.saved.includes(f.key);
   return `<article class="fcard" id="f-${f.key}">
     <div class="fc-head"><div class="fc-title">${icon('formula')}<div><h3>${f.name}</h3><div class="fc-ch">${chapterTitle(CH(f.ch))} · ${f.src.split('｜')[0]}</div></div></div>
       <button class="bookmark ${on ? 'on' : ''}" data-do="mark" data-key="${f.key}" aria-pressed="${on}" aria-label="${on ? '取消收藏' : '收藏公式'}" title="${on ? '取消收藏' : '收藏公式'}">${icon('bookmark')}</button></div>
-    ${f.imgOnly ? `<div class="m onlyimg"><img width="960" height="540" loading="lazy" src="${f.imgOnly}" alt="${esc(f.name)} 资料原页"></div>` : `<div class="m">${f.expr}</div>`}
+    <div class="m">${f.expr}</div>
     <div class="vars">${f.vars.map(v => `<div><b>${v[0]}</b><span>${v[1]}</span></div>`).join('')}</div>
     <div class="fc-note">${f.note}</div>
-    <div class="fc-foot">${srcEl('来源：' + f.src)}${f.proof ? `<button class="fc-btn" data-do="proof" data-key="${f.key}">${icon('eye')}查看资料原页</button>` : ''}</div>
+    <div class="fc-foot">${fcSource(f)}</div>
   </article>`;
 }
 function fchips(keys) { return `<div class="fchips">${keys.map(k => { const f = FMAP[k]; return f ? `<button class="fchip" data-do="formula" data-key="${k}">${icon('formula')}${f.name}<span>↗</span></button>` : ''; }).join('')}</div>`; }
@@ -172,7 +176,7 @@ function trapCard(t) {
   return `<details class="trap" id="trap-${t.id}" ${pendingTrap === t.id ? 'open' : ''}><summary><span class="t-ico">${icon('warning')}</span><span class="t-main"><b>${t.wrong}</b><small><span class="trap-tag">${t.tag}</span>${chapterTitle(CH(t.ch))} · 点击查看辨析</small></span>${icon('chevron', 't-arrow')}</summary><div class="trap-body"><div class="trap-ans"><div class="no"><span class="lab">错在哪</span><span>${t.wrong}</span></div><div class="yes"><span class="lab">正确表述</span><span>${t.right}</span></div></div><p style="font-size:13.5px;line-height:1.85;color:#52697c"><b>为什么：</b>${t.why}</p>${srcEl(t.src)}</div></details>`;
 }
 function lessonSide(ch) {
-  const labMap = { '2': '', '3': 'curve', '4': '', '5': '', '6': 'conv', '7': 'freq', '9': '', '10': 'otsu', '11': '', '12': '', '13a': 'convcalc', '13b': '' };
+  const labMap = { '2': '', '3': 'curve', '4': '', '5': '', '6': 'conv', '7': 'freq', '9': '', '10': 'otsu', '11': '', '12': '', '13a': 'rf', '13b': '' };
   return `<div class="side-card"><h3>${icon('formula')}本章公式 · ${ch.formulas.length} 组</h3>${ch.formulas.length ? `<div class="side-formulas">${ch.formulas.map(k => `<button data-do="formula" data-key="${k}"><span>${FMAP[k].name}</span>${icon('chevron')}</button>`).join('')}</div>` : `<p>本章资料未给出显式公式，只考概念、指标与流程。详见正文“资料边界”。</p>`}${labMap[ch.id] ? `<a class="btn soft sm" style="margin-top:9px;width:100%" href="#lab/${labMap[ch.id]}">${icon('flask')} 去实验室验证</a>` : ''}</div>
     <div class="side-card"><h3>${icon('file')}出处与页码</h3><p><b>原始出处：</b>${ch.source}<br><b>汇编页码：</b>${ch.ppt}（${ch.pages} 张内容页）</p><div class="side-pages">${ch.proofPages.map(p => `<span>P.${p}</span>`).join('')}</div></div>
     ${ch.boundary && ch.boundary.length ? `<div class="side-card"><h3>${icon('warning')}资料边界 / 待核对</h3><ul style="margin:0;padding-left:17px;display:flex;flex-direction:column;gap:6px">${ch.boundary.map(b => `<li style="font-size:12.5px;line-height:1.7;color:#6f5b46">${b}</li>`).join('')}</ul></div>` : ''}`;
@@ -184,7 +188,7 @@ function renderLessonTab() {
   if (lessonTab === 0) {
     box.innerHTML = `<div class="lesson-grid"><div class="lesson-main">${ch.blocks.map(renderBlock).join('')}</div><div class="lesson-side">${lessonSide(ch)}</div></div>`;
   } else if (lessonTab === 1) {
-    box.innerHTML = ch.formulas.length ? `<div class="demo-tip">${icon('bulb')} 点书签可收藏；点“查看资料原页”可核对公式截图。所有公式来自资料，未给出的不硬补。</div><div class="fgrid" style="margin-top:12px">${ch.formulas.map(k => formulaCard(FMAP[k])).join('')}</div>${ch.trapIds.length ? `<div style="margin-top:14px" class="demo-tip">${icon('flask')} 想验证公式？<a href="#lab" style="color:#0e7075;font-weight:650">打开交互实验室</a></div>` : ''}` : `<div class="callout boundary">${icon('info')}<div><b>本章资料未给显式公式</b><div>本章以概念、分类、性能指标与流程为主。为避免编造，这里不设置公式卡。${ch.boundary.map(b => `<br>· ${b}`).join('')}</div></div></div>`;
+    box.innerHTML = ch.formulas.length ? `<div class="demo-tip">${icon('bulb')} 点书签可收藏。公式按资料文字或原页逐项转录、重排为文字与数学标记，站点不保留资料原图；未给出的公式不硬补，补充公式会明确标注来源与链接。</div><div class="fgrid" style="margin-top:12px">${ch.formulas.map(k => formulaCard(FMAP[k])).join('')}</div>${ch.trapIds.length ? `<div style="margin-top:14px" class="demo-tip">${icon('flask')} 想验证公式？<a href="#lab" style="color:#0e7075;font-weight:650">打开交互实验室</a></div>` : ''}` : `<div class="callout boundary">${icon('info')}<div><b>本章资料未给显式公式</b><div>本章以概念、分类、性能指标与流程为主。为避免编造，这里不设置公式卡。${ch.boundary.map(b => `<br>· ${b}`).join('')}</div></div></div>`;
   } else if (lessonTab === 2) {
     const traps = ch.trapIds.map(id => TRAPS.find(t => t.id === id)).filter(Boolean);
     box.innerHTML = `<div class="demo-tip">${icon('warning')} 先看“错误说法”，想一想再点开；考试前把这 ${traps.length} 条过一遍。</div><div class="traps" style="margin-top:12px">${traps.map(trapCard).join('')}</div>`;
@@ -210,7 +214,7 @@ function viewLesson(id) {
 function viewFormulas() {
   const keys = FORMULAS.map(f => f.key); let list = keys.filter(k => formulaFilter === 'all' || (formulaFilter === 'saved' ? store.saved.includes(k) : FMAP[k].ch === formulaFilter));
   const chFilters = CHAPTERS.filter(c => c.formulas.length);
-  main.innerHTML = `<div class="pagehead"><div class="eyebrow">FORMULA INDEX</div><h1>公式速查</h1><p class="lead">共 ${FORMULAS.length} 组课程公式，全部注明来源。点书签收藏，点“查看资料原页”核对截图；资料没给出的显式公式不在这里硬凑。</p><div class="meta"><span class="chip teal">全部来源可追溯</span><span class="chip grey">${FORMULAS.length} 组公式</span><span class="chip grey">${store.saved.length} 组已收藏</span></div></div>
+  main.innerHTML = `<div class="pagehead"><div class="eyebrow">FORMULA INDEX</div><h1>公式速查</h1><p class="lead">共 ${FORMULAS.length} 组公式，全部注明来源。公式均以文字与数学标记重新排版，不保留资料原图；标注“资料未覆盖·补充”的条目来自公开文献并附链接，其余均出自课程资料。</p><div class="meta"><span class="chip teal">全部来源可追溯</span><span class="chip grey">${FORMULAS.length} 组公式</span><span class="chip grey">${store.saved.length} 组已收藏</span></div></div>
     <div class="filters"><button data-do="ffilter" data-k="all" class="${formulaFilter === 'all' ? 'active' : ''}">全部 ${FORMULAS.length}</button>${chFilters.map(c => `<button data-do="ffilter" data-k="${c.id}" class="${formulaFilter === c.id ? 'active' : ''}">${chapterTitle(c)} ${c.short} ${c.formulas.length}</button>`).join('')}<button data-do="ffilter" data-k="saved" class="${formulaFilter === 'saved' ? 'active' : ''}">${icon('bookmark')} 我的收藏 ${store.saved.length}</button></div>
     <div id="flist"></div>`;
   const draw = () => {
@@ -237,7 +241,7 @@ let trapRevealed = false;
 
 /* ---------- 实验室 ---------- */
 function viewLabs() {
-  main.innerHTML = `<div class="pagehead"><div class="eyebrow">INTERACTIVE LAB</div><h1>交互实验室</h1><p class="lead">${LABS.length} 个可调节实验：曲线拉伸、直方图均衡/匹配、相关系数、卷积、频率域滤波器、Otsu、形态学与卷积输出尺寸。公式都来自资料；演示数据与自行设定的参数在界面中明确标注。</p><div class="meta"><span class="chip teal">无需插件</span><span class="chip grey">纯 Canvas / DOM</span><span class="chip grey">${LABS.length} 个实验</span></div></div>
+  main.innerHTML = `<div class="pagehead"><div class="eyebrow">INTERACTIVE LAB</div><h1>交互实验室</h1><p class="lead">${LABS.length} 个可调节实验：曲线拉伸、直方图均衡/匹配、相关系数、卷积与频率域滤波、Otsu、形态学、卷积输出尺寸，以及重点专题“感受野逐层动画与计算器”和“卷积滑动与空洞卷积动画”。公式均注明来源；感受野补充公式来自公开文献并附链接，演示数据与参数在界面中明确标注。</p><div class="meta"><span class="chip teal">无需插件</span><span class="chip grey">纯 Canvas / DOM</span><span class="chip grey">${LABS.length} 个实验</span></div></div>
     <div class="labgrid">${LABS.map(l => `<a class="labrow" href="#lab/${l.id}"><span class="lr-no">${l.no}</span><span><span class="chip grey" style="margin-bottom:4px">${l.tag}</span><h3>${l.title}</h3><p>${l.desc}</p></span><span class="lr-go">${icon('arrow')}</span></a>`).join('')}</div>`;
 }
 function viewLab(id) {
@@ -295,7 +299,7 @@ function answerQuiz(i) {
 /* ---------- 资料索引 ---------- */
 function viewSources() {
   const rows = [
-    ['第2章 数字图像基础与图像显示', '复习.pdf p.4–113｜汇编 P.26–116', '91 页（79 矢量文字 + 12 纯图）', '文字取自 PDF 文本层，公式/示意保留原页图'],
+    ['第2章 数字图像基础与图像显示', '复习.pdf p.4–113｜汇编 P.26–116', '91 页（79 矢量文字 + 12 纯图）', '文字取自 PDF 文本层；公式与结论以文字/数学标记重排，不使用原页图片'],
     ['第3章 图像显示与直方图变换', '复习.pdf p.115–182｜汇编 P.117–166', '50 页', '含均衡化推导、算例与直方图匹配'],
     ['第4章 辐射传输与辐射校正', '复习.pdf p.188–245｜汇编 P.167–213', '47 页', '含统计模型、6S、MODTRAN、地形与太阳高度角'],
     ['第5章 几何校正', '复习.pdf p.246–310｜汇编 P.214–264', '51 页', '含多项式、GCP、重采样、配准与镶嵌'],
@@ -309,7 +313,9 @@ function viewSources() {
   ];
   const audits = [
     ['fine', '资料收录范围', '本网站只基于《遥感数字图像处理_复习资料汇编.pptx》与同目录原始讲义（《复习.pdf》及第9–13章各 PDF）。第1章、第8章、原目录第11章“遥感图像分类”在资料目录中没有独立讲义，本汇编未收录，本站不补写。', '说明_README.md｜汇编 P.2'],
-    ['fine', '整页位图章节的核对方式', '第9–13章原始 PDF 每页只有整页位图，无文字层。本站对关键公式与结论采用“原页图像逐页核对”的方式整理，并保留对应原页截图供回查；若与任课老师口径不同，请以原始讲义与老师说明为准。', '说明_README.md｜第9–13章 PDF'],
+    ['fine', '版权与素材：不含资料原图', '应版权与精简要求，站点已撤掉全部资料原页截图与 PDF 渲染图。所有示意图、曲线、网格、滤波器热图均由 CSS / SVG / Canvas 现场绘制；第13章部分原本只有图片的公式（MODTRAN、YOLOv1 损失）已逐项转录为文字与数学标记。若侵犯到您的权益，请联系删除。', '本页说明｜第4章、第13章'],
+    ['fine', '补充内容：多层感受野计算', '资料 P.534–544 给出了感受野定义（输出特征图像素对应原图区域大小；越深层、步长越大，感受野越大）、空洞卷积扩大感受野，以及单层卷积输出尺寸公式，但未给出多层感受野的递推式或闭式。交互实验“感受野逐层动画与计算器”按 Araujo, Norris & Sim (2019), <i>Computing Receptive Fields of Convolutional Neural Networks</i>, Distill 的公开推导补充，并附原文链接（CC BY 4.0）；其余内容不自行补写。', 'Distill, DOI: 10.23915/distill.00021｜汇编 P.534–544'],
+    ['fine', '整页位图章节的文字转录方式', '第9–13章原始 PDF 每页只有整页位图，无文字层。本站将关键公式与结论逐项转录为文字/数学标记，重要公式的出处仍逐条标注；不再展示或分发原页截图。若与任课老师口径不同，请以原始讲义与老师说明为准。', '说明_README.md｜第9–13章 PDF'],
     ['conflict', 'L₂ / L₃ 符号冲突', '三部分辐射（直接反射、邻近反射、大气程辐射）的物理概念一致，但编号在资料内部冲突：汇编 P.189 记 L₂=邻近反射、L₃=大气程辐射；P.193 把大气程辐射记作 L₂；P.194 把邻近反射记作 L₃。本站公式卡保留 P.215 记法并逐处标注。', '复习.pdf p.215、p.222、p.224｜汇编 P.189、P.193–194'],
     ['conflict', '中值滤波的“卷积/非线性”表述', '汇编 P.291 同时列出“卷积滤波”和“非线性滤波”。中值滤波按“排序取中值”定义，并非卷积；本站按“非线性滤波”讲解，并建议向老师确认。', '复习.pdf p.342｜汇编 P.291'],
     ['conflict', '直方图均衡化 int 与算例取整', '公式写作 int[(L−1)Σnⱼ/N]，但算例把 1.4→2、3.5→4、5.18→6、6.3→7、6.72→7，实际为向上取整。本站交互实验按算例口径（向上取整）实现并显著标注，建议核对符号约定。', '复习.pdf p.158、p.161–164｜汇编 P.151–152'],
@@ -319,7 +325,7 @@ function viewSources() {
     ['fine', '资料未附答案的题目', '汇编 P.165（第3章）三道思考题、汇编 P.502（第12章）课后思考题，资料中未见参考答案。本站只转述问题或提示思考方向，不把推测写成标准答案。', '复习.pdf p.179、p.182；第12章 …处理.pdf p.24'],
     ['fine', 'GEE 代码与平台数字', '第11章 GEE 示例按汇编 P.475–476 逐行转录；平台数据量（如 GEE 超过 40PB、Landsat 1972 年至今等）为资料原文表述，未另行联网更新。', '第11章 遥感云计算.pdf p.13、p.18–19｜汇编 P.470、P.475–476']
   ];
-  main.innerHTML = `<div class="pagehead"><div class="eyebrow">SOURCES & AUDIT</div><h1>资料索引与说明</h1><p class="lead">本站不是“另一本教材”，而是对给定复习资料的重新组织与交互化。下面列出每章出处、缺章范围、资料内部冲突与未给公式的内容，方便逐条回查。</p></div>
+  main.innerHTML = `<div class="pagehead"><div class="eyebrow">SOURCES & AUDIT</div><h1>资料索引与说明</h1><p class="lead">本站不是“另一本教材”，而是对给定复习资料的重新组织与交互化。下面列出每章出处、缺章范围、资料内部冲突、未给公式的内容与补充来源，方便逐条回查。站点不保存资料原图。</p></div>
     <section class="home-sec" style="margin-top:0"><div class="sec-head"><div><div class="kicker">SOURCE MAP</div><h2>章节与出处对照</h2><p>“汇编 P.”是《遥感数字图像处理_复习资料汇编.pptx》的实际幻灯片序号，不是页脚原稿编号。</p></div></div>
       <div class="tbl src-table"><table><thead><tr><th>章节</th><th>原始出处 / 汇编页码</th><th>内容页</th><th>说明</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div></section>
     <section class="home-sec"><div class="sec-head"><div><div class="kicker">AUDIT LIST</div><h2>待核对 / 资料未覆盖清单</h2><p>凡是资料没有、前后冲突或只有图示没有显式公式的地方，都在这里明示。</p></div></div>
@@ -327,19 +333,15 @@ function viewSources() {
     <section class="home-sec"><div class="callout info">${icon('info')}<div><b>关于交互演示与自测</b><div>交互演示中的合成场景、演示参数（如对数变换的 a、b，平滑/相关系数演示数据）均在界面中标注为演示设定，不冒充资料原图或原参数；自测题为复习改编，不是原卷。网站不加载外部字体、统计脚本或追踪代码；进度、收藏与错题只保存在当前浏览器的 localStorage 中。</div></div></div></section>`;
 }
 
-/* ---------- 弹窗：原页 / 公式 / 搜索 ---------- */
+/* ---------- 弹窗：公式 / 搜索 ---------- */
 function pop(title, body, cls = '') {
   dialog.className = cls; dialog.innerHTML = `<div class="dlg"><div class="dlg-head"><h2>${title}</h2><button data-do="close" aria-label="关闭">${icon('close')}</button></div><div class="dlg-body">${body}</div></div>`;
   if (!dialog.open) dialog.showModal();
 }
 function closePop() { if (dialog.open) dialog.close(); }
 function openFormula(key) {
-  const f = FMAP[key]; if (!f) return; const ch = CH(f.ch), on = store.saved.includes(f.key);
-  pop(`${icon('formula')} ${f.name}`, `<div class="fcard" style="border:0;padding:0"><div class="m">${f.expr || `<img width="960" height="540" src="${f.imgOnly}" alt="">`}</div><div class="vars">${f.vars.map(v => `<div><b>${v[0]}</b><span>${v[1]}</span></div>`).join('')}</div><div class="fc-note">${f.note}</div><div class="fc-foot">${srcEl('来源：' + f.src)}<span style="display:flex;gap:6px;flex-wrap:wrap">${f.proof ? `<button class="fc-btn" data-do="proof" data-key="${f.key}">${icon('eye')}查看资料原页</button>` : ''}<button class="fc-btn" data-do="mark" data-key="${f.key}">${icon('bookmark')}${on ? '取消收藏' : '收藏'}</button><a class="fc-btn" href="#formulas/${f.key}" data-do="golink">${icon('arrow')}在公式速查中打开</a></span></div></div>`);
-}
-function openProof(key) {
-  const f = FMAP[key]; if (!f || !f.proof) return;
-  pop(`${icon('eye')} ${f.name} · 资料原页`, `<img class="proofimg" src="${f.proof}" alt="${esc(f.name)} 资料原页截图" loading="lazy"><div class="proofcap">${f.proofCap}。${f.src}</div><div class="proofmeta">${srcEl('截图仅用于核对公式与表述')}<a class="btn dark sm" href="#formulas/${f.key}" data-do="golink">在公式速查中查看 ${icon('arrow')}</a></div>`);
+  const f = FMAP[key]; if (!f) return; const on = store.saved.includes(f.key);
+  pop(`${icon('formula')} ${f.name}`, `<div class="fcard" style="border:0;padding:0"><div class="m">${f.expr}</div><div class="vars">${f.vars.map(v => `<div><b>${v[0]}</b><span>${v[1]}</span></div>`).join('')}</div><div class="fc-note">${f.note}</div><div class="fc-foot">${fcSource(f)}<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="fc-btn" data-do="mark" data-key="${f.key}">${icon('bookmark')}${on ? '取消收藏' : '收藏'}</button><a class="fc-btn" href="#formulas/${f.key}" data-do="golink">${icon('arrow')}在公式速查中打开</a></span></div></div>`);
 }
 function openLab(id) {
   const lab = LABS.find(l => l.id === id); if (!lab) return;
@@ -388,7 +390,7 @@ function render() {
   if (r === 'lab') curLab = sub || null;
   document.body.classList.toggle('full', r === 'home');
   chrome();
-  ({ home: viewHome, lesson: () => viewLesson(CH(sub) ? sub : store.last), formulas: viewFormulas, lab: () => viewLab(sub || ''), traps: viewTraps, quiz: viewQuiz, sources: viewSources, saved: viewSaved })[r]();
+  ({ home: viewHome, lesson: () => viewLesson(CH(sub) ? sub : store.last), formulas: viewFormulas, lab: () => sub ? viewLab(sub) : viewLabs(), traps: viewTraps, quiz: viewQuiz, sources: viewSources, saved: viewSaved })[r]();
   const titles = { home: '复习地图', lesson: curCh ? `${chapterTitle(curCh)} ${curCh.title}` : '章节精讲', formulas: '公式速查', lab: curLab ? (LABS.find(l => l.id === curLab) || LABS[0]).title : '交互实验室', traps: '易错辨析', quiz: '随堂自测', sources: '资料索引与说明', saved: '我的公式收藏' };
   document.title = `${titles[r] || '复习地图'} · 遥感数字图像处理`;
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -419,7 +421,6 @@ document.addEventListener('click', e => {
     case 'done': { const id = b.dataset.id || (curCh && curCh.id); if (!id) break; toggle(store.done, id); saveStore(); const yes = store.done.includes(id); b.classList.toggle('yes', yes); b.innerHTML = icon('check') + (yes ? '已掌握' : '标为已掌握'); chrome(); if (route === 'lesson' && curCh) { const badge = $(`.tabs button[data-i="0"]`); } toast(yes ? '已标记为掌握' : '已取消掌握'); if (route === 'home') viewHome(); if (route === 'quiz') { /* noop */ } break; }
     case 'mark': { toggle(store.saved, key); saveStore(); const on = store.saved.includes(key); $$(`.bookmark[data-key="${key}"]`).forEach(x => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.title = on ? '取消收藏' : '收藏公式'; }); const popBtn = $('.fc-btn[data-do="mark"]', dialog); if (popBtn) popBtn.innerHTML = icon('bookmark') + (on ? '取消收藏' : '收藏'); chrome(); if (route === 'saved') viewSaved(); if (route === 'formulas') { const cur = formulaFilter; formulaFilter = cur; /* refresh filter counts only */ const cnt = $('.filters [data-k="saved"]', main); if (cnt) cnt.innerHTML = `${icon('bookmark')} 我的收藏 ${store.saved.length}`; } toast(on ? (memory ? '已临时收藏（浏览器无法持久保存）' : '已加入我的收藏') : '已取消收藏'); break; }
     case 'formula': openFormula(key); break;
-    case 'proof': { const f = FMAP[key]; if (f && f.proof) { if (f.imgOnly && f.proof === f.imgOnly) { /* still open */ } openProof(key); } else toast('该公式资料未附原页截图'); break; }
     case 'ffilter': formulaFilter = b.dataset.k; viewFormulas(); break;
     case 'tfilter': trapFilter = b.dataset.k; pendingTrap = null; viewTraps(); break;
     case 'qstart': startQuizMode(b.dataset.mode || 'all'); break;

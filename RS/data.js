@@ -23,37 +23,37 @@ const FORMULAS = [
     key: 'spatial', ch: '2', name: '空间分辨率与系统采样能力', expr: `R = ${fr('R<sub>s</sub> · H', 'f')}`,
     vars: [['R', '空间分辨率（可分辨目标的尺寸）'], ['R<sub>s</sub>', '系统空间分辨率 / 采样能力'], ['H', '物距（物体到镜片的距离）'], ['f', '成像系统焦距']],
     note: '采样密度越高，空间分辨率越高；遥感影像常用 <b>GSD</b>（地面采样距离）描述一个像元对应的实际地面尺度。',
-    src: '复习.pdf p.41｜汇编 P.55', proof: 'proof/pdf_041.webp', proofCap: '《复习.pdf》p.41：空间分辨率公式'
+    src: '复习.pdf p.41｜汇编 P.55'
   },
   {
     key: 'quant', ch: '2', name: '辐射量化级数', expr: `灰度级数 = 2<sup>n</sup>`,
     vars: [['n', '量化位数（bit）'], ['2<sup>n</sup>', '可表示的灰度级总数']],
     note: '资料例子：<b>8 bit → 2<sup>8</sup> = 256 级</b>，通常灰度范围 0～255。量化级越多，图像层次越丰富，辐射分辨率越高。',
-    src: '复习.pdf p.45｜汇编 P.59', proof: 'proof/pdf_045.webp', proofCap: '《复习.pdf》p.45：辐射量化级'
+    src: '复习.pdf p.45｜汇编 P.59'
   },
   {
     key: 'hist', ch: '2', name: '归一化灰度直方图', expr: `${mrow(`p(r<sub>k</sub>) = ${fr('n<sub>k</sub>', 'N')}, &nbsp; k = 0,1,…,L−1`)}${mrow(`${sumop('k=0', 'L−1', 'p(r<sub>k</sub>)')} = 1`)}`,
     vars: [['n<sub>k</sub>', '第 k 个灰度级出现的像元数'], ['N', '图像总像元数'], ['L', '灰度级数'], ['p(r<sub>k</sub>)', '该灰度级出现的相对频率（经验概率）']],
     note: '归一化让直方图摆脱样本量 N 的尺度依赖。直方图只统计“有多少个”，<b>不记录像元在哪里</b>。',
-    src: '复习.pdf p.76｜汇编 P.89', proof: 'proof/pdf_076.webp', proofCap: '《复习.pdf》p.76：直方图归一化'
+    src: '复习.pdf p.76｜汇编 P.89'
   },
   {
     key: 'cum', ch: '2', name: '累积直方图', expr: `C(r<sub>k</sub>) = ${sumop('j=0', 'k', 'p(r<sub>j</sub>)')} = ${fr('1', 'N')} ${sumop('j=0', 'k', 'n<sub>j</sub>')}`,
     vars: [['C(r<sub>k</sub>)', '灰度从 0 累加到第 k 级的累积概率'], ['p(r<sub>j</sub>)', '第 j 级的归一化频率'], ['n<sub>j</sub>', '第 j 级的像元数']],
     note: '累积直方图是直方图均衡化、直方图匹配的“桥”：它把某个灰度级与“到此为止一共占了多少比例”对应起来。',
-    src: '复习.pdf p.79｜汇编 P.92、P.150', proof: 'proof/pdf_079.webp', proofCap: '《复习.pdf》p.79：累积直方图'
+    src: '复习.pdf p.79｜汇编 P.92、P.150'
   },
   {
     key: 'cov', ch: '2', name: '样本协方差', expr: `Cov(B<sub>p</sub>, B<sub>q</sub>) = ${fr('1', 'N−1')} ${sumop('i=1', 'N', '(B<sub>ip</sub> − μ<sub>p</sub>)(B<sub>iq</sub> − μ<sub>q</sub>)')}`,
     vars: [['B<sub>ip</sub>', '第 i 个像元在第 p 波段的取值'], ['μ<sub>p</sub>', '第 p 波段的均值'], ['N', '样本像元数']],
     note: '资料算例按 <b>N−1</b> 计算样本协方差。对角线是各波段方差，非对角线是波段间协方差。<b>协方差有量纲</b>：数值整体放大 10 倍，协方差放大 100 倍。',
-    src: '复习.pdf p.69｜汇编 P.82–84', proof: 'proof/pdf_069.webp', proofCap: '《复习.pdf》p.69：协方差计算'
+    src: '复习.pdf p.69｜汇编 P.82–84'
   },
   {
     key: 'corr', ch: '2', name: '皮尔逊相关系数', expr: `R<sub>pq</sub> = ${fr('Cov(B<sub>p</sub>, B<sub>q</sub>)', 'σ<sub>p</sub> σ<sub>q</sub>')}, &nbsp; σ<sub>p</sub> = ${sq('Var(B<sub>p</sub>)')}`,
     vars: [['R<sub>pq</sub>', '波段 p 与 q 的相关系数（标准化后的协方差）'], ['σ<sub>p</sub>, σ<sub>q</sub>', '两个波段的标准差'], ['Var(B<sub>p</sub>)', '第 p 波段的方差']],
     note: '相关系数把协方差“标准化”，<b>不受量纲影响</b>。资料算例：Cov(B1,B2)=16.1667，σ<sub>B1</sub>=5.3774，σ<sub>B2</sub>=3.1091，算得 R≈<b>0.967</b>。',
-    src: '复习.pdf p.71｜汇编 P.84–85', proof: 'proof/pdf_071.webp', proofCap: '《复习.pdf》p.71：相关系数'
+    src: '复习.pdf p.71｜汇编 P.84–85'
   },
 
   // ---------- 第3章 ----------
@@ -61,55 +61,55 @@ const FORMULAS = [
     key: 'graytrans', ch: '3', name: '灰度变换的一般形式', expr: `y = f(x)`,
     vars: [['x', '原图像像元灰度值'], ['y', '处理后图像像元灰度值'], ['f', '变换函数']],
     note: '拉伸按某种变换关系<b>逐像元</b>改变灰度。在 Δy &gt; Δx 的灰度区间，对比度被增强；反之被压缩。',
-    src: '复习.pdf p.117–118｜汇编 P.118–119', proof: '', proofCap: ''
+    src: '复习.pdf p.117–118｜汇编 P.118–119'
   },
   {
     key: 'linear', ch: '3', name: '线性变换（图 b 的公式）', expr: `y = 2.55x`,
     vars: [['x', '原始灰度值'], ['y', '变换后灰度值']],
     note: '线性变换前后灰度对应关系符合线性关系式，作用是增加对比度。系数 2.55 是资料中图 b 的具体例子，不是所有线性拉伸都必须用 2.55；它要把输入映射到 0～255，需要输入范围与系数匹配。',
-    src: '复习.pdf p.119｜汇编 P.120', proof: 'proof/pdf_119.webp', proofCap: '《复习.pdf》p.119：线性变换'
+    src: '复习.pdf p.119｜汇编 P.120'
   },
   {
     key: 'piecewise', ch: '3', name: '分段线性变换（图 c 的公式）', expr: `y = ${cases([['2x', '0 ≤ x &lt; 50'], ['x + 50', '50 ≤ x &lt; 100'], ['0.5x + 100', '100 ≤ x ≤ 255']])}`,
     vars: [['x', '原始灰度值'], ['y', '变换后灰度值']],
     note: '对感兴趣灰度区间拉伸、对不需要的区间压缩。三段的斜率依次为 2、1、0.5；公式与断点均来自资料图 c 的例子。',
-    src: '复习.pdf p.120｜汇编 P.121', proof: 'proof/pdf_120.webp', proofCap: '《复习.pdf》p.120：分段线性变换'
+    src: '复习.pdf p.120｜汇编 P.121'
   },
   {
     key: 'inverse', ch: '3', name: '反比变换', expr: `y = x<sub>max</sub> + x<sub>min</sub> − x`,
     vars: [['x', '原始灰度值'], ['x<sub>max</sub>, x<sub>min</sub>', '原图像像元灰度的最大值、最小值'], ['y', '变换后灰度值']],
     note: '把灰度“取反”。常用于增强嵌入在大面积暗色区域中的白色或灰色细节。',
-    src: '复习.pdf p.121｜汇编 P.122', proof: 'proof/pdf_121.webp', proofCap: '《复习.pdf》p.121：反比变换'
+    src: '复习.pdf p.121｜汇编 P.122'
   },
   {
     key: 'power', ch: '3', name: '幂次变换', expr: `y = b x<sup>a</sup>`,
     vars: [['a, b', '正常数'], ['x', '原始灰度值'], ['y', '变换后灰度值']],
     note: '<b>a &gt; 1</b>：对高值区拉伸、压缩低值区，图像整体偏暗，突出高值部分；<b>0 &lt; a &lt; 1</b>：即 1/a 次方根变换，对低值区拉伸、压缩高值区，图像整体偏亮。资料未给出 a、b 的具体取值。',
-    src: '复习.pdf p.122–123｜汇编 P.123–124', proof: 'proof/pdf_122.webp', proofCap: '《复习.pdf》p.122：幂次变换'
+    src: '复习.pdf p.122–123｜汇编 P.123–124'
   },
   {
     key: 'logtrans', ch: '3', name: '对数变换', expr: `y = b log<sub>a</sub> x`,
     vars: [['a, b', '正常数'], ['x', '原始灰度值（x &gt; 0）'], ['y', '变换后灰度值']],
     note: '与 n 次方根变换效果相似：<b>拉伸低灰度区、压缩高灰度区</b>，适用于灰度值范围过大的图像。资料没有给出 a、b 的具体取值；交互演示中的参数为演示设定。',
-    src: '复习.pdf p.124｜汇编 P.125', proof: 'proof/pdf_124.webp', proofCap: '《复习.pdf》p.124：对数变换'
+    src: '复习.pdf p.124｜汇编 P.125'
   },
   {
     key: 'antilog', ch: '3', name: '反对数变换', expr: `y = a<sup>x</sup>`,
     vars: [['a', '正常数'], ['x', '原始灰度值（x &gt; 0）'], ['y', '变换后灰度值']],
     note: '与 n 次幂变换效果相似：<b>拉伸高灰度区、压缩低灰度区</b>。资料未给出 a 的具体取值。',
-    src: '复习.pdf p.125｜汇编 P.126', proof: 'proof/pdf_125.webp', proofCap: '《复习.pdf》p.125：反对数变换'
+    src: '复习.pdf p.125｜汇编 P.126'
   },
   {
     key: 'histeq', ch: '3', name: '直方图均衡化（离散形式）', expr: `s<sub>k</sub> = T(r<sub>k</sub>) = int[ (L−1) ${sumop('j=0', 'k', fr('n<sub>j</sub>', 'N'))} ], &nbsp; k = 0,1,…,L−1`,
     vars: [['r<sub>k</sub>', '变换前第 k 级灰度'], ['s<sub>k</sub>', '变换后对应灰度级'], ['n<sub>j</sub>', '灰度级 j 的像元数'], ['N', '总像元数'], ['L', '灰度级数']],
     note: '<b>取整口径是易错点：</b>资料公式写作 int(...)，但配套算例 1.4→2、3.5→4、5.18→6、5.6→6、5.88→6、6.3→7、6.72→7，实际采用<b>向上取整</b>。本站演示按资料算例口径（向上取整）实现；符号 int 的确切取整规则建议向老师确认。',
-    src: '复习.pdf p.157–164｜汇编 P.143、P.150–152', proof: 'proof/pdf_157.webp', proofCap: '《复习.pdf》p.157：均衡化推导（离散公式见 P.151 与算例 P.161–164）'
+    src: '复习.pdf p.157–164｜汇编 P.143、P.150–152'
   },
   {
     key: 'match', ch: '3', name: '直方图匹配的映射关系', expr: `z = G<sup>−1</sup>[T(r)]`,
     vars: [['r', '原图像灰度'], ['T(r)', '原图像到“均匀分布”的均衡化变换'], ['G', '参考图像累计概率对应的变换'], ['z', '匹配后输出灰度']],
     note: '直观理解：先把原图“拉平”到均匀分布，再按参考图的累计概率“反推”回目标灰度。离散实现时，对每个原图灰度，在参考图中找累计概率<b>最接近</b>的灰度（就近原则）。',
-    src: '复习.pdf p.170、p.175｜汇编 P.157、P.162', proof: 'proof/pdf_175.webp', proofCap: '《复习.pdf》p.175：直方图匹配步骤（映射关系见 P.157）'
+    src: '复习.pdf p.170、p.175｜汇编 P.157、P.162'
   },
 
   // ---------- 第4章 ----------
@@ -117,37 +117,38 @@ const FORMULAS = [
     key: 'radiance3', ch: '4', name: '进入传感器的三部分辐射', expr: `L = L<sub>1</sub> + L<sub>2</sub> + L<sub>3</sub>`,
     vars: [['L', '传感器接收的总辐射亮度'], ['L<sub>1</sub>', '直接反射辐射'], ['L<sub>2</sub>', '邻近反射辐射（按 P.215 记法）'], ['L<sub>3</sub>', '大气程辐射（按 P.215 记法）']],
     note: '<b>符号冲突提示：</b>P.215 把邻近反射记为 L<sub>2</sub>、大气程辐射记为 L<sub>3</sub>；但 P.222 把大气程辐射记为 L<sub>2</sub>，P.224 又把邻近反射记为 L<sub>3</sub>。三部分物理含义一致，编号以所在页为准。',
-    src: '复习.pdf p.215、p.222、p.224｜汇编 P.189、P.193–194', proof: 'proof/pdf_215.webp', proofCap: '《复习.pdf》p.215：总辐射亮度三部分'
+    src: '复习.pdf p.215、p.222、p.224｜汇编 P.189、P.193–194'
   },
   {
     key: 'explin', ch: '4', name: '经验线性法', expr: `R = k · DN + b`,
     vars: [['R', '地表反射率'], ['DN', '图像像元值'], ['k, b', '由亮、暗目标实测回归得到的系数']],
     note: '假设 DN 与实测反射率 R 之间存在线性关系。资料要求样本点：尽可能各向同性的均一地物；光谱跨越尽可能宽的反射光谱段；尽可能与研究区同海拔。',
-    src: '复习.pdf p.212｜汇编 P.186', proof: 'proof/pdf_212.webp', proofCap: '《复习.pdf》p.212：经验线性法'
+    src: '复习.pdf p.212｜汇编 P.186'
   },
   {
     key: 'cosine', ch: '4', name: '余弦地形校正', expr: `${mrow(`L<sub>H</sub> = L<sub>T</sub> · ${fr('cos θ', 'cos i')}`)}${mrow(`cos i = cos θ cos α + sin θ sin α cos(β − φ)`)}`,
     vars: [['L<sub>H</sub>', '水平面上像元的等效观测值，即校正后的值'], ['L<sub>T</sub>', '倾斜面上像元的观测值，即原始像元值'], ['θ', '太阳天顶角'], ['i', '太阳入射角'], ['α, β, φ', '坡度、坡向、太阳方位角']],
     note: '基于<b>朗伯面</b>假设，并假设太阳常数和日地距离为常量：斜面接收辐照度与太阳入射角 i 的余弦成正比，同时考虑太阳天顶角。<b>注意方向：</b>左边是校正后的 L<sub>H</sub>，右边分子是 cosθ、分母是 cos i，不要写反。',
-    src: '复习.pdf p.240｜汇编 P.208（续 p.239）', proof: 'proof/pdf_240.webp', proofCap: '《复习.pdf》p.240：余弦校正公式与太阳入射角求解'
+    src: '复习.pdf p.240｜汇编 P.208（续 p.239）'
   },
   {
     key: 'terrainC', ch: '4', name: '半经验 C 校正法', expr: `L<sub>H</sub> = L<sub>T</sub> · ${fr('cos θ + c', 'cos i + c')}`,
     vars: [['L<sub>H</sub>', '校正后辐亮度'], ['L<sub>T</sub>', '原始辐亮度'], ['θ', '太阳天顶角'], ['i', '太阳入射角'], ['c', '半经验系数（资料说明其没有确切的物理含义）']],
     note: '在余弦校正法基础上引入半经验系数 c，用于解释散射光对入射太阳辐射通量的贡献。<b>注意：</b>公式中用的是 cos i + c，不要漏掉分母里的 c。',
-    src: '复习.pdf p.241｜汇编 P.209', proof: 'proof/pdf_241.webp', proofCap: '《复习.pdf》p.241：半经验 C 校正法'
+    src: '复习.pdf p.241｜汇编 P.209'
   },
   {
     key: 'solar', ch: '4', name: '太阳高度角校正', expr: `DN′ = ${fr('DN', 'cos θ')}`,
     vars: [['DN', '原始像元值'], ['DN′', '校正后像元值'], ['θ', '太阳天顶角（与太阳高度角互余）']],
     note: '目的是把太阳光线倾斜照射时获取的图像，校正为太阳光线垂直照射时获取的图像，以比较不同太阳高度角的图像；通常通过调整图像平均亮度实现。',
-    src: '复习.pdf p.244｜汇编 P.212', proof: 'proof/pdf_244.webp', proofCap: '《复习.pdf》p.244：太阳高度角校正'
+    src: '复习.pdf p.244｜汇编 P.212'
   },
   {
-    key: 'modtran', ch: '4', name: 'MODTRAN 模型的反射率公式', imgOnly: 'proof/slide_202.webp', chLabel: '4.4',
-    vars: [['ρ*', '大气顶层反射率'], ['ρ<sub>a</sub>', '大气路径辐射项的等效反射率'], ['ρ<sub>t</sub>', '地表真实反射率'], ['S', '大气半球反照率'], ['τ', '气溶胶光学厚度'], ['T', '大气透过率']],
-    note: '<b>公式较长，直接保留资料原页。</b>ENVI 的 FLAASH 大气校正模块基于 MODTRAN 模型构建。资料还给出简化后的地表真实反射率 ρ<sub>t</sub> 表达式；逐符号核对请看原页。',
-    src: '复习.pdf p.232｜汇编 P.202', proof: 'proof/slide_202.webp', proofCap: '汇编 P.202：MODTRAN 模型公式页'
+    key: 'modtran', ch: '4', name: 'MODTRAN 模型的反射率公式', chLabel: '4.4',
+    expr: `${mrow(`ρ*(θ<sub>s</sub>, θ<sub>v</sub>, φ<sub>s</sub> − φ<sub>v</sub>) = ρ<sub>a</sub>(θ<sub>s</sub>, θ<sub>v</sub>, φ<sub>s</sub> − φ<sub>v</sub>)`)}${mrow(`+ ${fr('T(θ<sub>s</sub>)', '1 − ρ<sub>t</sub> S')} [ ρ<sub>t</sub> e<sup>−τ/μ<sub>v</sub></sup> + ρ<sub>t</sub> t′<sub>d</sub>(θ<sub>v</sub>) ]`)}${mrow(`ρ<sub>t</sub> = ${fr('L(μ<sub>v</sub>) − L<sub>0</sub>(μ<sub>v</sub>)', 'F<sub>d</sub> T(μ<sub>v</sub>) + S [ L(μ<sub>v</sub>) − L<sub>0</sub>(μ<sub>v</sub>) ]')}`)}`,
+    vars: [['ρ*', '传感器获取的大气顶层反射率'], ['ρ<sub>a</sub>', '大气路径辐射项的等效反射率'], ['ρ<sub>t</sub>', '地表真实反射率'], ['S', '大气半球反照率'], ['τ', '气溶胶光学厚度'], ['μ<sub>v</sub>', 'cos θ<sub>v</sub>'], ['θ<sub>s</sub>, θ<sub>v</sub>', '太阳天顶角、观测天顶角'], ['φ<sub>s</sub>, φ<sub>v</sub>', '太阳方位角、观测方位角'], ['T', '透过率（原页在不同公式中写作 T(θ<sub>s</sub>)、T(μ<sub>v</sub>)）'], ['L(μ<sub>v</sub>), L<sub>0</sub>(μ<sub>v</sub>)', '传感器接收的辐射亮度、路径程辐射'], ['F<sub>d</sub>', '太阳下行总辐射']],
+    note: '<b>由汇编 P.202 原页文字转录（原图已撤）。</b>上式是大气顶层反射率 ρ*，下式是简化后的地表真实反射率 ρ<sub>t</sub>。ENVI 的 FLAASH 大气校正模块基于 MODTRAN 模型构建；MODTRAN 由美国空军地球物理实验室在 LOWTRAN 基础上开发。',
+    src: '复习.pdf p.232｜汇编 P.202'
   },
 
   // ---------- 第5章 ----------
@@ -155,19 +156,19 @@ const FORMULAS = [
     key: 'poly', ch: '5', name: '间接法多项式校正模型', expr: `${mrow(`x = ${sumop('i=0', 'n', '')} ${sumop('j=0', 'n−i', 'a<sub>ij</sub> X<sup>i</sup> Y<sup>j</sup>')}`)}${mrow(`y = ${sumop('i=0', 'n', '')} ${sumop('j=0', 'n−i', 'b<sub>ij</sub> X<sup>i</sup> Y<sup>j</sup>')}`)}`,
     vars: [['(x, y)', '输出图像（校正后）像元坐标'], ['(X, Y)', '原始图像像元坐标'], ['a<sub>ij</sub>, b<sub>ij</sub>', '多项式系数，由地面控制点求取'], ['n', '多项式次数']],
     note: '间接法从输出图像出发，反算每个输出像元在原图中的位置。资料标注：“<b>关键！通过地面控制点求取</b>”模型系数。',
-    src: '复习.pdf p.267｜汇编 P.224', proof: 'proof/pdf_267.webp', proofCap: '《复习.pdf》p.267：间接法多项式模型'
+    src: '复习.pdf p.267｜汇编 P.224'
   },
   {
     key: 'gcp', ch: '5', name: 'n 次多项式的最少控制点数', expr: `N<sub>min</sub> = ${fr('(n+1)(n+2)', '2')}`,
     vars: [['n', '多项式次数'], ['N<sub>min</sub>', '理论最少地面控制点个数']],
     note: '一次多项式 6 个系数，需 3 个控制点（3 对坐标，即 6 个坐标数）；二次需 6 个控制点。资料强调：<b>实际选取应比最低数多很多</b>，并尽量满幅均匀分布、四角与边缘布点，避免外推。',
-    src: '复习.pdf p.270｜汇编 P.227', proof: 'proof/pdf_270.webp', proofCap: '《复习.pdf》p.270：控制点最少个数'
+    src: '复习.pdf p.270｜汇编 P.227'
   },
   {
     key: 'rms', ch: '5', name: '几何校正精度 RMS', expr: `RMS = ${sq('(x<sub>r</sub> − x<sub>i</sub>)<sup>2</sup> + (y<sub>r</sub> − y<sub>i</sub>)<sup>2</sup>')}`,
     vars: [['x<sub>r</sub>, y<sub>r</sub>', '输入的参考坐标系中的原始坐标'], ['x<sub>i</sub>, y<sub>i</sub>', '变换后的坐标']],
     note: '<b>按资料原式：</b>该式是单点形式，单位是像元，资料未写 1/N 求平均。若考试按“均方根误差”的统计定义处理，建议向老师确认口径。',
-    src: '复习.pdf p.275｜汇编 P.232', proof: 'proof/pdf_275.webp', proofCap: '《复习.pdf》p.275：几何校正精度评估'
+    src: '复习.pdf p.275｜汇编 P.232'
   },
 
   // ---------- 第6章 ----------
@@ -175,37 +176,37 @@ const FORMULAS = [
     key: 'noise', ch: '6', name: '加性噪声与乘性噪声', expr: `${mrow('g(x,y) = f(x,y) + n(x,y)')}${mrow('g(x,y) = f(x,y) + f(x,y) · n(x,y)')}`,
     vars: [['g(x,y)', '含噪图像'], ['f(x,y)', '原始图像'], ['n(x,y)', '噪声']],
     note: '上式是<b>加性噪声</b>，下式是<b>乘性噪声</b>。资料按“图像与噪声的相互关系”作此分类。',
-    src: '复习.pdf p.320｜汇编 P.270', proof: 'proof/pdf_320.webp', proofCap: '《复习.pdf》p.320：加性/乘性噪声'
+    src: '复习.pdf p.320｜汇编 P.270'
   },
   {
     key: 'gaussian', ch: '6', name: '高斯噪声概率密度函数', expr: `p(z) = ${fr('1', sq('2π') + ' σ')} exp[ − ${fr('(z − μ)<sup>2</sup>', '2σ<sup>2</sup>')} ]`,
     vars: [['z', '像元灰度值'], ['μ', 'z 的平均值'], ['σ', 'z 的标准差']],
     note: '高斯噪声的 PDF 由均值 μ 与标准差 σ 决定。实际中可选取图像中一小块高信噪比的单色区域，通过其直方图形状判断噪声类型。',
-    src: '复习.pdf p.321｜汇编 P.271、P.277', proof: 'proof/slide_271.webp', proofCap: '汇编 P.271：高斯噪声概率密度函数'
+    src: '复习.pdf p.321｜汇编 P.271、P.277'
   },
   {
     key: 'grad', ch: '6', name: '图像梯度', expr: `∇f = ${mat([['G<sub>x</sub>'], ['G<sub>y</sub>']])} = ${mat([['∂f/∂x'], ['∂f/∂y']])}`,
     vars: [['∇f', '图像 f(x,y) 在坐标 (x,y) 处的梯度（二维列向量）'], ['G<sub>x</sub>, G<sub>y</sub>', 'x、y 方向的一阶微分']],
     note: '数字图像离散且幅值有限，相邻像素距离最短，因此求导用<b>相邻像元灰度差分</b>近似微分。',
-    src: '复习.pdf p.352｜汇编 P.300', proof: 'proof/pdf_352.webp', proofCap: '《复习.pdf》p.352：一阶微分与梯度'
+    src: '复习.pdf p.352｜汇编 P.300'
   },
   {
     key: 'sobel', ch: '6', name: 'Sobel 算子模板与梯度幅值', expr: `d<sub>x</sub> = ${mat([['−1','−2','−1'],['0','0','0'],['1','2','1']])}, &nbsp; d<sub>y</sub> = ${mat([['−1','0','1'],['−2','0','2'],['−1','0','1']])}, &nbsp; g = ${sq('d<sub>x</sub><sup>2</sup> + d<sub>y</sub><sup>2</sup>')}`,
     vars: [['d<sub>x</sub>', '垂直方向模板'], ['d<sub>y</sub>', '水平方向模板'], ['g', '梯度幅值']],
     note: 'Sobel 权重 2 是为了加强中心点的重要性，实现一定程度的平滑效果；把这些 2 换成 1，就是 <b>Prewitt 算子</b>。',
-    src: '复习.pdf p.359｜汇编 P.306、P.308', proof: 'proof/slide_306.webp', proofCap: '汇编 P.306：Sobel 算子模板'
+    src: '复习.pdf p.359｜汇编 P.306、P.308'
   },
   {
     key: 'laplacian', ch: '6', name: 'Laplacian 算子', expr: `∇<sup>2</sup>f = ${fr('∂<sup>2</sup>f', '∂x<sup>2</sup>')} + ${fr('∂<sup>2</sup>f', '∂y<sup>2</sup>')} = 4f(x,y) − f(x−1,y) − f(x+1,y) − f(x,y−1) − f(x,y+1)`,
     vars: [['∇<sup>2</sup>f', '二阶微分（Laplacian）'], ['f(x,y)', '中心像元灰度'], ['f(·)', '上下左右四邻域像元灰度']],
     note: '离散模板（资料 P.310）为 <code>[[0,1,0],[1,−4,1],[0,1,0]]</code>（或整体取反 <code>[[0,−1,0],[−1,4,−1],[0,−1,0]]</code>）。它是<b>二阶</b>微分算子。',
-    src: '复习.pdf p.363｜汇编 P.309–310', proof: 'proof/pdf_363.webp', proofCap: '《复习.pdf》p.363：Laplacian 算子'
+    src: '复习.pdf p.363｜汇编 P.309–310'
   },
   {
     key: 'wallis', ch: '6', name: 'Wallis 微分算子', expr: `∇<sup>2</sup><sub>w</sub> f(x,y) = 4 log(f(x,y)) − log(f(x−1,y)) − log(f(x+1,y)) − log(f(x,y−1)) − log(f(x,y+1))`,
     vars: [['f(x,y)', '中心像元灰度'], ['log', '对数运算'], ['∇<sup>2</sup><sub>w</sub>', 'Wallis 微分算子输出']],
     note: 'Wallis 算子是<b>结合 Laplacian 算子和对数运算</b>构造的锐化算子，可理解为“先对原图做对数变换，再做 Laplacian 算子运算”。',
-    src: '复习.pdf p.366｜汇编 P.312', proof: 'proof/pdf_366.webp', proofCap: '《复习.pdf》p.366：Wallis 微分算子'
+    src: '复习.pdf p.366｜汇编 P.312'
   },
 
   // ---------- 第7章 ----------
@@ -213,43 +214,43 @@ const FORMULAS = [
     key: 'ilpf', ch: '7', name: '理想低通滤波器', expr: `H(u,v) = ${cases([['1', 'D(u,v) ≤ D<sub>0</sub>'], ['0', 'D(u,v) &gt; D<sub>0</sub>']])}`,
     vars: [['H(u,v)', '滤波器传递函数'], ['D(u,v)', '频率域中点 (u,v) 到原点的距离'], ['D<sub>0</sub>', '截止频率']],
     note: '在半径 D<sub>0</sub> 的圆内全部通过、圆外全部截断，过渡最“陡”。资料指出：理想→巴特沃斯→高斯，传递函数由非常尖锐过渡到非常平坦，原因与<b>振铃效应</b>有关。',
-    src: '复习.pdf p.394｜汇编 P.332–333', proof: 'proof/pdf_394.webp', proofCap: '《复习.pdf》p.394：理想低通滤波器'
+    src: '复习.pdf p.394｜汇编 P.332–333'
   },
   {
     key: 'blpf', ch: '7', name: '巴特沃斯低通滤波器', expr: `H(u,v) = ${fr('1', '1 + [D(u,v) / D<sub>0</sub>]<sup>2n</sup>')}`,
     vars: [['D(u,v)', '到频率原点的距离'], ['D<sub>0</sub>', '截止频率'], ['n', '阶数']],
     note: '阶数 n 越大，过渡带越陡；资料图给出 n=1,2,3,4 的剖面曲线，D=D<sub>0</sub> 附近是过渡区。',
-    src: '复习.pdf p.396｜汇编 P.335–336', proof: 'proof/pdf_396.webp', proofCap: '《复习.pdf》p.396：巴特沃斯低通滤波器'
+    src: '复习.pdf p.396｜汇编 P.335–336'
   },
   {
     key: 'glpf', ch: '7', name: '高斯低通滤波器', expr: `H(u,v) = e<sup>−D<sup>2</sup>(u,v) / (2D<sub>0</sub><sup>2</sup>)</sup>`,
     vars: [['D(u,v)', '到频率原点的距离'], ['D<sub>0</sub>', '截止频率（资料图中给出 10、20、30、40 的示例）']],
     note: '三类低通中过渡最平缓。资料通过去高斯噪声效果对比图展示理想、巴特沃斯、高斯低通的差异。',
-    src: '复习.pdf p.398｜汇编 P.337–339', proof: 'proof/pdf_398.webp', proofCap: '《复习.pdf》p.398：高斯低通滤波器'
+    src: '复习.pdf p.398｜汇编 P.337–339'
   },
   {
     key: 'ihpf', ch: '7', name: '理想高通滤波器', expr: `H(u,v) = ${cases([['0', 'D(u,v) ≤ D<sub>0</sub>'], ['1', 'D(u,v) &gt; D<sub>0</sub>']])}`,
     vars: [['D(u,v)', '到频率原点的距离'], ['D<sub>0</sub>', '截止频率']],
     note: '与理想低通互补：阻止中心低频、通过外围高频。高通滤波后反变换得到边缘信息，再叠加到原图实现增强。',
-    src: '复习.pdf p.409｜汇编 P.347–348', proof: 'proof/pdf_409.webp', proofCap: '《复习.pdf》p.409：理想高通滤波器'
+    src: '复习.pdf p.409｜汇编 P.347–348'
   },
   {
     key: 'bhpf', ch: '7', name: '巴特沃斯高通滤波器', expr: `H(u,v) = ${fr('1', '1 + [D<sub>0</sub> / D(u,v)]<sup>2n</sup>')}`,
     vars: [['D(u,v)', '到频率原点的距离'], ['D<sub>0</sub>', '截止频率'], ['n', '阶数']],
     note: '注意与巴特沃斯<b>低通</b>的比值方向相反：低通是 D/D<sub>0</sub>，高通是 D<sub>0</sub>/D。',
-    src: '复习.pdf p.410｜汇编 P.349', proof: 'proof/pdf_410.webp', proofCap: '《复习.pdf》p.410：巴特沃斯高通滤波器'
+    src: '复习.pdf p.410｜汇编 P.349'
   },
   {
     key: 'ghpf', ch: '7', name: '高斯高通滤波器', expr: `H(u,v) = 1 − e<sup>−D<sup>2</sup>(u,v) / (2D<sub>0</sub><sup>2</sup>)</sup>`,
     vars: [['D(u,v)', '到频率原点的距离'], ['D<sub>0</sub>', '截止频率']],
     note: '等于 1 减去高斯低通传递函数，高频通过、低频被抑制。',
-    src: '复习.pdf p.411｜汇编 P.350', proof: 'proof/pdf_411.webp', proofCap: '《复习.pdf》p.411：高斯高通滤波器'
+    src: '复习.pdf p.411｜汇编 P.350'
   },
   {
     key: 'homomorphic', ch: '7', name: '同态滤波传递函数', expr: `H(u,v) = (r<sub>H</sub> − r<sub>L</sub>) [ 1 − e<sup>−c[D<sup>2</sup>(u,v)/D<sub>0</sub><sup>2</sup>]</sup> ] + r<sub>L</sub>`,
     vars: [['D(u,v)', '(u²+v²)<sup>1/2</sup>，到原点的距离'], ['D<sub>0</sub>', '截止频率'], ['r<sub>H</sub>, r<sub>L</sub>, c', '常数；资料给出 r<sub>L</sub> &lt; 1、r<sub>H</sub> &gt; 1'], ['H(u,v)', '同态滤波器传递函数']],
     note: '<b>待核对：</b>资料原文写“c 介于 r<sub>H</sub> 和 r<sub>L</sub> 之间，且 r<sub>L</sub>&lt;1，r<sub>H</sub>&gt;1”，但图中曲线示例 r<sub>L</sub>&lt;1&lt;r<sub>H</sub>，c 的取值说明以老师口径为准。同态滤波流程：对数变换 → FFT → 滤波 → IFFT → 反对数变换。',
-    src: '复习.pdf p.413｜汇编 P.352–353', proof: 'proof/slide_352.webp', proofCap: '汇编 P.352：同态滤波传递函数'
+    src: '复习.pdf p.413｜汇编 P.352–353'
   },
 
   // ---------- 第10章 ----------
@@ -257,49 +258,49 @@ const FORMULAS = [
     key: 'threshold', ch: '10', name: '阈值分割（二值化）', expr: `g(x,y) = ${cases([['1', 'f(x,y) ≥ T'], ['0', 'f(x,y) &lt; T']])}`,
     vars: [['f(x,y)', '输入像元灰度值'], ['T', '阈值'], ['g(x,y)', '输出二值图像']],
     note: '阈值法的核心是<b>阈值的最优选取</b>：可依据整幅图像信息（全局阈值），也可依据局部信息（局部自适应阈值）。',
-    src: '第10章 感兴趣目标及对象提取.pdf p.7｜汇编 P.393', proof: 'proof/slide_393.webp', proofCap: '汇编 P.393：阈值分割原理（需补生成）'
+    src: '第10章 感兴趣目标及对象提取.pdf p.7｜汇编 P.393'
   },
   {
     key: 'otsu', ch: '10', name: '最大类间方差法（Otsu）', expr: `G = p<sub>1</sub>(μ<sub>1</sub> − μ)<sup>2</sup> + p<sub>2</sub>(μ<sub>2</sub> − μ)<sup>2</sup>`,
     vars: [['p<sub>1</sub>, p<sub>2</sub>', '目标、背景像元的分布概率'], ['μ<sub>1</sub>, μ<sub>2</sub>', '目标、背景像元的灰度均值'], ['μ', '整幅图像的灰度均值'], ['G', '类间方差']],
     note: '大津法（OTSU，1979）：搜索使类间方差 G 达到<b>最大值</b>的阈值 T，即为最佳阈值。资料算例最优阈值为 139；直方图波谷法示例阈值为 149，两者不是同一个数。',
-    src: '第10章 …提取.pdf p.14–15｜汇编 P.400–401', proof: 'proof/slide_401.webp', proofCap: '汇编 P.401：Otsu 阈值搜索（公式见 P.400）'
+    src: '第10章 …提取.pdf p.14–15｜汇编 P.400–401'
   },
   {
     key: 'erosion', ch: '10', name: '二值腐蚀', expr: `A ⊖ B = { (x,y) | (B)<sub>xy</sub> ⊆ A }`,
     vars: [['A', '二值图像（目标为 1）'], ['B', '结构元素'], ['(B)<sub>xy</sub>', '把 B 的原点平移到像元 (x,y) 后的结构元素']],
     note: 'B 在 (x,y) 处<b>完全包含</b>在 A 中（B 中为 1 的位置对应的 A 全为 1），输出才为 1。作用：消除边界点、使边界向内收缩，可消除小且无意义的目标物。',
-    src: '第10章 …提取.pdf p.23｜汇编 P.408', proof: 'proof/slide_408.webp', proofCap: '汇编 P.408：二值腐蚀'
+    src: '第10章 …提取.pdf p.23｜汇编 P.408'
   },
   {
     key: 'dilation', ch: '10', name: '二值膨胀', expr: `A ⊕ B = { (x,y) | (B)<sub>xy</sub> ∩ A ≠ ∅ }`,
     vars: [['A', '二值图像'], ['B', '结构元素'], ['(B)<sub>xy</sub>', '平移后的结构元素']],
     note: 'B 在 (x,y) 处与 A 的<b>交集不为空</b>（至少有一个对应位置为 1），输出就为 1。作用：使边界向外扩张，可填补目标区域内的小空洞、消除小颗粒噪声。',
-    src: '第10章 …提取.pdf p.26｜汇编 P.411', proof: 'proof/slide_411.webp', proofCap: '汇编 P.411：二值膨胀'
+    src: '第10章 …提取.pdf p.26｜汇编 P.411'
   },
   {
     key: 'opening', ch: '10', name: '开运算与闭运算', expr: `${mrow('开运算：A ∘ B = (A ⊖ B) ⊕ B')}${mrow('闭运算：A • B = (A ⊕ B) ⊖ B')}`,
     vars: [['A ∘ B', '先腐蚀、再膨胀'], ['A • B', '先膨胀、再腐蚀'], ['B', '同一个结构元素']],
     note: '记忆：<b>开 = 先腐后膨，闭 = 先膨后腐</b>。空洞点填补通常用闭运算，碎块消除通常用开运算；同时处理二者可用闭-开或开-闭组合。',
-    src: '第10章 …提取.pdf p.29–30｜汇编 P.414–415', proof: 'proof/slide_414.webp', proofCap: '汇编 P.414：开运算与闭运算'
+    src: '第10章 …提取.pdf p.29–30｜汇编 P.414–415'
   },
   {
     key: 'grayero', ch: '10', name: '灰度腐蚀', expr: `(f ⊖ b)(s,t) = min { f(s+x, t+y) − b(x,y) | (s+x),(t+y) ∈ D<sub>f</sub>, (x,y) ∈ D<sub>b</sub> }`,
     vars: [['f', '输入灰度图像'], ['b', '结构元素'], ['D<sub>f</sub>, D<sub>b</sub>', 'f 与 b 的定义域']],
     note: '在结构元素覆盖范围内，取“图像灰度减去结构元素值”的<b>最小值</b>，赋给输出像元 (s,t)。灰度腐蚀用最小值代替卷积求和、用减法代替卷积乘积。',
-    src: '第10章 …提取.pdf p.32｜汇编 P.417–418', proof: 'proof/slide_417.webp', proofCap: '汇编 P.417：灰度腐蚀定义（P.418 为运算过程）'
+    src: '第10章 …提取.pdf p.32｜汇编 P.417–418'
   },
   {
     key: 'graydil', ch: '10', name: '灰度膨胀', expr: `(f ⊕ b)(s,t) = max { f(s+x, t+y) + b(x,y) | (s+x),(t+y) ∈ D<sub>f</sub>, (x,y) ∈ D<sub>b</sub> }`,
     vars: [['f', '输入灰度图像'], ['b', '结构元素'], ['D<sub>f</sub>, D<sub>b</sub>', 'f 与 b 的定义域']],
     note: '在结构元素覆盖范围内，取“图像灰度加上结构元素值”的<b>最大值</b>，赋给输出像元 (s,t)。<b>按资料原式：</b>坐标是 <b>s+x、t+y</b>（与腐蚀同向平移），不是 s−x、t−y；灰度膨胀用最大值代替卷积求和、用加法代替卷积乘积。',
-    src: '第10章 …提取.pdf p.35｜汇编 P.420–421', proof: 'proof/slide_420.webp', proofCap: '汇编 P.420：灰度膨胀定义（P.421 为运算过程）'
+    src: '第10章 …提取.pdf p.35｜汇编 P.420–421'
   },
   {
     key: 'regiongrow', ch: '10', name: '区域生长：基于灰度差的相似性准则', expr: `| f(x,y) − f(m,n) | ≤ T`,
     vars: [['f(x,y)', '邻接像元灰度'], ['f(m,n)', '种子像元灰度'], ['T', '相似性阈值（资料示例取 2）']],
     note: '<b>资料原文：</b>“相似性准则是种子像元与邻接灰度像元的灰度差不大于 2”（汇编 P.446 示例）。上式是把“灰度差不大于阈值”写成的一般形式，T 为相似性阈值；资料列出的生长准则类型包括基于区域灰度差、基于区域内灰度分布统计性质、基于区域形状。',
-    src: '第10章 …提取.pdf p.61–63｜汇编 P.444–446', proof: 'proof/slide_446.webp', proofCap: '汇编 P.446：区域生长示例（灰度差不大于 2）'
+    src: '第10章 …提取.pdf p.61–63｜汇编 P.444–446'
   },
 
   // ---------- 第13章（上） ----------
@@ -307,73 +308,87 @@ const FORMULAS = [
     key: 'neuron', ch: '13a', name: '神经元（感知器）模型', expr: `y = f ( x · w + b )`,
     vars: [['x', '输入向量'], ['w', '权重向量'], ['b', '偏置'], ['f', '激活函数'], ['y', '神经元输出']],
     note: '输入与权重做点积、加偏置，再经过激活函数输出。多个神经元分层连接构成前馈神经网络。',
-    src: '13-1神经网络基础.pdf p.5｜汇编 P.505', proof: 'proof/slide_505.webp', proofCap: '汇编 P.505：感知器/神经元'
+    src: '13-1神经网络基础.pdf p.5｜汇编 P.505'
   },
   {
     key: 'gd', ch: '13a', name: '梯度下降参数更新', expr: `θ<sub>i</sub> ← θ<sub>i</sub> − η ${fr('∂L', '∂θ<sub>i</sub>')}`,
     vars: [['θ<sub>i</sub>', '待更新参数'], ['η', '学习率'], ['L', '损失函数'], ['∂L/∂θ<sub>i</sub>', '损失对参数的梯度']],
     note: '沿梯度相反方向更新参数。学习率决定每次更新的步长，是训练时需调节的超参数。',
-    src: '13-1神经网络基础.pdf p.7｜汇编 P.507', proof: 'proof/slide_507.webp', proofCap: '汇编 P.507：梯度下降'
+    src: '13-1神经网络基础.pdf p.7｜汇编 P.507'
   },
   {
     key: 'chain', ch: '13a', name: '反向传播的链式法则', expr: `${fr('∂L', '∂w<sub>i</sub>')} = ${fr('∂L', '∂a<sub>n</sub>')} · ${fr('∂a<sub>n</sub>', '∂a<sub>n−1</sub>')} · ${fr('∂a<sub>n−1</sub>', '∂a<sub>n−2</sub>')} ⋯ ${fr('∂a<sub>i+1</sub>', '∂a<sub>i</sub>')} · ${fr('∂a<sub>i</sub>', '∂w<sub>i</sub>')}`,
     vars: [['L', '损失'], ['w<sub>i</sub>', '第 i 层权重'], ['a<sub>i</sub>', '第 i 层激活输出']],
     note: '深层网络中连乘很多项：若每项都小于 1，可能<b>梯度消失</b>；若都大于 1，可能<b>梯度爆炸</b>。资料例子：0.5<sup>10</sup> ≈ 0.00098。',
-    src: '13-1神经网络基础.pdf p.8｜汇编 P.508', proof: 'proof/slide_508.webp', proofCap: '汇编 P.508：梯度消失与链式法则'
+    src: '13-1神经网络基础.pdf p.8｜汇编 P.508'
   },
   {
     key: 'sigmoid', ch: '13a', name: 'Sigmoid 激活函数', expr: `f(x) = ${fr('1', '1 + e<sup>−x</sup>')}, &nbsp; f′(x) = f(x)(1 − f(x))`,
     vars: [['x', '输入'], ['f(x)', '激活输出'], ['f′(x)', '导数']],
     note: '输出在 (0, 1) 之间；导数可用输出本身表示，便于反向传播。',
-    src: '13-1神经网络基础.pdf p.10｜汇编 P.510', proof: 'proof/slide_510.webp', proofCap: '汇编 P.510：Sigmoid 函数'
+    src: '13-1神经网络基础.pdf p.10｜汇编 P.510'
   },
   {
     key: 'tanh', ch: '13a', name: '双曲正切函数 tanh', expr: `f(x) = ${fr('e<sup>x</sup> − e<sup>−x</sup>', 'e<sup>x</sup> + e<sup>−x</sup>')}, &nbsp; f′(x) = 1 − f<sup>2</sup>(x)`,
     vars: [['x', '输入'], ['f(x)', '激活输出（−1, 1）']],
     note: '输出以 0 为中心，取值在 (−1, 1) 之间；导数形式与 Sigmoid 类似，计算方便。',
-    src: '13-1神经网络基础.pdf p.11｜汇编 P.511', proof: 'proof/slide_511.webp', proofCap: '汇编 P.511：tanh 函数'
+    src: '13-1神经网络基础.pdf p.11｜汇编 P.511'
   },
   {
     key: 'relu', ch: '13a', name: 'ReLU 激活函数', expr: `f(x) = max(0, x)`,
     vars: [['x', '输入'], ['f(x)', '输出：负数为 0，正数保持不变']],
     note: '计算简单；资料把 ReLU 与 Leaky ReLU 放在一起对比。',
-    src: '13-1神经网络基础.pdf p.12｜汇编 P.512', proof: 'proof/slide_512.webp', proofCap: '汇编 P.512：ReLU 函数'
+    src: '13-1神经网络基础.pdf p.12｜汇编 P.512'
   },
   {
     key: 'leaky', ch: '13a', name: 'Leaky ReLU 激活函数', expr: `f(x) = ${cases([['x', 'x ≥ 0'], ['αx', 'x &lt; 0']])}`,
     vars: [['x', '输入'], ['α', '负半轴斜率；资料表格取 α = 0.01']],
     note: '负半轴不再直接压成 0，而是保留一个很小的斜率 α。α=0.01 是资料表格中的示例取值。',
-    src: '13-1神经网络基础.pdf p.13｜汇编 P.513', proof: 'proof/slide_513.webp', proofCap: '汇编 P.513：Leaky ReLU 函数'
+    src: '13-1神经网络基础.pdf p.13｜汇编 P.513'
   },
   {
     key: 'bce', ch: '13a', name: '二元交叉熵损失', expr: `Loss = − ${fr('1', 'N')} ${sumop('i=1', 'N', '[ y<sub>i</sub> log(p(y<sub>i</sub>)) + (1 − y<sub>i</sub>) log(1 − p(y<sub>i</sub>)) ]')}`,
     vars: [['N', '样本数'], ['y<sub>i</sub>', '第 i 个样本的真实标签'], ['p(y<sub>i</sub>)', '模型预测其为正类的概率']],
     note: '交叉熵衡量预测分布与真实标签的差异；资料把交叉熵作为分类任务的常用损失函数。',
-    src: '13-1神经网络基础.pdf p.15｜汇编 P.515', proof: 'proof/slide_515.webp', proofCap: '汇编 P.515：交叉熵损失'
+    src: '13-1神经网络基础.pdf p.15｜汇编 P.515'
   },
   {
     key: 'softmax', ch: '13a', name: 'Softmax 函数', expr: `p<sub>i</sub> = ${fr('e<sup>z<sub>i</sub></sup>', sumop('j=1', 'K', 'e<sup>z<sub>j</sub></sup>'))}`,
     vars: [['z<sub>i</sub>', '网络最后一层第 i 类的原始输出（logits）'], ['K', '类别数'], ['p<sub>i</sub>', '经过 Softmax 后的第 i 类概率']],
     note: '把多个类别的得分指数化并归一化，使各类输出概率之和为 1，常配合交叉熵损失使用。',
-    src: '13-1神经网络基础.pdf p.16｜汇编 P.516', proof: 'proof/slide_516.webp', proofCap: '汇编 P.516：Softmax'
+    src: '13-1神经网络基础.pdf p.16｜汇编 P.516'
   },
   {
     key: 'momentum', ch: '13a', name: '动量法（Momentum）', expr: `${mrow('v<sub>t</sub> := η · v<sub>t−1</sub> − α · ∇J')}${mrow('W := W − v<sub>t</sub>')}`,
     vars: [['v<sub>t</sub>', '第 t 步的速度项（累积梯度）'], ['η', '动量系数（资料表格写 η &lt; 1）'], ['α', '学习率'], ['∇J', '损失函数的梯度'], ['W', '权重参数']],
     note: '把上一时刻的速度按比例带到当前步，再减去当前梯度；更新时减去的是速度 v<sub>t</sub>，不是直接减学习率乘梯度。',
-    src: '13-1神经网络基础.pdf p.23｜汇编 P.523', proof: 'proof/slide_523.webp', proofCap: '汇编 P.523：动量法'
+    src: '13-1神经网络基础.pdf p.23｜汇编 P.523'
   },
   {
     key: 'convsize', ch: '13a', name: '卷积输出尺寸', expr: `n<sub>out</sub> = ⌊ ${fr('n<sub>in</sub> + 2p − f', 's')} + 1 ⌋`,
     vars: [['n<sub>in</sub>', '原始（输入）图尺寸'], ['p', '填充大小（padding）'], ['f', '卷积核大小'], ['s', '步长（stride）'], ['⌊·⌋', '向下取整（按公式外层的取整括号理解）']],
     note: '输出尺寸由输入大小、填充、卷积核和步长共同决定；除不尽时要<b>向下取整</b>，因为卷积核不能超出输入范围。资料旁注只解释了 s、p、f、n<sub>in</sub>，没有再用文字写“向下取整”，本卡按取整括号的通常含义处理。',
-    src: '13-2卷积神经网络基础.pdf p.12｜汇编 P.541', proof: 'proof/slide_541.webp', proofCap: '汇编 P.541：输出尺寸公式'
+    src: '13-2卷积神经网络基础.pdf p.12｜汇编 P.541'
+  },
+  {
+    key: 'rf_layer', ch: '13a', name: '感受野逐层递推（补充）', chLabel: '13.2 补充',
+    expr: `${mrow(`r<sub>l</sub> = r<sub>l−1</sub> + (k<sub>eff,l</sub> − 1) · J<sub>l−1</sub> = r<sub>l−1</sub> + d<sub>l</sub>(k<sub>l</sub> − 1) · J<sub>l−1</sub>`)}${mrow(`J<sub>l</sub> = J<sub>l−1</sub> · s<sub>l</sub>, &nbsp; r<sub>0</sub> = J<sub>0</sub> = 1`)}`,
+    vars: [['r<sub>l</sub>', '第 l 层一个输出单元的感受野大小（边长）'], ['J<sub>l</sub>', '前 l 层的累计步长（jump），J<sub>l</sub>=s<sub>1</sub>s<sub>2</sub>…s<sub>l</sub>'], ['k<sub>l</sub>, s<sub>l</sub>, d<sub>l</sub>', '第 l 层卷积核大小、步长、空洞率'], ['k<sub>eff,l</sub>', '等效卷积核跨度 = d<sub>l</sub>(k<sub>l</sub>−1)+1']],
+    note: '<b>【资料未覆盖·补充】</b>资料 P.541 只给出感受野的定性说明（越深层、步长越大，感受野越大）与单层卷积输出尺寸公式，<b>没有给出多层感受野的递推式或闭式</b>。本卡按 Araujo, Norris & Sim (2019), Distill 的推导改写为逐层前向形式：每层新增的跨度为 (k<sub>eff,l</sub>−1) 个“输入像素步长单位”，再乘以前层累计步长 J<sub>l−1</sub>；空洞卷积 d<sub>l</sub>&gt;1 时按等效核 k<sub>eff,l</sub> 代入。',
+    src: '补充来源｜Araujo, Norris & Sim (2019), Distill, DOI: 10.23915/distill.00021', link: 'https://distill.pub/2019/computing-receptive-fields/', linkLabel: 'Distill 原文（CC BY 4.0）'
+  },
+  {
+    key: 'rf_closed', ch: '13a', name: '多层感受野闭式（补充）', chLabel: '13.2 补充',
+    expr: `${mrow(`r<sub>0</sub> = 1 + ${sumop('l=1', 'L', '(k<sub>l</sub> − 1) ∏<sub>i=1</sub><sup>l−1</sup> s<sub>i</sub>')}`)}`,
+    vars: [['r<sub>0</sub>', '相对原始输入的感受野边长（像素数）'], ['L', '卷积/池化层总数'], ['k<sub>l</sub>', '第 l 层卷积核大小；空洞卷积用 k<sub>eff,l</sub>=d<sub>l</sub>(k<sub>l</sub>−1)+1 代替'], ['s<sub>i</sub>', '第 i 层步长；空乘积 ∏=1']],
+    note: '<b>【资料未覆盖·补充】</b>与左边逐层递推等价（Distill 式 (3)）。三条直接推论：① 所有 s=1 时，r=1+Σ(k<sub>l</sub>−1)；② <b>padding 不改变感受野大小</b>；③ 某一层的步长出现在更靠后各层增量的乘积中，因此把步长放在靠前的层，会放大后面各层的贡献。空洞卷积只需把 k 替换为 k<sub>eff</sub>=d(k−1)+1（Distill 附录）。',
+    src: '补充来源｜Araujo, Norris & Sim (2019), Distill, DOI: 10.23915/distill.00021', link: 'https://distill.pub/2019/computing-receptive-fields/', linkLabel: 'Distill 原文（CC BY 4.0）'
   },
   {
     key: 'bn', ch: '13a', name: '批量归一化（Batch Normalization）', expr: `${mrow('μ<sub>B</sub> = ' + fr('1','m') + sumop('i=1','m','x<sub>i</sub>') + ', &nbsp; σ<sub>B</sub><sup>2</sup> = ' + fr('1','m') + sumop('i=1','m','(x<sub>i</sub> − μ<sub>B</sub>)<sup>2</sup>'))}${mrow('x̂<sub>i</sub> = ' + fr('x<sub>i</sub> − μ<sub>B</sub>', sq('σ<sub>B</sub><sup>2</sup> + ε')) + ', &nbsp; y<sub>i</sub> = γ x̂<sub>i</sub> + β')}`,
     vars: [['m', '一批样本数'], ['μ<sub>B</sub>, σ<sub>B</sub><sup>2</sup>', '批内均值、方差'], ['x̂<sub>i</sub>', '归一化后的值'], ['γ, β', '可学习的缩放与偏移参数'], ['ε', '防止除零的小量']],
     note: 'BN 做三件事：<b>算批均值方差 → 归一化 → 缩放与偏移</b>。γ、β 可学习，用于恢复数据表达能力。',
-    src: '13-2卷积神经网络基础.pdf p.21｜汇编 P.550', proof: 'proof/slide_550.webp', proofCap: '汇编 P.550：Batch Normalization'
+    src: '13-2卷积神经网络基础.pdf p.21｜汇编 P.550'
   },
 
   // ---------- 第13章（下） ----------
@@ -381,37 +396,38 @@ const FORMULAS = [
     key: 'attention', ch: '13b', name: '自注意力（Self-attention）', expr: `Attention(Q, K, V) = softmax( ${fr('Q K<sup>T</sup>', sq('d<sub>k</sub>'))} ) V`,
     vars: [['Q', '查询矩阵 Query'], ['K', '键矩阵 Key'], ['V', '值矩阵 Value'], ['d<sub>k</sub>', 'Key 的维度（用于缩放）']],
     note: '用 Q 与 K 的点积衡量相关性，除以 √d<sub>k</sub> 缩放后经 softmax 得到注意力权重，再对 V 加权求和。自注意力的 Q、K、V 由同一输入序列投影得到。',
-    src: '13-3注意力机制.pdf p.24｜汇编 P.590', proof: 'proof/slide_590.webp', proofCap: '汇编 P.590：自注意力计算方法'
+    src: '13-3注意力机制.pdf p.24｜汇编 P.590'
   },
   {
     key: 'posenc', ch: '13b', name: '位置编码（正弦/余弦）', expr: `${mrow('PE(pos, 2i) = sin( pos / 10000<sup>2i/d<sub>model</sub></sup> )')}${mrow('PE(pos, 2i+1) = cos( pos / 10000<sup>2i/d<sub>model</sub></sup> )')}`,
     vars: [['pos', '位置（如第几期影像或图块序号）'], ['i', '维度序号'], ['d<sub>model</sub>', '嵌入向量维度']],
     note: '自注意力本身不区分顺序，位置编码把“位置信息”注入输入。资料用它让模型区分不同时间/空间位置。',
-    src: '13-3注意力机制.pdf p.29｜汇编 P.595', proof: 'proof/slide_595.webp', proofCap: '汇编 P.595：位置编码'
+    src: '13-3注意力机制.pdf p.29｜汇编 P.595'
   },
   {
     key: 'iou', ch: '13b', name: '交并比（IoU）', expr: `IoU = ${fr('area(C) ∩ area(G)', 'area(C) ∪ area(G)')}`,
     vars: [['C', '候选框 / 预测框'], ['G', '真实框（Ground truth）'], ['∩, ∪', '面积交集、面积并集']],
     note: 'IoU 衡量预测框与真实框的重叠程度，是目标检测中判断定位质量的核心指标。',
-    src: '13-4目标检测.pdf p.4｜汇编 P.598', proof: 'proof/slide_598.webp', proofCap: '汇编 P.598：交并比'
+    src: '13-4目标检测.pdf p.4｜汇编 P.598'
   },
   {
     key: 'yoloout', ch: '13b', name: 'YOLOv1 输出张量尺寸', expr: `输出尺寸 = S × S × (5 × B + C)`,
     vars: [['S', '网格边长；YOLOv1 取 S = 7'], ['B', '每个网格预测的边框数；取 B = 2'], ['C', '类别数；取 C = 20'], ['5', '每个边框的 5 个量：x, y, w, h 与置信度']],
     note: '资料算例：输入 448×448，S=7、B=2、C=20，输出为 <b>7×7×(5×2+20)=7×7×30</b> 的张量。',
-    src: '13-4目标检测.pdf p.12｜汇编 P.606', proof: 'proof/slide_606.webp', proofCap: '汇编 P.606：YOLOv1 参数'
+    src: '13-4目标检测.pdf p.12｜汇编 P.606'
   },
   {
-    key: 'yololoss', ch: '13b', name: 'YOLOv1 损失函数', imgOnly: 'proof/slide_607.webp', chLabel: '13.4',
-    vars: [['四部分', '坐标预测 / 含目标置信度 / 不含目标置信度 / 类别预测'], ['λ<sub>coord</sub>, λ<sub>noobj</sub>', '坐标项与无目标置信度项的权重系数'], ['𝟙', '指示函数：判断第 i 格第 j 个 box 是否负责该目标']],
-    note: '<b>公式较长，直接保留资料原页。</b>注意四类损失用红框标出：坐标预测使用 √w、√h；置信度与类别预测使用平方误差；是否含目标由指示函数 𝟙 区分。',
-    src: '13-4目标检测.pdf p.13｜汇编 P.607', proof: 'proof/slide_607.webp', proofCap: '汇编 P.607：YOLOv1 损失函数'
+    key: 'yololoss', ch: '13b', name: 'YOLOv1 损失函数', chLabel: '13.4',
+    expr: `${mrow(`λ<sub>coord</sub> ${sumop('i=0', 'S²', ` ${sumop('j=0', 'B', ' 𝟙<sub>ij</sub><sup>obj</sup> [ (x<sub>i</sub> − x̂<sub>i</sub>)<sup>2</sup> + (y<sub>i</sub> − ŷ<sub>i</sub>)<sup>2</sup> ]')}`)}`)}${mrow(`+ λ<sub>coord</sub> ${sumop('i=0', 'S²', ` ${sumop('j=0', 'B', ' 𝟙<sub>ij</sub><sup>obj</sup> [ (√w<sub>i</sub> − √ŵ<sub>i</sub>)<sup>2</sup> + (√h<sub>i</sub> − √ĥ<sub>i</sub>)<sup>2</sup> ]')}`)}`)}${mrow(`+ ${sumop('i=0', 'S²', ` ${sumop('j=0', 'B', ' 𝟙<sub>ij</sub><sup>obj</sup> (C<sub>i</sub> − Ĉ<sub>i</sub>)<sup>2</sup>')}`)}`)}${mrow(`+ λ<sub>noobj</sub> ${sumop('i=0', 'S²', ` ${sumop('j=0', 'B', ' 𝟙<sub>ij</sub><sup>noobj</sup> (C<sub>i</sub> − Ĉ<sub>i</sub>)<sup>2</sup>')}`)}`)}${mrow(`+ ${sumop('i=0', 'S²', ` 𝟙<sub>i</sub><sup>obj</sup> ${sumop('c∈classes', '', ' (p<sub>i</sub>(c) − p̂<sub>i</sub>(c))<sup>2</sup>')}`)}`)}`,
+    vars: [['x<sub>i</sub>, y<sub>i</sub>, w<sub>i</sub>, h<sub>i</sub>', '真实框的中心、宽、高；带“ˆ”的为预测值'], ['C<sub>i</sub>, Ĉ<sub>i</sub>', '置信度真实值与预测值'], ['p<sub>i</sub>(c), p̂<sub>i</sub>(c)', '第 i 个网格属于类别 c 的真实/预测概率'], ['λ<sub>coord</sub>, λ<sub>noobj</sub>', '坐标项与无目标置信度项的权重系数'], ['𝟙<sub>ij</sub><sup>obj</sup>', '第 i 个网格第 j 个 box 是否负责该目标'], ['𝟙<sub>ij</sub><sup>noobj</sup>', '第 i 个网格第 j 个 box 不含目标时为 1'], ['𝟙<sub>i</sub><sup>obj</sup>', '是否有目标中心落在网格 i 中']],
+    note: '<b>按汇编 P.607 逐项文字转录（原图已撤）。</b>共四部分：坐标预测（x、y 直接平方；w、h 先开根号）＋含目标置信度预测＋不含目标置信度预测＋类别预测。<b>照录说明：</b>原页前四行求和上限印作 S²、下标从 i=0 开始（未写 −1），此处照录；通常 S² 个网格的索引为 0…S²−1，考试按老师口径。',
+    src: '13-4目标检测.pdf p.13｜汇编 P.607'
   },
   {
     key: 'ssm', ch: '13b', name: '状态空间模型（SSM）', expr: `${mrow('ẋ = A x + B u')}${mrow('y = C x + D u')}`,
     vars: [['u', '当前输入（如本期影像特征）'], ['x', '内部状态（汇总地块历史观测）'], ['y', '输出特征'], ['A', '已有状态如何变化'], ['B', '当前输入怎样影响状态'], ['C', '从状态读出信息'], ['D', '输入对输出的直接影响']],
     note: '用一个不断更新的内部状态概括输入序列到当前为止的信息。资料用遥感例子说明：u 是本期特征，x 汇总历史观测，y 供后续分类使用。',
-    src: '复习.pdf p.457｜汇编 P.660', proof: '', proofCap: ''
+    src: '复习.pdf p.457｜汇编 P.660'
   }
 ];
 
@@ -830,10 +846,10 @@ Export.image.toDrive({
   {
     id: '13a', no: '13A', part: 3, short: '神经网络与 CNN', title: '神经网络与卷积网络', en: 'NEURAL NETWORKS & CNN · 13.1–13.2',
     ppt: 'P.503–568', source: '13-1 神经网络基础.pdf p.3–31；13-2 卷积神经网络基础.pdf p.3–39', pages: 66,
-    lead: '前半段讲“网络怎么学”：神经元、前向传播、反向传播、激活函数、损失与优化；后半段讲“图像怎么卷”：感受野、卷积、填充、池化、批量归一化与经典 CNN。',
+    lead: '前半段讲“网络怎么学”：神经元、前向传播、反向传播、激活函数、损失与优化；后半段讲“图像怎么卷”：感受野、卷积、填充、池化、批量归一化与经典 CNN。其中感受野是重点：会定性判断，也要会逐层计算。',
     hook: '全连接网络像让班里每个同学都去和全校每位老师握手——人一多，握手次数爆炸（维度灾难）；卷积像只让每个同学和身边几个人交流，并且同一套“交流规则”走遍全校（权值共享），效率高得多。',
-    objectives: ['写出神经元、梯度下降、链式法则、激活函数、交叉熵、Softmax、动量与卷积输出尺寸公式', '区分梯度消失与梯度爆炸，知道常见抑制过拟合的方法', '理解感受野、Padding、空洞卷积、池化、BN 和经典 CNN 的演进'],
-    formulas: ['neuron', 'gd', 'chain', 'sigmoid', 'tanh', 'relu', 'leaky', 'bce', 'softmax', 'momentum', 'convsize', 'bn'],
+    objectives: ['写出神经元、梯度下降、链式法则、激活函数、交叉熵、Softmax、动量与卷积输出尺寸公式', '区分梯度消失与梯度爆炸，知道常见抑制过拟合的方法', '理解感受野、Padding、空洞卷积、池化、BN 和经典 CNN 的演进', '会计算多层堆叠、步长变化与空洞卷积下的感受野（补充公式，标注来源）'],
+    formulas: ['neuron', 'gd', 'chain', 'sigmoid', 'tanh', 'relu', 'leaky', 'bce', 'softmax', 'momentum', 'convsize', 'rf_layer', 'rf_closed', 'bn'],
     proofPages: [503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568],
     blocks: [
       { t: 'p', h: '从感知器到前馈神经网络', x: '感知器/神经元是基本单元：输入与权重做点积、加偏置，再经过激活函数输出。多个神经元分层连接形成前馈神经网络；输入经隐藏层逐层计算得到输出，反向传播用链式法则把损失梯度逐层传回并更新权重。', src: '13-1 神经网络基础.pdf p.5–7｜汇编 P.505–507', fc: ['neuron'] },
@@ -852,12 +868,14 @@ Export.image.toDrive({
       ], src: '13-1 神经网络基础.pdf p.9–13｜汇编 P.509–513', fc: ['sigmoid', 'tanh', 'relu', 'leaky'] },
       { t: 'p', h: '损失函数与优化', x: '资料介绍了损失函数（含交叉熵）、自定义损失函数、学习率、过拟合、数据增强、早停（Early Stopping）、Dropout、动量（Momentum）等。交叉熵常与 Softmax 配合用于分类；过拟合指模型在训练集表现好但泛化到新数据变差，数据增强、早停、Dropout 是资料列出的应对手段。', src: '13-1 神经网络基础.pdf p.14–23｜汇编 P.514–523', fc: ['bce', 'softmax', 'momentum'] },
       { t: 'p', h: '为什么需要卷积：维度灾难与局部连接', x: '以 200×200 图像为例，全连接网络输入层就有 40000 维；若隐藏层 400000 个神经元，参数数目可达 160 亿。卷积用局部窗口扫描图像，同一卷积核在整幅图上共享，大幅减少参数并提取局部空间特征。', src: '13-2 卷积神经网络基础.pdf p.4–6｜汇编 P.533–535' },
-      { t: 'p', h: '感受野、Padding、步长与空洞卷积', x: '<b>感受野</b>是卷积神经网络每一层输出的特征图上的像素点，对应原始图像上的区域大小；越深层的神经元对应的输入区域越大，步长越大，感受野也越大。卷积核在图像上滑动时，边缘像元参与运算的次数少于中间，<b>Padding（填充）</b>在输入四周补像元（资料图中用紫色表示边缘填充），用来控制输出尺寸并保留边缘信息。<b>步长</b>是卷积核每次移动的格数。<b>空洞卷积</b>在卷积核元素之间插入空洞，从而在不增加参数的情况下扩大感受野。', src: '13-2 卷积神经网络基础.pdf p.5–15｜汇编 P.534–544', fc: ['convsize'] },
+      { t: 'p', h: '感受野、Padding、步长与空洞卷积（资料原文要点）', x: '<b>感受野</b>是卷积神经网络每一层输出的特征图上的像素点，对应原始图像上的区域大小；越深层的神经元对应的输入区域越大，步长越大，感受野也越大。卷积核在图像上滑动时，边缘像元参与运算的次数少于中间，<b>Padding（填充）</b>在输入四周补像元（资料图中用紫色表示边缘填充），用来控制输出尺寸并保留边缘信息。<b>步长</b>是卷积核每次移动的格数。<b>空洞卷积</b>在卷积核元素之间插入空洞，从而在不增加参数的情况下扩大感受野。', src: '13-2 卷积神经网络基础.pdf p.5–15｜汇编 P.534–544', fc: ['convsize'] },
+      { t: 'p', h: '重点补强：感受野怎样逐层算出来？（补充推导）', x: '资料只给了“越深层、步长越大，感受野越大”的定性结论与单层输出尺寸公式，<b>没有给出多层感受野的递推式或闭式</b>。为便于计算，这里按 Araujo, Norris & Sim (2019) 的 Distill 论文补充（已注明来源与链接，不属于课程资料原文）：<br>记第 l 层的感受野边长为 r<sub>l</sub>，前 l 层累计步长为 J<sub>l</sub>=s<sub>1</sub>s<sub>2</sub>…s<sub>l</sub>，初始 r<sub>0</sub>=J<sub>0</sub>=1。每经过一层，感受野增加 “(等效核跨度−1) × 前层累计步长”：r<sub>l</sub>=r<sub>l−1</sub>+(k<sub>eff,l</sub>−1)·J<sub>l−1</sub>，其中空洞卷积 k<sub>eff,l</sub>=d<sub>l</sub>(k<sub>l</sub>−1)+1；随后 J<sub>l</sub>=J<sub>l−1</sub>·s<sub>l</sub>。<br><b>三个直接推论：</b>① 全部 s=1 时，r=1+Σ(k<sub>l</sub>−1)（普通 3×3 每加一层只多 2）；② padding 只改变输出尺寸，不改变感受野大小；③ 步长放在越靠前的层，越会放大后面各层的贡献（同样三层 3×3，第一层 s=2 得 RF=11，最后一层 s=2 只得 RF=7）。', src: '【资料未覆盖·补充】Araujo, Norris & Sim (2019), Distill, DOI: 10.23915/distill.00021｜课程资料定性结论见 汇编 P.541', fc: ['rf_layer', 'rf_closed'], link: 'https://distill.pub/2019/computing-receptive-fields/' },
+      { t: 'callout', tone: 'info', title: '用动画把 RF 推出来', x: '打开交互实验 <a href="#lab/rf" style="font-weight:700;text-decoration:underline">10 · 感受野逐层动画与计算器</a>：在层编辑器里改 k、s、d、p，或切换“步长放前 / 放后”“空洞卷积”等预设，观察中心输出单元的感受野逐层扩张，并同步核对逐层表与闭式结果；配合 <a href="#lab/convslide" style="font-weight:700;text-decoration:underline">11 · 卷积滑动与空洞卷积动画</a> 看单个卷积核怎样一步步扫过输入。', src: '补充演示依据：Araujo, Norris & Sim (2019), Distill（CC BY 4.0）；资料 P.541 定义' },
       { t: 'p', h: '多通道卷积、三维卷积、池化与批量归一化', x: '<b>多通道卷积</b>：每个输入通道有对应卷积核，各通道卷积结果相加得到输出；<b>三维卷积</b>在空间基础上增加时间维（用于视频/时序立方体）；<b>池化（Pooling）</b>对局部区域做下采样（如最大池化、平均池化），减少特征图尺寸与计算量；<b>Batch Normalization</b>对一批数据做“算均值方差 → 归一化 → 缩放偏移”，缓解每批数据分布不一致导致的训练波动，γ、β 是可学习参数。', src: '13-2 卷积神经网络基础.pdf p.17–21｜汇编 P.546–550', fc: ['bn'] },
       { t: 'p', h: 'LeNet 与 CNN 结构演化', x: '资料以 LeNet 为例逐步展示第一次卷积、第一次池化、第二次卷积、C5、输出等各层参数与尺寸变化，然后梳理 CNN 结构演化：<b>LeNet → AlexNet → VGG16 → GoogLeNet → ResNet</b>。AlexNet 页称其为“最早期的现代神经网络”，使用 GPU 训练、推动有监督深度学习发展。', src: '13-2 卷积神经网络基础.pdf p.22–39｜汇编 P.551–568' }
     ],
-    boundary: ['LeNet 各层参数逐页图较多，本站只保留结构主线；需要逐层算参数时请回看汇编 P.552–560。', '卷积输出尺寸公式外层的取整括号按向下取整理解（否则边缘不足一个步长时会越界）；资料旁注未再用文字注明“向下取整”。'],
-    trapIds: ['t13a-1', 't13a-2', 't13a-3', 't13a-4', 't13a-5', 't13a-6']
+    boundary: ['LeNet 各层参数逐页图较多，本站只保留结构主线；需要逐层算参数时请回看汇编 P.552–560。', '卷积输出尺寸公式外层的取整括号按向下取整理解（否则边缘不足一个步长时会越界）；资料旁注未再用文字注明“向下取整”。', '感受野逐层递推式、闭式与空洞等效核 k_eff=d(k−1)+1 为【资料未覆盖·补充】，来源为 Araujo, Norris & Sim (2019), Distill, DOI: 10.23915/distill.00021（CC BY 4.0）；资料 P.541 仅给定性结论与单层输出尺寸公式。'],
+    trapIds: ['t13a-1', 't13a-2', 't13a-3', 't13a-4', 't13a-5', 't13a-6', 't13a-7']
   },
 
   {
@@ -966,6 +984,7 @@ const TRAPS = [
   { id: 't13a-4', ch: '13a', tag: '概念', wrong: '池化和卷积一样，都是增加特征图尺寸；Batch Normalization 的 γ、β 不可学习。', right: '池化对局部区域下采样、减小特征图尺寸；BN 中 γ、β 是可学习参数，用于恢复数据表达能力。', why: 'BN 三步：算批均值方差 → 归一化 → 缩放与偏移。', src: '13-2 卷积神经网络基础.pdf p.19–21｜汇编 P.548–550' },
   { id: 't13a-5', ch: '13a', tag: '概念', wrong: '200×200 灰度图全连接网络输入层是 200 维；参数多只是小问题。', right: '200×200 图像展平后输入层为 40000 维；资料算例全连接隐藏层 400000 个神经元时参数可达 160 亿。', why: '这正是“维度灾难”的例子，也是卷积局部连接与权值共享的动机。', src: '13-2 卷积神经网络基础.pdf p.4｜汇编 P.533' },
   { id: 't13a-6', ch: '13a', tag: '概念', wrong: 'Softmax 把每个得分单独映射到 (0,1)，各类概率之和不一定为 1。', right: 'Softmax 用 e^zᵢ 除以所有类别 e^zⱼ 之和，各类输出概率之和为 1。', why: 'Sigmoid 是逐元素函数；Softmax 是跨类别的归一化。', src: '13-1 神经网络基础.pdf p.16｜汇编 P.516' },
+  { id: 't13a-7', ch: '13a', tag: '公式', wrong: '感受野只由最后一层的卷积核大小决定；把步长放在前面还是后面，结果都一样。', right: '感受野逐层累积：r_l=r_{l−1}+(k_eff,l−1)·J_{l−1}，J_l=J_{l−1}·s_l。三层 3×3 中，第一层 s=2 得 RF=11，最后一层 s=2 只得 RF=7。', why: '【资料未覆盖·补充】步长出现在更靠后各层增量的乘积中，所以靠前的步长会放大后面各层的贡献；资料 P.541 只给定性结论。', src: '补充来源：Araujo, Norris & Sim (2019), Distill, DOI: 10.23915/distill.00021｜定性结论见 汇编 P.541' },
 
   { id: 't13b-1', ch: '13b', tag: '概念', wrong: 'GRU 参数比 LSTM 少，所以准确率一定比 LSTM 高；GRU 比 LSTM 多了 cell 状态和输出门。', right: '资料案例：GRU 约 13 万参数、85.7%，LSTM 约 17 万参数、85.9%；GRU 少约 4 万参数（约 24%），准确率低 0.2 个百分点。GRU 省去了 LSTM 单独的 cell 状态和输出门。', why: '“更轻量”不等于“更准”；GRU 用两道门简化结构。', src: '复习.pdf p.431｜汇编 P.636' },
   { id: 't13b-2', ch: '13b', tag: '公式', wrong: '自注意力是先把 Q、K、V 加权求和，再除以 √dₖ 做 softmax。', right: '先算 QKᵀ/√dₖ，经 softmax 得到权重，再对 V 加权求和：Attention(Q,K,V)=softmax(QKᵀ/√dₖ)V。', why: 'QKᵀ 衡量查询与键的相关性；softmax 把得分变成权重；V 是真正被汇总的内容。', src: '13-3 注意力机制.pdf p.24｜汇编 P.590' },
@@ -1029,6 +1048,8 @@ const QUIZ = [
   { id: 'q13a-2', ch: '13a', q: '输入尺寸 10×10，padding p=1，卷积核 f=3，步长 s=2，输出尺寸是多少？', opts: ['4×4', '5×5', '6×6', '10×10'], a: 1, e: 'n_out=⌊(10+2×1−3)/2+1⌋=⌊4.5+1⌋=⌊5.5⌋=5，所以是 5×5。注意向下取整。', src: '13-2 卷积神经网络基础.pdf p.12｜汇编 P.541' },
   { id: 'q13a-3', ch: '13a', q: '动量法的更新公式是：', opts: ['vₜ := α·vₜ₋₁ − η·∇J；W := W + vₜ', 'vₜ := η·vₜ₋₁ + α·∇J；W := W − vₜ', 'vₜ := −α·∇J；W := W − η·vₜ', 'vₜ := η·vₜ₋₁ − α·∇J；W := W − vₜ'], a: 3, e: '资料公式：vₜ := η·vₜ₋₁ − α·∇J，W := W − vₜ；η 为动量系数（资料表 η<1），α 为学习率。', src: '13-1 神经网络基础.pdf p.23｜汇编 P.523' },
   { id: 'q13a-4', ch: '13a', q: '关于批量归一化（BN），下列说法正确的是：', opts: ['BN 中的 γ、β 是固定常数，不可学习', 'BN 只做减法，不需要除标准差', 'BN 中 γ、β 是可学习参数，用于恢复数据表达能力', 'BN 会把每个样本变成 0 均值、0 方差'], a: 2, e: 'BN 先算批均值与方差、归一化，再做 y=γx̂+β 缩放偏移；γ、β 可学习，ε 防止除零。', src: '13-2 卷积神经网络基础.pdf p.21｜汇编 P.550' },
+  { id: 'q13a-5', ch: '13a', q: '【补充公式】连续堆叠 3 层 3×3 卷积，步长都为 1、空洞率都为 1，最终一个输出单元的感受野是多大？', opts: ['5×5', '7×7', '9×9', '27×27'], a: 1, e: 'r_0=1+(2+2+2)=7；每加一层普通 3×3（s=1）只多 2。注意感受野不是 3×3×3=27。公式为资料未覆盖的补充内容。', src: '补充来源：Araujo, Norris & Sim (2019), Distill, DOI: 10.23915/distill.00021｜定性结论见 汇编 P.541' },
+  { id: 'q13a-6', ch: '13a', q: '【补充公式】3 层卷积核均为 3×3：第 1 层步长 s=2，后两层步长 s=1（空洞率均为 1），最终感受野是多大？', opts: ['7×7', '9×9', '11×11', '13×13'], a: 2, e: '初始 r=1、J=1；第 1 层：r=1+2×1=3，J=2；第 2 层：r=3+2×2=7；第 3 层：r=7+2×2=11。若把 s=2 放到最后一层，则只有 RF=7。', src: '补充来源：Araujo, Norris & Sim (2019), Distill, DOI: 10.23915/distill.00021｜定性结论见 汇编 P.541' },
 
   { id: 'q13b-1', ch: '13b', q: '关于 2D CNN 处理遥感时序的局限，资料认为：', opts: ['计算量太小，无法训练', '卷积核只在空间上滑动，缺少对时间顺序和前后变化过程的显式建模', '不能利用田块边界和邻域纹理', '只能逐像元处理，完全没有空间邻域'], a: 1, e: '2D CNN 把各期影像叠成通道，能利用边界与邻域纹理，但日期对应固定通道，卷积核无法沿时间轴重复识别同类变化，也缺少显式时间顺序建模。', src: '复习.pdf p.437、p.440｜汇编 P.642、P.645' },
   { id: 'q13b-2', ch: '13b', q: '自注意力（Self-attention）的计算公式是：', opts: ['softmax(QKᵀ/√dₖ)V', 'softmax(QVᵀ/√dₖ)K', 'QKᵀV/√dₖ', 'softmax(Q+K+V)'], a: 0, e: '用 Q 与 K 的点积衡量相关性，除以 √dₖ 缩放，经 softmax 得权重，再对 V 加权求和。', src: '13-3 注意力机制.pdf p.24｜汇编 P.590' },
