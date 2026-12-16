@@ -1,0 +1,35 @@
+{
+  "paperId": "A3",
+  "title": "线性代数期末模拟试卷（A3）",
+  "shortTitle": "期末模拟 A3",
+  "subtitle": "填空与解答题 · 1 题示例 · 逐步解析",
+  "source": "新卷来源说明",
+  "order": 6,
+  "questions": [
+    {
+      "no": "1",
+      "type": "填空",
+      "score": 4,
+      "chapter": "ch1",
+      "sectionRef": "det-2",
+      "difficulty": 2,
+      "tags": [
+        "行列式",
+        "三阶行列式"
+      ],
+      "stem": "示例：计算 $\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}=$ ______。",
+      "options": {},
+      "answer": "$-2$。",
+      "keyPoint": "二阶行列式 $ad-bc$。",
+      "steps": [
+        {
+          "title": "代入公式",
+          "html": "$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}=1\\times4-2\\times3=4-6=-2$。"
+        }
+      ],
+      "pitfalls": [
+        "主对角线乘积减去副对角线乘积，不要算反。"
+      ]
+    }
+  ]
+}

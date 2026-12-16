@@ -1,0 +1,40 @@
+{
+  "paperId": "math2-2024",
+  "title": "2024 年数学二 · 线性代数真题（专项练习）",
+  "shortTitle": "2024 数学二",
+  "year": 2024,
+  "subject": "数学二",
+  "order": -2024,
+  "source": "轲说专项练习卷（原始 JSON 导入）",
+  "questions": [
+    {
+      "no": "9",
+      "index": 9,
+      "type": "选择题",
+      "chapter": "矩阵",
+      "knowledgePoint": "矩阵的秩",
+      "sectionRef": "mat-3",
+      "difficulty": 3,
+      "stem": "$\\boldsymbol{A}$ 为 4 阶矩阵，若 $\\boldsymbol{A}\\left(\\boldsymbol{A}-\\boldsymbol{A}^*\\right)=\\boldsymbol{O}$, 且 $\\boldsymbol{A} \\neq \\boldsymbol{A}^*$, 则 $r(\\boldsymbol{A})$ 可能为 $(\\quad)$",
+      "options": {
+        "A": "0 或 1",
+        "B": "1 或 3",
+        "C": "2 或 3",
+        "D": "1 或 2"
+      },
+      "answer": "D",
+      "analysis": "【分析】\n\n本题的核心是把矩阵方程 $\\boldsymbol{A}(\\boldsymbol{A}-\\boldsymbol{A}^*)=\\boldsymbol{O}$ 翻译成关于 $\\boldsymbol{A}$ 的纯量级关系。关键恒等式是 $\\boldsymbol{A}\\boldsymbol{A}^*=|\\boldsymbol{A}|\\boldsymbol{E}$。把它代入展开式就能得到 $\\boldsymbol{A}^2=|\\boldsymbol{A}|\\boldsymbol{E}$，再按 $r(\\boldsymbol{A})$ 的五种可能（$0,1,2,3,4$）逐一用伴随矩阵秩公式\n$$r(\\boldsymbol{A}^*)=\\begin{cases}4,& r(\\boldsymbol{A})=4\\\\ 1,& r(\\boldsymbol{A})=3\\\\ 0,& r(\\boldsymbol{A})\\le 2\\end{cases}$$\n配合“$\\boldsymbol{A}\\neq\\boldsymbol{A}^*$”这个排除条件做分类讨论即可。\n\n【解答】\n\n由 $\\boldsymbol{A}(\\boldsymbol{A}-\\boldsymbol{A}^*)=\\boldsymbol{O}$ 得 $\\boldsymbol{A}^2=\\boldsymbol{A}\\boldsymbol{A}^*$。又因 $\\boldsymbol{A}\\boldsymbol{A}^*=|\\boldsymbol{A}|\\boldsymbol{E}$，故\n$$\\boldsymbol{A}^2=|\\boldsymbol{A}|\\boldsymbol{E}.$$\n\n下面按 $r(\\boldsymbol{A})$ 分类（$n=4$）。\n\n（1）$r(\\boldsymbol{A})=4$：此时 $\\boldsymbol{A}$ 可逆，$|\\boldsymbol{A}|\\neq0$，且 $\\boldsymbol{A}^*=|\\boldsymbol{A}|\\boldsymbol{A}^{-1}$。由 $\\boldsymbol{A}^2=|\\boldsymbol{A}|\\boldsymbol{E}$ 得 $\\boldsymbol{A}=|\\boldsymbol{A}|\\boldsymbol{A}^{-1}=\\boldsymbol{A}^*$，与 $\\boldsymbol{A}\\neq\\boldsymbol{A}^*$ 矛盾，排除。\n\n（2）$r(\\boldsymbol{A})=3$：则 $|\\boldsymbol{A}|=0$，于是 $\\boldsymbol{A}^2=\\boldsymbol{O}$。而 $\\boldsymbol{A}^2=\\boldsymbol{O}$ 蕴含 $r(\\boldsymbol{A})\\le \\dfrac{4}{2}=2$（因为列空间含于零空间），与 $r(\\boldsymbol{A})=3$ 矛盾，排除。\n\n（3）$r(\\boldsymbol{A})=2$：则 $|\\boldsymbol{A}|=0$，$\\boldsymbol{A}^*=\\boldsymbol{O}$，且 $\\boldsymbol{A}^2=\\boldsymbol{O}$。$r(\\boldsymbol{A})=2$ 满足 $r(\\boldsymbol{A})\\le 2$ 的要求，且此时 $\\boldsymbol{A}\\neq\\boldsymbol{O}=\\boldsymbol{A}^*$，满足全部条件。可取\n$$\\boldsymbol{A}=\\begin{pmatrix}0&0&1&0\\\\0&0&0&1\\\\0&0&0&0\\\\0&0&0&0\\end{pmatrix},$$\n验证 $\\boldsymbol{A}^2=\\boldsymbol{O}=|\\boldsymbol{A}|\\boldsymbol{E}$，$r(\\boldsymbol{A})=2$ 成立。可能。\n\n（4）$r(\\boldsymbol{A})=1$：则 $|\\boldsymbol{A}|=0$，$\\boldsymbol{A}^*=\\boldsymbol{O}$，$\\boldsymbol{A}^2=\\boldsymbol{O}$。$r(\\boldsymbol{A})=1$ 满足 $\\le2$，且 $\\boldsymbol{A}\\neq\\boldsymbol{O}=\\boldsymbol{A}^*$。可取秩 1 的幂零阵如\n$$\\boldsymbol{A}=\\begin{pmatrix}0&1&0&0\\\\0&0&0&0\\\\0&0&0&0\\\\0&0&0&0\\end{pmatrix},$$\n满足条件。可能。\n\n（5）$r(\\boldsymbol{A})=0$：即 $\\boldsymbol{A}=\\boldsymbol{O}$，此时 $\\boldsymbol{A}^*=\\boldsymbol{O}=\\boldsymbol{A}$，与 $\\boldsymbol{A}\\neq\\boldsymbol{A}^*$ 矛盾，排除。\n\n综上，$r(\\boldsymbol{A})$ 只能取 $1$ 或 $2$，选 D。",
+      "keyPoint": "用 $\\boldsymbol{A}\\boldsymbol{A}^*=|\\boldsymbol{A}|\\boldsymbol{E}$ 化简得 $\\boldsymbol{A}^2=|\\boldsymbol{A}|\\boldsymbol{E}$，再按秩分类并用 $\\boldsymbol{A}^2=\\boldsymbol{O}\\Rightarrow r(\\boldsymbol{A})\\le n/2$ 和 $\\boldsymbol{A}\\neq\\boldsymbol{A}^*$ 排除。",
+      "pitfalls": [
+        "忘记 $\\boldsymbol{A}\\boldsymbol{A}^*=|\\boldsymbol{A}|\\boldsymbol{E}$，无法把矩阵方程化为 $\\boldsymbol{A}^2=|\\boldsymbol{A}|\\boldsymbol{E}$。",
+        "由 $\\boldsymbol{A}^2=\\boldsymbol{O}$ 漏掉关键的秩估计 $r(\\boldsymbol{A})\\le n/2$，从而误留 $r(\\boldsymbol{A})=3$。",
+        "讨论中忘了用 $\\boldsymbol{A}\\neq\\boldsymbol{A}^*$ 去排除 $r(\\boldsymbol{A})=4$ 与 $r(\\boldsymbol{A})=0$ 两种情形。"
+      ],
+      "wrongOptions": {
+        "A": "$r(\\boldsymbol{A})=0$ 即 $\\boldsymbol{A}=\\boldsymbol{O}$，此时 $\\boldsymbol{A}^*=\\boldsymbol{O}=\\boldsymbol{A}$，违反 $\\boldsymbol{A}\\neq\\boldsymbol{A}^*$，故 $0$ 不可取。",
+        "B": "$r(\\boldsymbol{A})=3$ 时 $\\boldsymbol{A}^2=\\boldsymbol{O}$ 迫使 $r(\\boldsymbol{A})\\le2$，矛盾，故 $3$ 不可取。",
+        "C": "$r(\\boldsymbol{A})=3$ 同样因 $\\boldsymbol{A}^2=\\boldsymbol{O}\\Rightarrow r(\\boldsymbol{A})\\le2$ 被排除，故 $3$ 不可取。"
+      }
+    }
+  ]
+}

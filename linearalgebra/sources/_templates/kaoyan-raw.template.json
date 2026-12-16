@@ -1,0 +1,35 @@
+{
+  "kind": "keshuo.math.exercise",
+  "title": "新考研专项练习卷（示例）",
+  "total": 1,
+  "questions": [
+    {
+      "position": 1,
+      "paperId": "math2-2027",
+      "subject": "数学二",
+      "year": 2027,
+      "index": 5,
+      "type": "选择题",
+      "stem": "示例：设 $A$ 为 3 阶可逆矩阵，则 $|A^*|=$（ ）。",
+      "options": {
+        "A": "$|A|$",
+        "B": "$|A|^2$",
+        "C": "$|A|^3$",
+        "D": "$|A|^{-1}$"
+      },
+      "answer": "B",
+      "analysis": "【分析】\n\n考查伴随矩阵的行列式。\n\n【解答】\n\n由 $AA^*=|A|E$ 两边取行列式，得 $|A||A^*|=|A|^3$，因为 $|A|\\ne0$，所以 $|A^*|=|A|^2$。故选 B。",
+      "wrongOptions": {
+        "A": "少乘了一次 $|A|$。",
+        "C": "指数应为 $n-1=2$，不是 $n=3$。",
+        "D": "这是 $|A^{-1}|$。"
+      },
+      "pitfalls": [
+        "$|A^*|=|A|^{n-1}$，不是 $|A|^n$。"
+      ],
+      "keyPoint": "$AA^*=|A|E\\Rightarrow |A^*|=|A|^{n-1}$。",
+      "chapter": "矩阵",
+      "knowledgePoint": "伴随矩阵"
+    }
+  ]
+}

@@ -1,0 +1,555 @@
+{
+  "paperId": "A2",
+  "title": "线性代数期末模拟试卷（A2）",
+  "shortTitle": "期末模拟 A2",
+  "subtitle": "填空与解答题 · 15 题 · 逐步解析（答案由本站逐题推导并核验）",
+  "source": "根据上传的《线性代数期末模拟试卷（A2）》重新录入整理；原卷未附答案，解析由本站推导并核验",
+  "order": 2,
+  "questions": [
+    {
+      "no": "1",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 4,
+      "chapter": "ch2",
+      "sectionRef": "mat-3",
+      "difficulty": 1,
+      "tags": [
+        "矩阵的秩",
+        "乘积的秩",
+        "可逆矩阵"
+      ],
+      "stem": "设 $A$ 是 $4\\times3$ 矩阵，且 $R(A)=2$，$B=\\begin{pmatrix}1&0&2\\\\0&2&0\\\\-1&0&3\\end{pmatrix}$，则 $R(AB)=$ ______。",
+      "options": {},
+      "answer": "$2$。",
+      "keyPoint": "右乘可逆矩阵不改变秩：$R(AB)=R(A)$。先判断 $B$ 是否可逆。",
+      "steps": [
+        {
+          "title": "判断 B 是否可逆",
+          "html": "按第 2 行展开计算 $B$ 的行列式：$|B|=2\\cdot(-1)^{2+2}\\begin{vmatrix}1&2\\\\-1&3\\end{vmatrix}=2\\times(3+2)=10\\ne0$，所以 $B$ 是 3 阶可逆矩阵。"
+        },
+        {
+          "title": "用可逆矩阵不改变秩",
+          "html": "$A$ 是 $4\\times3$ 矩阵，$B$ 是 $3\\times3$ 可逆矩阵，$AB$ 有意义。<br>右乘可逆矩阵相当于对 $A$ 做若干次初等列变换，不改变秩，所以 $R(AB)=R(A)=2$。"
+        }
+      ],
+      "pitfalls": [
+        "不判断 $B$ 是否可逆，直接用 $R(AB)\\le\\min\\{R(A),R(B)\\}$ 只能得到 $\\le2$，无法确定等于 2。"
+      ]
+    },
+    {
+      "no": "2",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 4,
+      "chapter": "ch5",
+      "sectionRef": "eig-1",
+      "difficulty": 1,
+      "tags": [
+        "特征值",
+        "行列式",
+        "零特征值"
+      ],
+      "stem": "设 $0$ 是矩阵 $A=\\begin{pmatrix}1&0&1\\\\0&2&0\\\\1&0&a\\end{pmatrix}$ 的特征值，则 $a=$ ______。",
+      "options": {},
+      "answer": "$1$。",
+      "keyPoint": "$0$ 是 $A$ 的特征值 $\\iff|A|=0$。",
+      "steps": [
+        {
+          "title": "把“0 是特征值”翻译成行列式",
+          "html": "$\\lambda=0$ 是 $A$ 的特征值，说明 $|\\lambda E-A|=|0\\cdot E-A|=|-A|=0$；3 阶方阵 $|-A|=(-1)^3|A|=-|A|$，所以 $|A|=0$。"
+        },
+        {
+          "title": "计算行列式并解参数",
+          "html": "按第 2 行展开：$|A|=2\\cdot(-1)^{2+2}\\begin{vmatrix}1&1\\\\1&a\\end{vmatrix}=2(a-1)$。<br>令 $2(a-1)=0$，得 $a=1$。"
+        }
+      ],
+      "pitfalls": [
+        "把“0 是特征值”与“主对角线有 0”混淆；这里 $a_{22}=2$，但特征值可以是 0（只要 $|A|=0$）。"
+      ]
+    },
+    {
+      "no": "3",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 4,
+      "chapter": "ch4",
+      "sectionRef": "vec-2",
+      "difficulty": 2,
+      "tags": [
+        "线性无关",
+        "范德蒙德行列式",
+        "充要条件"
+      ],
+      "stem": "向量组 $\\boldsymbol{\\alpha}_1=(1,1,1)^{\\mathrm{T}}$，$\\boldsymbol{\\alpha}_2=(1,2,4)^{\\mathrm{T}}$，$\\boldsymbol{\\alpha}_3=(1,a,a^2)^{\\mathrm{T}}$ 线性无关的充要条件是 ______。",
+      "options": {},
+      "answer": "$a\\ne1$ 且 $a\\ne2$。",
+      "keyPoint": "3 个 3 维向量线性无关 $\\iff$ 拼成的方阵行列式不为 0；这是范德蒙德行列式。",
+      "steps": [
+        {
+          "title": "拼成方阵",
+          "html": "把三个向量按列拼成 $A=\\begin{pmatrix}1&1&1\\\\1&2&a\\\\1&4&a^2\\end{pmatrix}$。"
+        },
+        {
+          "title": "计算行列式",
+          "html": "按列拼成 $A=\\begin{pmatrix}1&1&1\\\\1&2&a\\\\1&4&a^2\\end{pmatrix}$，它是以 $1,2,a$ 为节点的范德蒙德行列式（的转置，行列式值相同），所以<br>$|A|=(2-1)(a-1)(a-2)=(a-1)(a-2)$。"
+        },
+        {
+          "title": "得出充要条件",
+          "html": "$\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3$ 线性无关 $\\iff|A|\\ne0\\iff(a-1)(a-2)\\ne0\\iff a\\ne1$ 且 $a\\ne2$。"
+        }
+      ],
+      "pitfalls": [
+        "只令行列式等于 0 求“相关”条件，却忘记反过来写“无关”要 $a\\ne1,2$。"
+      ]
+    },
+    {
+      "no": "4",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 4,
+      "chapter": "ch2",
+      "sectionRef": "mat-4",
+      "difficulty": 1,
+      "tags": [
+        "初等矩阵",
+        "行变换",
+        "矩阵乘法"
+      ],
+      "stem": "当 $A=$ ______ 时，$A\\begin{pmatrix}a_{11}&a_{12}&a_{13}\\\\a_{21}&a_{22}&a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{pmatrix}=\\begin{pmatrix}a_{11}-3a_{31}&a_{12}-3a_{32}&a_{13}-3a_{33}\\\\a_{21}&a_{22}&a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{pmatrix}$。",
+      "options": {},
+      "answer": "$A=\\begin{pmatrix}1&0&-3\\\\0&1&0\\\\0&0&1\\end{pmatrix}$。",
+      "keyPoint": "左乘初等矩阵 = 行变换。结果矩阵的第 1 行是“原第 1 行减去原第 3 行的 3 倍”，第 2、3 行不变。",
+      "steps": [
+        {
+          "title": "比较左右两边",
+          "html": "设原矩阵为 $M$，行向量为 $r_1,r_2,r_3$。右边的行是：第 1 行 $r_1-3r_3$，第 2 行 $r_2$，第 3 行 $r_3$。<br>这相当于对单位矩阵做同样的操作：$r_1\\leftarrow r_1-3r_3$，其余不变。"
+        },
+        {
+          "title": "写出初等矩阵",
+          "html": "单位矩阵 $E=\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&1\\end{pmatrix}$ 的第 1 行减去第 3 行的 3 倍，得到<br>$A=\\begin{pmatrix}1&0&-3\\\\0&1&0\\\\0&0&1\\end{pmatrix}$。<br>验算：$AM$ 的第 1 行为 $1\\cdot r_1+0\\cdot r_2+(-3)\\cdot r_3=r_1-3r_3$，第 2、3 行不变。"
+        }
+      ],
+      "pitfalls": [
+        "把 $-3$ 写到第 1 列第 3 行（$E_{31}(-3)$ 是“把第 1 行的 $-3$ 倍加到第 3 行”）；这里是改变第 1 行，应放在第 1 行第 3 列。"
+      ]
+    },
+    {
+      "no": "5",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 4,
+      "chapter": "ch3",
+      "sectionRef": "eq-3",
+      "difficulty": 2,
+      "tags": [
+        "齐次方程组",
+        "只有零解",
+        "秩"
+      ],
+      "stem": "设 $A$ 为 $m\\times n$ 矩阵，齐次线性方程组 $A\\boldsymbol{X}=\\boldsymbol{0}$ 仅有零解的充要条件为 ______。",
+      "options": {},
+      "answer": "$R(A)=n$（列满秩）。",
+      "keyPoint": "$A\\boldsymbol{X}=\\boldsymbol{0}$ 的基础解系含 $n-R(A)$ 个向量；只有零解 $\\iff n-R(A)=0$。",
+      "steps": [
+        {
+          "title": "用解空间的维数判断",
+          "html": "齐次方程组 $A\\boldsymbol{X}=\\boldsymbol{0}$ 的未知数个数为 $n$，基础解系所含向量个数为 $n-R(A)$。"
+        },
+        {
+          "title": "只有零解的条件",
+          "html": "只有零解 $\\iff$ 基础解系不含任何向量 $\\iff n-R(A)=0\\iff R(A)=n$。<br>因为 $R(A)\\le\\min\\{m,n\\}$，这要求 $m\\ge n$ 且列向量组线性无关。"
+        }
+      ],
+      "pitfalls": [
+        "把条件写成 $R(A)=m$；$R(A)=m$ 是“行满秩”，它保证的是非齐次 $A\\boldsymbol{X}=\\boldsymbol{b}$ 对任意 $\\boldsymbol{b}$ 有解，不是齐次只有零解。"
+      ]
+    },
+    {
+      "no": "6",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 4,
+      "chapter": "ch5",
+      "sectionRef": "eig-2",
+      "difficulty": 2,
+      "tags": [
+        "相似矩阵",
+        "迹",
+        "行列式",
+        "参数"
+      ],
+      "stem": "已知 $A=\\begin{pmatrix}2&0&0\\\\0&0&1\\\\0&1&a\\end{pmatrix}$ 与 $B=\\begin{pmatrix}2&0&0\\\\0&b&0\\\\0&0&-1\\end{pmatrix}$ 相似，则 $a,b=$ ______。",
+      "options": {},
+      "answer": "$a=0,\\ b=1$。",
+      "keyPoint": "相似矩阵有相同的迹和行列式（以及特征值），用它们列方程求参数，最后要验证确实相似。",
+      "steps": [
+        {
+          "title": "用迹相等",
+          "html": "相似矩阵主对角线元素之和相等：<br>$\\operatorname{tr}(A)=2+0+a=2+a$，$\\operatorname{tr}(B)=2+b-1=b+1$。<br>所以 $2+a=b+1$，即 $b=a+1$。"
+        },
+        {
+          "title": "用行列式相等",
+          "html": "$|A|=2\\cdot(0\\cdot a-1\\cdot1)=-2$；$|B|=2\\cdot b\\cdot(-1)=-2b$。<br>由 $|A|=|B|$ 得 $-2=-2b$，所以 $b=1$，代回得 $a=0$。"
+        },
+        {
+          "title": "验证相似",
+          "html": "当 $a=0,b=1$ 时，$A=\\begin{pmatrix}2&0&0\\\\0&0&1\\\\0&1&0\\end{pmatrix}$ 是实对称矩阵，特征值为 $2,1,-1$（互不相同）；$B=\\operatorname{diag}(2,1,-1)$ 也是同特征值的实对称矩阵。<br>两者都可对角化且特征值相同，因此相似（事实上都正交相似于 $\\operatorname{diag}(2,1,-1)$）。"
+        }
+      ],
+      "pitfalls": [
+        "只列出一个方程（如迹相等）就下结论；两个参数需要两个独立条件，并且最后要验证充分性。"
+      ]
+    },
+    {
+      "no": "7",
+      "section": "一、选择题",
+      "type": "选择",
+      "score": 4,
+      "chapter": "ch5",
+      "sectionRef": "eig-1",
+      "difficulty": 2,
+      "tags": [
+        "伴随矩阵",
+        "特征值",
+        "多项式矩阵",
+        "行列式"
+      ],
+      "stem": "已知三阶矩阵 $A$ 的特征值为 $1,2,3$，则 $A^*$ 的特征值和 $|A^2-3A+4E|$ 分别为 ______。",
+      "options": {
+        "A": "$1,\\dfrac12,\\dfrac13$；$0$",
+        "B": "$1,\\dfrac12,\\dfrac13$；$16$",
+        "C": "$6,3,2$；$0$",
+        "D": "$6,3,2$；$16$"
+      },
+      "answer": "D。",
+      "keyPoint": "$A^*$ 的特征值为 $|A|/\\lambda_i$；$f(A)$ 的特征值为 $f(\\lambda_i)$，行列式等于特征值之积。",
+      "steps": [
+        {
+          "title": "求 $A^*$ 的特征值",
+          "html": "$|A|=1\\times2\\times3=6$，且 $A$ 可逆。由 $AA^*=|A|E$ 得 $A^*=|A|A^{-1}=6A^{-1}$。<br>若 $A\\boldsymbol{x}=\\lambda\\boldsymbol{x}$，则 $A^{-1}\\boldsymbol{x}=\\dfrac1\\lambda\\boldsymbol{x}$，所以 $A^*\\boldsymbol{x}=\\dfrac6\\lambda\\boldsymbol{x}$。<br>代入 $\\lambda=1,2,3$，得 $A^*$ 的特征值为 $6,3,2$。"
+        },
+        {
+          "title": "求 $A^2-3A+4E$ 的特征值",
+          "html": "对 $f(\\lambda)=\\lambda^2-3\\lambda+4$：<br>$f(1)=1-3+4=2$，$f(2)=4-6+4=2$，$f(3)=9-9+4=4$。<br>所以 $A^2-3A+4E$ 的特征值为 $2,2,4$。"
+        },
+        {
+          "title": "求行列式并选择",
+          "html": "$|A^2-3A+4E|=2\\times2\\times4=16$。<br>因此 $A^*$ 的特征值为 $6,3,2$，行列式为 $16$，选 D。"
+        }
+      ],
+      "pitfalls": [
+        "把 $A^*$ 的特征值写成 $\\dfrac{\\lambda_i}{|A|}$（那是 $(A^*)^{-1}$ 的特征值）；记住 $A^*$ 对应 $\\dfrac{|A|}{\\lambda_i}$。"
+      ]
+    },
+    {
+      "no": "8",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 4,
+      "chapter": "ch3",
+      "sectionRef": "eq-3",
+      "difficulty": 2,
+      "tags": [
+        "非齐次方程组",
+        "有解的充分条件",
+        "行满秩"
+      ],
+      "stem": "设 $A$ 是秩为 $r$ 的 $m\\times n$ 矩阵，非齐次线性方程组 $A\\boldsymbol{x}=\\boldsymbol{b}$ 有解的充分条件是 ______。",
+      "options": {},
+      "answer": "$r=m$（即 $A$ 行满秩；此时对任意 $\\boldsymbol{b}$ 都有解。对给定的 $\\boldsymbol{b}$，充要条件是 $R(A)=R(A\\mid\\boldsymbol{b})$）。",
+      "keyPoint": "方程组有解的充要条件是对具体 $\\boldsymbol{b}$ 有 $R(A)=R(A\\mid\\boldsymbol{b})$；若只给 $A$ 的秩且要求对任意 $\\boldsymbol{b}$ 都“有解的充分条件”，最常用的是 $r=m$。",
+      "steps": [
+        {
+          "title": "写出一般判定定理",
+          "html": "非齐次方程组 $A\\boldsymbol{x}=\\boldsymbol{b}$ 有解 $\\iff R(A)=R(A\\mid\\boldsymbol{b})$。这是对给定 $\\boldsymbol{b}$ 的充要条件。"
+        },
+        {
+          "title": "从“只看 A 的秩”找充分条件",
+          "html": "$A$ 是 $m\\times n$ 矩阵，$R(A)=r$。增广矩阵 $A\\mid\\boldsymbol{b}$ 有 $m$ 行，所以 $R(A\\mid\\boldsymbol{b})\\le m$，且 $R(A\\mid\\boldsymbol{b})\\ge R(A)=r$。<br>如果 $r=m$，则 $m=R(A)\\le R(A\\mid\\boldsymbol{b})\\le m$，夹逼得 $R(A\\mid\\boldsymbol{b})=m=R(A)$，因此对任意 $\\boldsymbol{b}$ 都有解。<br>所以“$r=m$（行满秩）”是一个只依赖 $A$ 的充分条件。"
+        }
+      ],
+      "pitfalls": [
+        "把 $r=n$（列满秩）当成有解条件；列满秩保证的是“有解时唯一”，不保证对任意 $\\boldsymbol{b}$ 有解。",
+        "若题目给的是具体 $\\boldsymbol{b}$，最准确的答案应是 $R(A)=R(A\\mid\\boldsymbol{b})$。"
+      ]
+    },
+    {
+      "no": "二",
+      "section": "二、计算题",
+      "type": "解答",
+      "score": 10,
+      "chapter": "ch1",
+      "sectionRef": "det-3",
+      "difficulty": 2,
+      "tags": [
+        "代数余子式",
+        "替换行",
+        "行列式"
+      ],
+      "stem": "已知 $|A|=\\begin{vmatrix}1&-5&1&3\\\\1&1&3&4\\\\1&1&2&3\\\\2&2&0&4\\end{vmatrix}$，求 $A_{41}+A_{42}+A_{43}+A_{44}$。",
+      "options": {},
+      "answer": "$6$。",
+      "keyPoint": "代数余子式的线性组合 $\\sum c_jA_{ij}$ 等于把第 $i$ 行换成 $(c_1,\\ldots,c_n)$ 后的新行列式。",
+      "steps": [
+        {
+          "title": "把代数余子式之和转化为新行列式",
+          "html": "按第 4 行展开：新行列式 $D'$ 的第 4 行为 $(1,1,1,1)$ 时，$D'=1\\cdot A_{41}+1\\cdot A_{42}+1\\cdot A_{43}+1\\cdot A_{44}$，其余行的代数余子式不变。<br>所以 $A_{41}+A_{42}+A_{43}+A_{44}=\\begin{vmatrix}1&-5&1&3\\\\1&1&3&4\\\\1&1&2&3\\\\1&1&1&1\\end{vmatrix}$。"
+        },
+        {
+          "title": "用第 1 行消去第 1 列其余元素",
+          "html": "做 $r_2-r_1,\\ r_3-r_1,\\ r_4-r_1$：<br>$\\begin{vmatrix}1&-5&1&3\\\\0&6&2&1\\\\0&6&1&0\\\\0&6&0&-2\\end{vmatrix}$。"
+        },
+        {
+          "title": "按第 1 列展开并化简",
+          "html": "按第 1 列展开：等于 $1\\cdot(-1)^{1+1}\\begin{vmatrix}6&2&1\\\\6&1&0\\\\6&0&-2\\end{vmatrix}$。<br>第 1 列有公因子 6，提出：$=6\\begin{vmatrix}1&2&1\\\\1&1&0\\\\1&0&-2\\end{vmatrix}$。"
+        },
+        {
+          "title": "算三阶行列式",
+          "html": "$\\begin{vmatrix}1&2&1\\\\1&1&0\\\\1&0&-2\\end{vmatrix}=1\\cdot(1\\cdot(-2)-0)-2\\cdot(1\\cdot(-2)-0)+1\\cdot(1\\cdot0-1\\cdot1)=-2+4-1=1$。<br>所以原式 $=6\\times1=6$。"
+        }
+      ],
+      "pitfalls": [
+        "把 $A_{4j}$ 看成余子式 $M_{4j}$；代数余子式带符号 $(-1)^{4+j}$，填空题里要特别看清题目写的是“代数余子式”。"
+      ]
+    },
+    {
+      "no": "三",
+      "section": "三、解答题",
+      "type": "解答",
+      "score": 10,
+      "chapter": "ch2",
+      "sectionRef": "mat-2",
+      "difficulty": 2,
+      "tags": [
+        "伴随矩阵",
+        "逆矩阵",
+        "矩阵方程"
+      ],
+      "stem": "设 $A=\\begin{pmatrix}1&1&-1\\\\-1&1&1\\\\1&-1&1\\end{pmatrix}$，$A^*X=A^{-1}+2X$，$A^*$ 是 $A$ 的伴随矩阵，求 $X$。",
+      "options": {},
+      "answer": "$X=\\dfrac14\\begin{pmatrix}1&1&0\\\\0&1&1\\\\1&0&1\\end{pmatrix}$。",
+      "keyPoint": "用 $A^*=|A|A^{-1}$ 把 $A^*$ 换成 $A^{-1}$ 的倍数，再整理成 $(A^*-2E)X=A^{-1}$ 求解。",
+      "steps": [
+        {
+          "title": "求 $|A|$ 与 $A^{-1}$",
+          "html": "$|A|=\\begin{vmatrix}1&1&-1\\\\-1&1&1\\\\1&-1&1\\end{vmatrix}$，$r_2+r_1,\\ r_3-r_1$ 得 $\\begin{vmatrix}1&1&-1\\\\0&2&0\\\\0&-2&2\\end{vmatrix}=1\\cdot(2\\cdot2-0)=4$，所以 $A$ 可逆。<br>伴随矩阵 $A^*=\\begin{pmatrix}2&0&2\\\\2&2&0\\\\0&2&2\\end{pmatrix}$（直接算各代数余子式并转置），所以 $A^{-1}=\\dfrac14A^*=\\begin{pmatrix}\\frac12&0&\\frac12\\\\\\frac12&\\frac12&0\\\\0&\\frac12&\\frac12\\end{pmatrix}$。"
+        },
+        {
+          "title": "整理矩阵方程",
+          "html": "$A^*X=A^{-1}+2X\\Rightarrow A^*X-2X=A^{-1}\\Rightarrow(A^*-2E)X=A^{-1}$。<br>$A^*-2E=\\begin{pmatrix}0&0&2\\\\2&0&0\\\\0&2&0\\end{pmatrix}$。"
+        },
+        {
+          "title": "解出 $X$",
+          "html": "记 $M=A^*-2E=\\begin{pmatrix}0&0&2\\\\2&0&0\\\\0&2&0\\end{pmatrix}$。它把 $(x_1,x_2,x_3)^{\\mathrm{T}}$ 变为 $(2x_3,2x_1,2x_2)^{\\mathrm{T}}$，所以逆变换为 $(y_1,y_2,y_3)\\mapsto(\\frac12y_2,\\frac12y_3,\\frac12y_1)$，即 $M^{-1}=\\begin{pmatrix}0&\\frac12&0\\\\0&0&\\frac12\\\\\\frac12&0&0\\end{pmatrix}$。<br>$X=M^{-1}A^{-1}=\\begin{pmatrix}0&\\frac12&0\\\\0&0&\\frac12\\\\\\frac12&0&0\\end{pmatrix}\\begin{pmatrix}\\frac12&0&\\frac12\\\\\\frac12&\\frac12&0\\\\0&\\frac12&\\frac12\\end{pmatrix}=\\begin{pmatrix}\\frac14&\\frac14&0\\\\0&\\frac14&\\frac14\\\\\\frac14&0&\\frac14\\end{pmatrix}=\\dfrac14\\begin{pmatrix}1&1&0\\\\0&1&1\\\\1&0&1\\end{pmatrix}$。"
+        }
+      ],
+      "pitfalls": [
+        "把 $A^*$ 的代数余子式直接按行排，忘记转置；也可以先用 $|A|=4$ 推出 $A^*=4A^{-1}$ 再整体代入。",
+        "由 $A^*X=A^{-1}+2X$ 整理时写成 $(2E-A^*)X=A^{-1}$，移项符号错误。"
+      ]
+    },
+    {
+      "no": "四",
+      "section": "四、解答题",
+      "type": "解答",
+      "score": 8,
+      "chapter": "ch6",
+      "sectionRef": "quad-2",
+      "difficulty": 3,
+      "tags": [
+        "相似",
+        "实对称矩阵",
+        "特征值",
+        "二次型标准形"
+      ],
+      "stem": "设 3 阶方阵 $A$ 相似于实对称矩阵 $B$，且 $A$ 满足 $A^2+2A=3E$，且 $|A|=9$，求二次型 $f=X^{\\mathrm{T}}(B+E)X$ 的标准形。",
+      "options": {},
+      "answer": "$f=2y_1^2-2y_2^2-2y_3^2$。",
+      "keyPoint": "相似保持特征值；矩阵多项式方程限制特征值取值；$|A|$ 是特征值之积，定出各特征值个数；二次型的矩阵是 $B+E$，标准形系数为其特征值。",
+      "steps": [
+        {
+          "title": "确定 $A$ 的特征值",
+          "html": "设 $\\lambda$ 是 $A$ 的特征值，则 $\\lambda$ 满足 $\\lambda^2+2\\lambda=3$，即 $(\\lambda-1)(\\lambda+3)=0$，所以 $\\lambda\\in\\{1,-3\\}$。<br>设特征值 1 有 $p$ 个，$-3$ 有 $q$ 个，则 $p+q=3$ 且 $|A|=1^p(-3)^q=9$。<br>由 $(-3)^q=9$ 得 $q=2$，$p=1$。所以 $A$ 的特征值为 $1,-3,-3$。"
+        },
+        {
+          "title": "把特征值传给 $B$ 与 $B+E$",
+          "html": "$A\\sim B$，相似矩阵特征值相同，所以 $B$ 的特征值也是 $1,-3,-3$。<br>$B$ 是实对称矩阵，存在正交矩阵 $Q$ 使 $Q^{\\mathrm{T}}BQ=\\operatorname{diag}(1,-3,-3)$。<br>于是 $Q^{\\mathrm{T}}(B+E)Q=\\operatorname{diag}(2,-2,-2)$。"
+        },
+        {
+          "title": "写出标准形",
+          "html": "作正交变换 $X=QY$，则<br>$f=X^{\\mathrm{T}}(B+E)X=Y^{\\mathrm{T}}Q^{\\mathrm{T}}(B+E)QY=2y_1^2-2y_2^2-2y_3^2$。"
+        }
+      ],
+      "pitfalls": [
+        "把 $f$ 的矩阵当成 $B$，忘记加 $E$；应是 $B+E$，特征值每个都加 1。",
+        "把“相似于实对称矩阵”误用成 $B=A$；只需特征值相同即可。"
+      ]
+    },
+    {
+      "no": "五",
+      "section": "五、解答题",
+      "type": "解答",
+      "score": 10,
+      "chapter": "ch3",
+      "sectionRef": "eq-4",
+      "difficulty": 3,
+      "tags": [
+        "带参数方程组",
+        "分类讨论",
+        "通解",
+        "特征值法"
+      ],
+      "stem": "设 $\\begin{cases}(1+\\lambda)x_1+x_2+x_3=0,\\\\ x_1+(1+\\lambda)x_2+x_3=3,\\\\ x_1+x_2+(1+\\lambda)x_3=\\lambda,\\end{cases}$ 问 $\\lambda$ 为何值时，此方程组有唯一解、无解或有无穷多解？并在有无穷多解时，求其通解。",
+      "options": {},
+      "answer": "$\\lambda\\ne0,-3$ 时唯一解；$\\lambda=0$ 时无解；$\\lambda=-3$ 时有无穷多解，通解为 $\\boldsymbol{x}=(1,0,2)^{\\mathrm{T}}+k(1,1,1)^{\\mathrm{T}}$，$k\\in\\mathbb{R}$。",
+      "keyPoint": "系数矩阵是 $\\lambda E+J$（$J$ 为全 1 矩阵），特征值为 $\\lambda+3,\\lambda,\\lambda$，行列式为 $\\lambda^2(\\lambda+3)$。",
+      "steps": [
+        {
+          "title": "计算系数行列式",
+          "html": "$A=\\begin{pmatrix}1+\\lambda&1&1\\\\1&1+\\lambda&1\\\\1&1&1+\\lambda\\end{pmatrix}=\\lambda E+\\begin{pmatrix}1&1&1\\\\1&1&1\\\\1&1&1\\end{pmatrix}$。<br>把第 2、3 列加到第 1 列，第 1 列全为 $\\lambda+3$，提出得 $|A|=(\\lambda+3)\\begin{vmatrix}1&1&1\\\\1&1+\\lambda&1\\\\1&1&1+\\lambda\\end{vmatrix}=(\\lambda+3)\\lambda^2$。<br>（或：全 1 矩阵 $J$ 的特征值为 $3,0,0$，$A=\\lambda E+J$ 的特征值为 $\\lambda+3,\\lambda,\\lambda$，故 $|A|=\\lambda^2(\\lambda+3)$。）"
+        },
+        {
+          "title": "唯一解",
+          "html": "当 $\\lambda\\ne0$ 且 $\\lambda\\ne-3$ 时，$|A|\\ne0$，方程组有唯一解。"
+        },
+        {
+          "title": "$\\lambda=0$ 时无解",
+          "html": "代入 $\\lambda=0$，方程组左边都是 $x_1+x_2+x_3$，右边分别为 $0,3,0$，第一个方程要求左边为 0，第二个要求为 3，矛盾，所以无解。<br>（增广矩阵行变换后出现 $(0,0,0\\mid3)$。）"
+        },
+        {
+          "title": "$\\lambda=-3$ 时求通解",
+          "html": "代入 $\\lambda=-3$，增广矩阵 $\\left(\\begin{array}{ccc|c}-2&1&1&0\\\\1&-2&1&3\\\\1&1&-2&-3\\end{array}\\right)$。<br>化为行最简形：$\\left(\\begin{array}{ccc|c}1&0&-1&-1\\\\0&1&-1&-2\\\\0&0&0&0\\end{array}\\right)$。<br>$R(A)=R(A\\mid\\boldsymbol{b})=2<3$，有无穷多解。由 $x_1=-1+x_3,\\ x_2=-2+x_3$，令 $x_3=2+k$，得<br>$\\boldsymbol{x}=(1,0,2)^{\\mathrm{T}}+k(1,1,1)^{\\mathrm{T}}$，$k\\in\\mathbb{R}$。"
+        }
+      ],
+      "pitfalls": [
+        "只令 $|A|=0$ 得到 $\\lambda=0,-3$，却不代回区分为“无解”和“无穷多解”。",
+        "$\\lambda=-3$ 时通解写成唯一的一个向量，忘记加 $k(1,1,1)^{\\mathrm{T}}$。"
+      ]
+    },
+    {
+      "no": "六",
+      "section": "六、解答题",
+      "type": "解答",
+      "score": 10,
+      "chapter": "ch4",
+      "sectionRef": "vec-3",
+      "difficulty": 3,
+      "tags": [
+        "向量组的秩",
+        "最大无关组",
+        "行最简形"
+      ],
+      "stem": "求向量组 $\\boldsymbol{\\alpha}_1=(1,-1,2,4)^{\\mathrm{T}}$，$\\boldsymbol{\\alpha}_2=(0,3,1,2)^{\\mathrm{T}}$，$\\boldsymbol{\\alpha}_3=(3,0,7,14)^{\\mathrm{T}}$，$\\boldsymbol{\\alpha}_4=(1,-1,2,0)^{\\mathrm{T}}$，$\\boldsymbol{\\alpha}_5=(2,1,5,6)^{\\mathrm{T}}$ 的秩与一个极大线性无关组。",
+      "options": {},
+      "answer": "秩为 $3$；$\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_4$ 是一个极大线性无关组（答案不唯一），且 $\\boldsymbol{\\alpha}_3=3\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2$，$\\boldsymbol{\\alpha}_5=\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2+\\boldsymbol{\\alpha}_4$。",
+      "keyPoint": "按列拼矩阵化行最简形；主元列对应原向量即极大无关组。",
+      "steps": [
+        {
+          "title": "按列拼矩阵",
+          "html": "$A=(\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3,\\boldsymbol{\\alpha}_4,\\boldsymbol{\\alpha}_5)=\\begin{pmatrix}1&0&3&1&2\\\\-1&3&0&-1&1\\\\2&1&7&2&5\\\\4&2&14&0&6\\end{pmatrix}$。"
+        },
+        {
+          "title": "化为行最简形",
+          "html": "做初等行变换：$r_2+r_1,\\ r_3-2r_1,\\ r_4-4r_1$ 消去第 1 列；再继续消元并化为行最简形，得<br>$R=\\begin{pmatrix}1&0&3&0&1\\\\0&1&1&0&1\\\\0&0&0&1&1\\\\0&0&0&0&0\\end{pmatrix}$。"
+        },
+        {
+          "title": "读出秩与极大无关组",
+          "html": "$R$ 有 3 个非零行，所以秩为 $3$；主元在第 1、2、4 列，所以原向量组中 $\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_4$ 构成一个极大线性无关组。"
+        },
+        {
+          "title": "验证其余向量的表示",
+          "html": "由 $R$ 的第 3 列 $(3,1,0,0)^{\\mathrm{T}}$ 得 $\\boldsymbol{\\alpha}_3=3\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2$：$3(1,-1,2,4)+(0,3,1,2)=(3,0,7,14)$ ✓。<br>由第 5 列 $(1,1,0,1)^{\\mathrm{T}}$ 得 $\\boldsymbol{\\alpha}_5=\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2+\\boldsymbol{\\alpha}_4$：$(1,-1,2,4)+(0,3,1,2)+(1,-1,2,0)=(2,1,5,6)$ ✓。"
+        }
+      ],
+      "pitfalls": [
+        "选 $\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3$ 当极大无关组；它们线性相关（$\\boldsymbol{\\alpha}_3=3\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2$），不能选。"
+      ]
+    },
+    {
+      "no": "七",
+      "section": "七、解答题",
+      "type": "解答",
+      "score": 10,
+      "chapter": "ch6",
+      "sectionRef": "quad-2",
+      "difficulty": 3,
+      "tags": [
+        "二次型",
+        "正交变换",
+        "标准形",
+        "二次曲面"
+      ],
+      "stem": "若二次型 $f=x_1^2+4x_2^2+4x_3^2-4x_1x_2$。<br>(1) 将 $f$ 写为 $\\boldsymbol{x}^{\\mathrm{T}}A\\boldsymbol{x}$ 的形式；<br>(2) 求一个正交变换 $\\boldsymbol{x}=Q\\boldsymbol{y}$，将二次型 $f=\\boldsymbol{x}^{\\mathrm{T}}A\\boldsymbol{x}$ 化为标准形；<br>(3) $f(x_1,x_2,x_3)=1$ 表示什么曲面？",
+      "options": {},
+      "answer": "(1) $A=\\begin{pmatrix}1&-2&0\\\\-2&4&0\\\\0&0&4\\end{pmatrix}$；(2) $f=5y_1^2+4y_2^2$（$Q$ 的列取对应特征向量，见解析）；(3) 椭圆柱面。",
+      "keyPoint": "写出实对称矩阵，正交变换后标准形系数是特征值 $5,4,0$；方程只含两个平方项，所以是椭圆柱面而不是椭球面。",
+      "steps": [
+        {
+          "title": "写出矩阵 $A$",
+          "html": "平方项系数放对角，交叉项 $-4x_1x_2$ 对半分得 $a_{12}=a_{21}=-2$，所以<br>$A=\\begin{pmatrix}1&-2&0\\\\-2&4&0\\\\0&0&4\\end{pmatrix}$，$f=\\boldsymbol{x}^{\\mathrm{T}}A\\boldsymbol{x}$。"
+        },
+        {
+          "title": "求特征值",
+          "html": "$|\\lambda E-A|=\\begin{vmatrix}\\lambda-1&2&0\\\\2&\\lambda-4&0\\\\0&0&\\lambda-4\\end{vmatrix}=(\\lambda-4)[(\\lambda-1)(\\lambda-4)-4]=(\\lambda-4)(\\lambda^2-5\\lambda)=(\\lambda-5)(\\lambda-4)\\lambda$。<br>所以特征值为 $\\lambda_1=5,\\ \\lambda_2=4,\\ \\lambda_3=0$。"
+        },
+        {
+          "title": "求特征向量并单位化",
+          "html": "$\\lambda_1=5$：$A-5E=\\begin{pmatrix}-4&-2&0\\\\-2&-1&0\\\\0&0&-1\\end{pmatrix}\\to\\begin{pmatrix}1&\\frac12&0\\\\0&0&1\\\\0&0&0\\end{pmatrix}$，即 $x_2=-2x_1,\\ x_3=0$，取 $\\boldsymbol{\\xi}_1=(1,-2,0)^{\\mathrm{T}}$，单位化 $\\boldsymbol{q}_1=\\frac1{\\sqrt5}(1,-2,0)^{\\mathrm{T}}$。<br>$\\lambda_2=4$：$A-4E=\\begin{pmatrix}-3&-2&0\\\\-2&0&0\\\\0&0&0\\end{pmatrix}\\to\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&0\\end{pmatrix}$，即 $x_1=0,x_2=0$，取 $\\boldsymbol{\\xi}_2=(0,0,1)^{\\mathrm{T}}$，它已经是单位向量，$\\boldsymbol{q}_2=(0,0,1)^{\\mathrm{T}}$。<br>$\\lambda_3=0$：$A\\boldsymbol{x}=0$，即 $\\begin{pmatrix}1&-2&0\\\\-2&4&0\\\\0&0&4\\end{pmatrix}\\to\\begin{pmatrix}1&-2&0\\\\0&0&1\\\\0&0&0\\end{pmatrix}$，所以 $x_1=2x_2,\\ x_3=0$，取 $\\boldsymbol{\\xi}_3=(2,1,0)^{\\mathrm{T}}$，单位化 $\\boldsymbol{q}_3=\\frac1{\\sqrt5}(2,1,0)^{\\mathrm{T}}$。<br>三者已两两正交（不同特征值，实对称矩阵），且都是单位向量。"
+        },
+        {
+          "title": "写出正交变换与标准形",
+          "html": "令 $Q=(\\boldsymbol{q}_1,\\boldsymbol{q}_2,\\boldsymbol{q}_3)=\\begin{pmatrix}\\frac1{\\sqrt5}&0&\\frac2{\\sqrt5}\\\\-\\frac2{\\sqrt5}&0&\\frac1{\\sqrt5}\\\\0&1&0\\end{pmatrix}$，则 $Q^{\\mathrm{T}}Q=E$ 且 $Q^{\\mathrm{T}}AQ=\\operatorname{diag}(5,4,0)$。<br>作正交变换 $\\boldsymbol{x}=Q\\boldsymbol{y}$，得 $f=5y_1^2+4y_2^2$。"
+        },
+        {
+          "title": "判断曲面",
+          "html": "$f=1$ 即 $5y_1^2+4y_2^2=1$，在 $O y_1y_2y_3$ 中是母线平行于 $y_3$ 轴的椭圆柱面。"
+        }
+      ],
+      "pitfalls": [
+        "漏掉特征值 0，把曲面误判为椭球面；$f=1$ 中缺少 $y_3$ 项，说明沿 $y_3$ 轴方向可以无限延伸，是椭圆柱面。",
+        "把 $\\lambda=4$ 的特征向量写错；本题 $A$ 的左上块与 $x_3$ 解耦，$\\lambda=4$ 对应 $(0,0,1)^{\\mathrm{T}}$ 是显然的。"
+      ]
+    },
+    {
+      "no": "八",
+      "section": "八、证明题",
+      "type": "解答",
+      "score": 10,
+      "chapter": "ch3",
+      "sectionRef": "eq-3",
+      "difficulty": 3,
+      "tags": [
+        "线性无关",
+        "非齐次方程组",
+        "基础解系",
+        "证明"
+      ],
+      "stem": "设 $\\boldsymbol{\\eta}$ 是非齐次线性方程组 $A\\boldsymbol{X}=\\boldsymbol{b}$ 的一个解，$\\boldsymbol{\\xi}_1,\\boldsymbol{\\xi}_2,\\ldots,\\boldsymbol{\\xi}_{n-r}$ 是对应齐次线性方程组 $A\\boldsymbol{X}=\\boldsymbol{0}$ 的一个基础解系，证明：$\\boldsymbol{\\eta},\\boldsymbol{\\eta}+\\boldsymbol{\\xi}_1,\\boldsymbol{\\eta}+\\boldsymbol{\\xi}_2,\\ldots,\\boldsymbol{\\eta}+\\boldsymbol{\\xi}_{n-r}$ 线性无关。",
+      "options": {},
+      "answer": "证明见解析。",
+      "keyPoint": "设线性组合为 0，左乘 $A$ 得 $($系数和$)\\boldsymbol{b}=\\boldsymbol{0}$，由 $\\boldsymbol{b}\\ne\\boldsymbol{0}$ 推出系数和为 0；再回到齐次基础解系线性无关。",
+      "steps": [
+        {
+          "title": "设线性组合为 0",
+          "html": "设 $k_0\\boldsymbol{\\eta}+k_1(\\boldsymbol{\\eta}+\\boldsymbol{\\xi}_1)+\\cdots+k_{n-r}(\\boldsymbol{\\eta}+\\boldsymbol{\\xi}_{n-r})=\\boldsymbol{0}$。<br>按 $\\boldsymbol{\\eta}$ 和 $\\boldsymbol{\\xi}_i$ 整理：<br>$(k_0+k_1+\\cdots+k_{n-r})\\boldsymbol{\\eta}+k_1\\boldsymbol{\\xi}_1+\\cdots+k_{n-r}\\boldsymbol{\\xi}_{n-r}=\\boldsymbol{0}$。"
+        },
+        {
+          "title": "两边左乘 A",
+          "html": "因为 $A\\boldsymbol{\\eta}=\\boldsymbol{b}$，$A\\boldsymbol{\\xi}_i=\\boldsymbol{0}$，左乘 $A$ 得<br>$(k_0+k_1+\\cdots+k_{n-r})\\boldsymbol{b}=\\boldsymbol{0}$。<br>非齐次方程组中 $\\boldsymbol{b}\\ne\\boldsymbol{0}$，所以 $k_0+k_1+\\cdots+k_{n-r}=0$。"
+        },
+        {
+          "title": "回到齐次基础解系",
+          "html": "代回整理式，$\\boldsymbol{\\eta}$ 的系数为 0，得<br>$k_1\\boldsymbol{\\xi}_1+k_2\\boldsymbol{\\xi}_2+\\cdots+k_{n-r}\\boldsymbol{\\xi}_{n-r}=\\boldsymbol{0}$。<br>因为 $\\boldsymbol{\\xi}_1,\\ldots,\\boldsymbol{\\xi}_{n-r}$ 是基础解系，线性无关，所以 $k_1=k_2=\\cdots=k_{n-r}=0$。"
+        },
+        {
+          "title": "得出全部系数为 0",
+          "html": "再由 $k_0+k_1+\\cdots+k_{n-r}=0$ 得 $k_0=0$。<br>因此所有系数 $k_0,k_1,\\ldots,k_{n-r}$ 全为 0，所给向量组线性无关。证毕。"
+        }
+      ],
+      "pitfalls": [
+        "忘记说明 $\\boldsymbol{b}\\ne\\boldsymbol{0}$（非齐次方程组的定义）；若 $\\boldsymbol{b}=\\boldsymbol{0}$，$\\boldsymbol{\\eta}$ 可能为零向量，结论不成立。"
+      ]
+    }
+  ]
+}

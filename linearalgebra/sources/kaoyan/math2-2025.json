@@ -1,0 +1,109 @@
+{
+  "paperId": "math2-2025",
+  "title": "2025 年数学二 · 线性代数真题（专项练习）",
+  "shortTitle": "2025 数学二",
+  "year": 2025,
+  "subject": "数学二",
+  "order": -2025,
+  "source": "轲说专项练习卷（原始 JSON 导入）",
+  "questions": [
+    {
+      "no": "8",
+      "index": 8,
+      "type": "选择题",
+      "chapter": "特征值与特征向量",
+      "knowledgePoint": "特征值与特征向量的计算",
+      "sectionRef": "eig-1",
+      "difficulty": 2,
+      "stem": "设矩阵 $\\left[\\begin{array}{lll}1 & 2 & 0 \\\\ 2 & a & 0 \\\\ 0 & 0 & b\\end{array}\\right]$ 有一个正特征值和两个负特征值，则 $(\\quad)$ ．",
+      "options": {
+        "A": "$a>4, b>0$",
+        "B": "$a<4, b>0$",
+        "C": "$a>4, b<0$",
+        "D": "$a<4, b<0$"
+      },
+      "answer": "D",
+      "analysis": "【分析】\n\n矩阵 $M=\\begin{pmatrix}1&2&0\\\\2&a&0\\\\0&0&b\\end{pmatrix}$ 是分块对角的（左上 $2\\times2$ 块加右下标量 $b$），它是实对称矩阵，特征值全为实数。分块对角矩阵的特征值 = 各对角块特征值的并集，所以三个特征值就是「左上 $2\\times2$ 块 $\\begin{pmatrix}1&2\\\\2&a\\end{pmatrix}$ 的两个特征值」加上「$b$」。\n\n要求恰好一正两负。判定符号最省事的是看二阶块的行列式与迹：二阶实对称块的两特征值 $\\lambda_1,\\lambda_2$ 满足 $\\lambda_1\\lambda_2=\\det,\\ \\lambda_1+\\lambda_2=\\text{迹}$。\n\n【解答】\n\n左上块 $\\begin{pmatrix}1&2\\\\2&a\\end{pmatrix}$ 的迹为 $1+a$，行列式为 $a-4$，其特征值 $\\lambda_1,\\lambda_2$ 满足\n$$\\lambda_1\\lambda_2=a-4,\\qquad \\lambda_1+\\lambda_2=1+a.$$\n第三个特征值为 $b$。总共需「一正两负」。\n\n先看 $b$ 与二阶块要如何分配正负号。三个特征值乘积\n$$\\lambda_1\\lambda_2\\, b=(a-4)\\,b=\\det M.$$\n一正两负的乘积为 $(+)(-)(-)>0$，故必有 $(a-4)b>0$。\n\n**讨论 $b$ 的符号：**\n\n- 若 $b>0$（$b$ 是那个唯一正特征值），则二阶块两特征值必都为负，需 $\\lambda_1\\lambda_2=a-4>0$ 且 $\\lambda_1+\\lambda_2=1+a<0$，即 $a>4$ 且 $a<-1$，矛盾，无解。\n- 若 $b<0$（$b$ 是一个负特征值），则二阶块须贡献「一正一负」，即两特征值异号，需 $\\lambda_1\\lambda_2=a-4<0$，得 $a<4$。此时迹 $1+a$ 无附加限制（异号时和的正负不影响个数）。总特征值为「一正、一负（块）、一负（$b$）」，恰好一正两负。✓\n\n综上 $a<4$ 且 $b<0$，与 $(a-4)b>0$ 一致（负乘负为正）。选 **D**。\n\n**验算**：取 $a=0,b=-1$。二阶块 $\\begin{pmatrix}1&2\\\\2&0\\end{pmatrix}$，特征值 $\\dfrac{1\\pm\\sqrt{1+16}}{2}=\\dfrac{1\\pm\\sqrt{17}}{2}\\approx 2.56,\\,-1.56$（一正一负），加上 $b=-1$，正好一正两负。结论成立。",
+      "keyPoint": "分块对角 $\\Rightarrow$ 特征值 = 块特征值并 $\\{b\\}$；二阶块用行列式($a-4$)与迹($1+a$)定号，要一正两负只能 $a<4,b<0$。",
+      "pitfalls": [
+        "分块对角矩阵的特征值是各块特征值的并集，$b$ 本身就是一个特征值，不要去算整体三阶行列式硬解。",
+        "二阶实对称块判号只需行列式与迹：$\\det<0$ 必异号，$\\det>0$ 时再用迹的正负定两正还是两负。",
+        "“乘积 $>0$”只是必要条件，必须结合 $b$ 的符号分类讨论才能锁定个数。"
+      ],
+      "wrongOptions": {
+        "A": "$a>4,b>0$：此时二阶块 $\\det=a-4>0$ 且迹 $1+a>0$，两特征值均为正，再加 $b>0$ 得三正零负，全错。",
+        "B": "$a<4,b>0$：二阶块 $\\det=a-4<0$ 给一正一负，加 $b>0$ 共两正一负，不符。",
+        "C": "$a>4,b<0$：二阶块 $\\det=a-4>0$ 且迹 $1+a>0$ 两正特征值，加 $b<0$ 得两正一负，不符。"
+      }
+    },
+    {
+      "no": "9",
+      "index": 9,
+      "type": "选择题",
+      "chapter": "矩阵",
+      "knowledgePoint": "矩阵的秩",
+      "sectionRef": "mat-4",
+      "difficulty": 2,
+      "stem": "下列矩阵中，可以经过若干初等行变换得到矩阵 $\\left(\\begin{array}{llll}1 & 1 & 0 & 1 \\\\ 0 & 0 & 1 & 2 \\\\ 0 & 0 & 0 & 0\\end{array}\\right)$ 的是",
+      "options": {
+        "A": "$\\left(\\begin{array}{llll}1 & 1 & 0 & 1 \\\\ 1 & 2 & 1 & 3 \\\\ 2 & 3 & 1 & 4\\end{array}\\right)$",
+        "B": "$\\left(\\begin{array}{llll}1 & 1 & 0 & 1 \\\\ 1 & 1 & 2 & 5 \\\\ 1 & 1 & 1 & 3\\end{array}\\right)$",
+        "C": "$\\left(\\begin{array}{llll}1 & 0 & 0 & 1 \\\\ 0 & 1 & 0 & 3 \\\\ 0 & 1 & 0 & 0\\end{array}\\right)$",
+        "D": "$\\left(\\begin{array}{llll}1 & 1 & 2 & 3 \\\\ 1 & 2 & 2 & 3 \\\\ 2 & 3 & 4 & 6\\end{array}\\right)$"
+      },
+      "answer": "B",
+      "analysis": "【分析】\n\n两个矩阵能经初等行变换互相得到，称为**行等价**。行等价的充要条件是它们有**相同的行最简形**（等价地：行空间相同；也必有相同的秩）。所以判断哪个选项与目标矩阵\n$$R=\\begin{pmatrix}1&1&0&1\\\\0&0&1&2\\\\0&0&0&0\\end{pmatrix}$$\n行等价，只需把各选项也化成行最简形，看是否与 $R$ 逐行相同即可。$R$ 的秩为 $2$，主元（首非零元）在第 1 列和第 3 列，行空间由 $(1,1,0,1)$ 与 $(0,0,1,2)$ 张成。秩不为 $2$ 的可立即排除；秩为 $2$ 的再比对行最简形。\n\n【解答】\n\n逐一化行最简形（记行 $r_1,r_2,r_3$）。\n\n**A** $\\begin{pmatrix}1&1&0&1\\\\1&2&1&3\\\\2&3&1&4\\end{pmatrix}$：$r_2-r_1=(0,1,1,2)$，$r_3-2r_1=(0,1,1,2)$，二者相同故 $r_3$ 行可消为零，秩 $2$。化简得 $r_1-(0,1,1,2)=(1,0,-1,-1)$，行最简形为 $\\begin{pmatrix}1&0&-1&-1\\\\0&1&1&2\\\\0&0&0&0\\end{pmatrix}$，主元在第 1、2 列，与 $R$（主元在第 1、3 列）不同，**排除**。\n\n**B** $\\begin{pmatrix}1&1&0&1\\\\1&1&2&5\\\\1&1&1&3\\end{pmatrix}$：$r_2-r_1=(0,0,2,4)\\to(0,0,1,2)$，$r_3-r_1=(0,0,1,2)$，相同故秩 $2$。保留 $(1,1,0,1)$ 与 $(0,0,1,2)$，由于 $(1,1,0,1)$ 在第 3 列已是 $0$，无需再消，行最简形恰为\n$$\\begin{pmatrix}1&1&0&1\\\\0&0&1&2\\\\0&0&0&0\\end{pmatrix}=R.$$\n与 $R$ 完全一致，**正确**。\n\n**C** $\\begin{pmatrix}1&0&0&1\\\\0&1&0&3\\\\0&1&0&0\\end{pmatrix}$：$r_2-r_3=(0,0,0,3)\\to(0,0,0,1)$，三行线性无关，秩 $3\\ne2$，**排除**。\n\n**D** $\\begin{pmatrix}1&1&2&3\\\\1&2&2&3\\\\2&3&4&6\\end{pmatrix}$：$r_2-r_1=(0,1,0,0)$，$r_3-2r_1=(0,1,0,0)$，相同故秩 $2$。$r_1-(0,1,0,0)=(1,0,2,3)$，行最简形为 $\\begin{pmatrix}1&0&2&3\\\\0&1&0&0\\\\0&0&0&0\\end{pmatrix}$，主元在第 1、2 列，与 $R$ 不同，**排除**。\n\n只有 B 的行最简形等于 $R$。选 **B**。",
+      "keyPoint": "“可经初等行变换得到” = 行等价 = 行最简形相同；把各选项化行最简形与目标逐行比对即可。",
+      "pitfalls": [
+        "行等价 = 行最简形相同 = 行空间相同；只比秩相同还不够（A、D 都是秩 2 却不行等价）。",
+        "初等“行”变换不改行空间但会改列结构，故不能用列变换去凑，主元所在列必须一致。",
+        "化简时盯住主元位置：目标 $R$ 主元在第 1、3 列，任何主元落到第 2 列的都出局。"
+      ],
+      "wrongOptions": {
+        "A": "秩虽为 2，但行最简形主元在第 1、2 列（$(1,0,-1,-1),(0,1,1,2)$），行空间与 $R$ 不同，不行等价。",
+        "C": "三行线性无关，秩为 3，而 $R$ 秩为 2，秩都不等当然不行等价。",
+        "D": "秩为 2 但行最简形是 $(1,0,2,3),(0,1,0,0)$，主元列位置与 $R$ 不同，行空间不同。"
+      }
+    },
+    {
+      "no": "16",
+      "index": 16,
+      "type": "填空题",
+      "chapter": "向量组与线性方程组",
+      "knowledgePoint": "向量组的线性相关性",
+      "sectionRef": "eq-3",
+      "difficulty": 3,
+      "stem": "设矩阵 $\\boldsymbol{A}=\\left(\\boldsymbol{\\alpha}_1, \\boldsymbol{\\alpha}_2, \\boldsymbol{\\alpha}_3, \\boldsymbol{\\alpha}_4\\right)$ 若 $\\boldsymbol{\\alpha}_1, \\boldsymbol{\\alpha}_2, \\boldsymbol{\\alpha}_3$ 线性无关且 $\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2=\\boldsymbol{\\alpha}_3+\\boldsymbol{\\alpha}_4$ ，则方程组 $\\boldsymbol{A} \\boldsymbol{x}=\\boldsymbol{\\alpha}_1+4 \\boldsymbol{\\alpha}_4$ 的通解为 $\\boldsymbol{x}=$ $\\qquad$ ．",
+      "options": {},
+      "answer": "$(k+1, k,-k, 4-k)^{\\mathrm{T}}, k$ 为任意常数",
+      "analysis": "【分析】\n\n这是带参数向量组的非齐次线性方程组 $A\\boldsymbol{x}=\\boldsymbol{b}$ 求通解问题。通解结构 $=$ 一个特解 $+$ 导出组(齐次方程)的基础解系线性组合。关键有两步：(1) 由 $\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3$ 无关而 $\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2=\\boldsymbol{\\alpha}_3+\\boldsymbol{\\alpha}_4$，定出秩 $r(A)=3$，从而齐次解空间维数 $4-3=1$，只需一个基础解系；(2) 把右端 $\\boldsymbol{\\alpha}_1+4\\boldsymbol{\\alpha}_4$ 用 $\\boldsymbol{\\alpha}_1,\\dots,\\boldsymbol{\\alpha}_4$ 线性表示，对照 $A\\boldsymbol{x}=x_1\\boldsymbol{\\alpha}_1+x_2\\boldsymbol{\\alpha}_2+x_3\\boldsymbol{\\alpha}_3+x_4\\boldsymbol{\\alpha}_4$ 直接读出一个特解。核心技巧是把一切“向量等式”翻译成“坐标方程”，再用线性无关比较系数。\n\n【解答】\n\n由 $\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2=\\boldsymbol{\\alpha}_3+\\boldsymbol{\\alpha}_4$ 得\n$$\\boldsymbol{\\alpha}_4=\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2-\\boldsymbol{\\alpha}_3 .$$\n因 $\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3$ 线性无关，而 $\\boldsymbol{\\alpha}_4$ 可由它们线性表示，故 $r(A)=3$，方程组 $A\\boldsymbol{x}=\\boldsymbol{0}$ 的基础解系含 $4-3=1$ 个解向量。\n\n**(1) 求基础解系。** 设 $\\boldsymbol{x}=(x_1,x_2,x_3,x_4)^{\\mathrm{T}}$，则\n$$A\\boldsymbol{x}=x_1\\boldsymbol{\\alpha}_1+x_2\\boldsymbol{\\alpha}_2+x_3\\boldsymbol{\\alpha}_3+x_4\\boldsymbol{\\alpha}_4=\\boldsymbol{0}.$$\n代入 $\\boldsymbol{\\alpha}_4=\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2-\\boldsymbol{\\alpha}_3$ 并按 $\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3$ 合并系数：\n$$(x_1+x_4)\\boldsymbol{\\alpha}_1+(x_2+x_4)\\boldsymbol{\\alpha}_2+(x_3-x_4)\\boldsymbol{\\alpha}_3=\\boldsymbol{0}.$$\n由线性无关得 $x_1+x_4=0,\\ x_2+x_4=0,\\ x_3-x_4=0$，即 $x_1=-x_4,\\ x_2=-x_4,\\ x_3=x_4$。取 $x_4=1$ 得基础解系\n$$\\boldsymbol{\\xi}=(-1,-1,1,1)^{\\mathrm{T}}.$$\n\n**(2) 求特解。** 把右端表示出来：\n$$\\boldsymbol{\\alpha}_1+4\\boldsymbol{\\alpha}_4=\\boldsymbol{\\alpha}_1+4(\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2-\\boldsymbol{\\alpha}_3)=5\\boldsymbol{\\alpha}_1+4\\boldsymbol{\\alpha}_2-4\\boldsymbol{\\alpha}_3+0\\cdot\\boldsymbol{\\alpha}_4.$$\n对照 $A\\boldsymbol{x}=x_1\\boldsymbol{\\alpha}_1+x_2\\boldsymbol{\\alpha}_2+x_3\\boldsymbol{\\alpha}_3+x_4\\boldsymbol{\\alpha}_4$，得一个特解\n$$\\boldsymbol{\\eta}^{*}=(5,4,-4,0)^{\\mathrm{T}}.$$\n\n**(3) 通解。**\n$$\\boldsymbol{x}=\\boldsymbol{\\eta}^{*}+t\\boldsymbol{\\xi}=(5,4,-4,0)^{\\mathrm{T}}+t(-1,-1,1,1)^{\\mathrm{T}},\\quad t\\in\\mathbb{R}.$$\n令 $t=4-k$ 整理即得标准形式\n$$\\boldsymbol{x}=(k+1,\\ k,\\ -k,\\ 4-k)^{\\mathrm{T}},\\quad k\\ \\text{为任意常数}.$$\n二者表示同一族解，验算：代入 $A\\boldsymbol{x}$ 得 $(k+1)\\boldsymbol{\\alpha}_1+k\\boldsymbol{\\alpha}_2-k\\boldsymbol{\\alpha}_3+(4-k)\\boldsymbol{\\alpha}_4$，再用 $\\boldsymbol{\\alpha}_4=\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2-\\boldsymbol{\\alpha}_3$ 合并恰得 $5\\boldsymbol{\\alpha}_1+4\\boldsymbol{\\alpha}_2-4\\boldsymbol{\\alpha}_3=\\boldsymbol{\\alpha}_1+4\\boldsymbol{\\alpha}_4$，与 $k$ 无关，正确。",
+      "keyPoint": "把向量等式翻译成坐标方程：用线性无关比系数求基础解系，用右端的线性表示直接读特解。",
+      "pitfalls": [
+        "忘记先判秩：要由“α4 可被前三个线性表示”得到 r(A)=3，进而确定基础解系只含 1 个向量，不要漏写齐次解部分。",
+        "特解不必解方程组，把右端用 α1,α2,α3,α4 表示出来后，系数就是 x 的分量，直接读出即可。",
+        "通解写法不唯一，(5,4,-4,0)+t(-1,-1,1,1) 与 (k+1,k,-k,4-k) 是同一解集，写哪种都对，但务必带上任意常数。"
+      ],
+      "wrongOptions": {}
+    },
+    {
+      "no": "22",
+      "index": 22,
+      "type": "解答题",
+      "chapter": "二次型",
+      "knowledgePoint": "二次型的标准形与规范形",
+      "sectionRef": "quad-3",
+      "difficulty": 3,
+      "stem": "已知矩阵 $\\boldsymbol{A}=\\left[\\begin{array}{ccc}4 & 1 & -2 \\\\ 1 & 1 & 1 \\\\ -2 & 1 & a\\end{array}\\right]$ 与 $\\boldsymbol{B}=\\left[\\begin{array}{lll}k & 0 & 0 \\\\ 0 & 6 & 0 \\\\ 0 & 0 & 0\\end{array}\\right]$ 合同．\n（1）求 $a$ 的值及 $k$ 的取值范围；\n（2）若存在正交矩阵 $\\boldsymbol{Q}$ 使得 $\\boldsymbol{Q}^{\\mathrm{T}} \\boldsymbol{A} \\boldsymbol{Q}=\\boldsymbol{B}$ ，求 $k$ 及 $\\boldsymbol{Q}$ ．",
+      "options": {},
+      "answer": "（1）$a=4, k>0$ ；\n$(2) k=3, \\boldsymbol{Q}=\\left[\\begin{array}{ccc}\\frac{1}{\\sqrt{3}} & \\frac{1}{\\sqrt{2}} & \\frac{1}{\\sqrt{6}} \\\\ \\frac{1}{\\sqrt{3}} & 0 & -\\frac{2}{\\sqrt{6}} \\\\ \\frac{1}{\\sqrt{3}} & -\\frac{1}{\\sqrt{2}} & \\frac{1}{\\sqrt{6}}\\end{array}\\right]$ ．",
+      "analysis": "【分析】\n\n第(1)问用**合同的判定定理**：两个实对称矩阵合同 $\\iff$ 它们有相同的秩与相同的正、负惯性指数（惯性定理）。$B=\\mathrm{diag}(k,6,0)$ 的特征值就是 $k,6,0$，其秩与符号由 $k$ 决定。先由 $r(A)=r(B)$ 定 $a$，再由“正惯性指数 $p$、负惯性指数 $q$ 一致”定 $k$ 的范围。第(2)问的条件 $Q^{\\mathrm{T}}AQ=B$（$Q$ 正交）是**正交相似(合同同时也是相似)**，比合同强：相似要求**特征值完全相同**。于是 $A$ 的特征值必为 $B$ 的对角元 $k,6,0$，由迹（特征值之和 $=$ 主对角线之和）定出 $k$，再求各特征值对应的特征向量、单位化（实对称矩阵不同特征值的特征向量自动正交，无需施密特正交化）拼成 $Q$。\n\n【解答】\n\n**(1) 求 $a$ 与 $k$ 的范围。**\n\n$A,B$ 合同首先要求 $r(A)=r(B)$。计算 $\\det A$（按第一行展开）：\n$$\\det A=4(1\\cdot a-1\\cdot1)-1(1\\cdot a-1\\cdot(-2))+(-2)(1\\cdot1-1\\cdot(-2))$$\n$$=4(a-1)-(a+2)-2\\cdot3=4a-4-a-2-6=3a-12.$$\n$B$ 含一个 $0$ 主元，故 $r(B)\\le 2<3$，从而需 $\\det A=0$，得 $3a-12=0$，即 $a=4$。\n\n当 $a=4$ 时，$A$ 的二阶主子式 $\\begin{vmatrix}4&1\\\\1&1\\end{vmatrix}=3\\neq0$，故 $r(A)=2$。要 $r(B)=2$，必须 $k\\neq0$。\n\n再看惯性指数。$A$（$a=4$）的顺序主子式 $4>0,\\ \\begin{vmatrix}4&1\\\\1&1\\end{vmatrix}=3>0$，第三个为 $\\det A=0$，故 $A$ 对应二次型的非零特征值全为正，正惯性指数 $p=2$，负惯性指数 $q=0$。$B$ 的特征值为 $k,6,0$，其正惯性指数为 $1+[\\,k>0\\,]$。要与 $A$ 一致（$p=2,q=0$），必须 $k>0$。\n\n综上 $\\boxed{a=4,\\quad k>0}$。\n\n**(2) 求 $k$ 与 $Q$。**\n\n$Q^{\\mathrm{T}}AQ=B$ 且 $Q$ 正交，则 $Q^{\\mathrm{T}}=Q^{-1}$，故 $A$ 与 $B$ **相似**，特征值相同。$A$（$a=4$）的特征值之和等于迹：$4+1+4=9$，而 $B$ 的特征值之和为 $k+6+0$，故 $k+6=9$，得 $\\boxed{k=3}$。即 $A$ 的特征值为 $\\lambda_1=3,\\ \\lambda_2=6,\\ \\lambda_3=0$（与 $B=\\mathrm{diag}(3,6,0)$ 对角元一一对应）。\n\n下求各特征向量，其中 $A=\\begin{pmatrix}4&1&-2\\\\1&1&1\\\\-2&1&4\\end{pmatrix}$。\n\n$\\lambda_1=3$：解 $(A-3I)x=0$，$A-3I=\\begin{pmatrix}1&1&-2\\\\1&-2&1\\\\-2&1&1\\end{pmatrix}$，行化简得 $x_1=x_2=x_3$，特征向量 $\\boldsymbol{\\xi}_1=(1,1,1)^{\\mathrm{T}}$。\n\n$\\lambda_2=6$：$A-6I=\\begin{pmatrix}-2&1&-2\\\\1&-5&1\\\\-2&1&-2\\end{pmatrix}$，解得 $x_2=0,\\ x_1=-x_3$，特征向量 $\\boldsymbol{\\xi}_2=(1,0,-1)^{\\mathrm{T}}$。\n\n$\\lambda_3=0$：$Ax=0$，行化简得 $x_1=x_3,\\ x_2=-2x_1$（验证 $A(1,-2,1)^{\\mathrm{T}}=(4-2-2,\\,1-2+1,\\,-2-2+4)^{\\mathrm{T}}=\\boldsymbol{0}$），特征向量 $\\boldsymbol{\\xi}_3=(1,-2,1)^{\\mathrm{T}}$。\n\n三者两两正交（实对称矩阵不同特征值的特征向量必正交，已自动满足，无需施密特），单位化：\n$$\\boldsymbol{\\eta}_1=\\frac{1}{\\sqrt3}(1,1,1)^{\\mathrm{T}},\\quad \\boldsymbol{\\eta}_2=\\frac{1}{\\sqrt2}(1,0,-1)^{\\mathrm{T}},\\quad \\boldsymbol{\\eta}_3=\\frac{1}{\\sqrt6}(1,-2,1)^{\\mathrm{T}}.$$\n按 $B=\\mathrm{diag}(3,6,0)$ 的特征值顺序排列成\n$$Q=\\big(\\boldsymbol{\\eta}_1,\\boldsymbol{\\eta}_2,\\boldsymbol{\\eta}_3\\big)=\\begin{pmatrix}\\dfrac{1}{\\sqrt3}&\\dfrac{1}{\\sqrt2}&\\dfrac{1}{\\sqrt6}\\\\[4pt]\\dfrac{1}{\\sqrt3}&0&-\\dfrac{2}{\\sqrt6}\\\\[4pt]\\dfrac{1}{\\sqrt3}&-\\dfrac{1}{\\sqrt2}&\\dfrac{1}{\\sqrt6}\\end{pmatrix},$$\n则 $Q$ 正交且 $Q^{\\mathrm{T}}AQ=\\mathrm{diag}(3,6,0)=B$。验算：$Q^{\\mathrm{T}}Q=I$ 成立，且 $A\\boldsymbol{\\eta}_1=3\\boldsymbol{\\eta}_1,\\ A\\boldsymbol{\\eta}_2=6\\boldsymbol{\\eta}_2,\\ A\\boldsymbol{\\eta}_3=0$，结论正确。\n\n（注：$Q$ 不唯一，每个特征向量可取相反方向，列的符号可变，只要保证正交且与 $B$ 的对角元顺序对应即可。）",
+      "keyPoint": "合同看秩与惯性指数定 a、k 范围；正交相似要求特征值相同，由迹定 k，单位化正交特征向量按 B 对角元顺序排成 Q。",
+      "pitfalls": [
+        "合同只要求秩与正负惯性指数相同(不要求特征值相同)；而 (2) 中 Q 正交使 A 与 B 相似，这才要求特征值完全相同——两问的条件强弱不同，切勿混淆。",
+        "由 r(A)=r(B)≤2 得 detA=0 定 a；再由 k≠0 保证 r(B)=2，最后由惯性指数(A 正定于其非零部分,p=2,q=0)得 k>0，三步缺一不可。",
+        "第(2)问 Q 的列必须按 B 的对角元顺序(3,6,0)排列；实对称矩阵不同特征值的特征向量天然正交，只需单位化，不必施密特正交化。"
+      ],
+      "wrongOptions": {}
+    }
+  ]
+}

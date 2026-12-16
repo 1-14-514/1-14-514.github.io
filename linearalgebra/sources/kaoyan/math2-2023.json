@@ -1,0 +1,31 @@
+{
+  "paperId": "math2-2023",
+  "title": "2023 年数学二 · 线性代数真题（专项练习）",
+  "shortTitle": "2023 数学二",
+  "year": 2023,
+  "subject": "数学二",
+  "order": -2023,
+  "source": "轲说专项练习卷（原始 JSON 导入）",
+  "questions": [
+    {
+      "no": "22",
+      "index": 22,
+      "type": "解答题",
+      "chapter": "特征值与特征向量",
+      "knowledgePoint": "特征值与特征向量的计算",
+      "sectionRef": "eig-2",
+      "difficulty": 3,
+      "stem": "设矩阵 $\\boldsymbol{A}$ 满足: 对任意 $x_1, x_2, x_3$ 均有 $\\boldsymbol{A}\\left(\\begin{array}{c}x_1 \\\\ x_2 \\\\ x_3\\end{array}\\right)=\\left(\\begin{array}{c}x_1+x_2+x_3 \\\\ 2 x_1-x_2+x_3 \\\\ x_2-x_3\\end{array}\\right)$\n\n(1) 求 $\\boldsymbol A$;\n\n(2) 求可逆矩阵 $\\boldsymbol P$ 与对角矩阵 $\\boldsymbol \\Lambda$, 使得 $\\boldsymbol P^{-1} \\boldsymbol A \\boldsymbol P=\\boldsymbol \\Lambda$",
+      "options": {},
+      "answer": "(1) A=[[1,1,1],[2,-1,1],[0,1,-1]]; (2) P=[[0,-1,4],[-1,0,3],[1,2,1]], Λ=diag(-2,-1,2)",
+      "analysis": "【分析】\n\n第 (1) 问的关键是读懂\"线性变换的像\"与矩阵的对应关系：若 $\\boldsymbol A\\boldsymbol x$ 的第 $i$ 个分量为 $x_1,x_2,x_3$ 的线性组合，则该组合的系数恰好就是 $\\boldsymbol A$ 的第 $i$ 行。把右端三个分量的系数逐行抄下来即得 $\\boldsymbol A$。\n\n第 (2) 问是标准的相似对角化：先解特征方程 $\\det(\\boldsymbol A-\\lambda\\boldsymbol E)=0$ 求特征值，再对每个特征值解齐次方程组 $(\\boldsymbol A-\\lambda\\boldsymbol E)\\boldsymbol x=\\boldsymbol 0$ 求特征向量。本题 $\\boldsymbol A$ 有三个互异特征值，故必可对角化，把三个特征向量按列拼成 $\\boldsymbol P$，对应特征值按相同顺序排成 $\\boldsymbol\\Lambda$ 即可。\n\n【解答】\n\n**(1)** 由\n$$\\boldsymbol A\\begin{pmatrix}x_1\\\\x_2\\\\x_3\\end{pmatrix}=\\begin{pmatrix}x_1+x_2+x_3\\\\2x_1-x_2+x_3\\\\x_2-x_3\\end{pmatrix},$$\n按行抄系数得\n$$\\boldsymbol A=\\begin{pmatrix}1&1&1\\\\2&-1&1\\\\0&1&-1\\end{pmatrix}.$$\n\n**(2)** 求特征值：\n$$\\det(\\boldsymbol A-\\lambda\\boldsymbol E)=\\begin{vmatrix}1-\\lambda&1&1\\\\2&-1-\\lambda&1\\\\0&1&-1-\\lambda\\end{vmatrix}=-(\\lambda-2)(\\lambda+1)(\\lambda+2).$$\n令其为 $0$，得 $\\lambda_1=-2,\\ \\lambda_2=-1,\\ \\lambda_3=2$。\n\n对 $\\lambda_1=-2$：解 $(\\boldsymbol A+2\\boldsymbol E)\\boldsymbol x=\\boldsymbol 0$，得基础解系 $\\boldsymbol\\xi_1=(0,-1,1)^{\\mathrm T}$。\n\n对 $\\lambda_2=-1$：解 $(\\boldsymbol A+\\boldsymbol E)\\boldsymbol x=\\boldsymbol 0$，得基础解系 $\\boldsymbol\\xi_2=(-1,0,2)^{\\mathrm T}$。\n\n对 $\\lambda_3=2$：解 $(\\boldsymbol A-2\\boldsymbol E)\\boldsymbol x=\\boldsymbol 0$，得基础解系 $\\boldsymbol\\xi_3=(4,3,1)^{\\mathrm T}$。\n\n三个特征值互异，故 $\\boldsymbol A$ 可对角化。取\n$$\\boldsymbol P=(\\boldsymbol\\xi_1,\\boldsymbol\\xi_2,\\boldsymbol\\xi_3)=\\begin{pmatrix}0&-1&4\\\\-1&0&3\\\\1&2&1\\end{pmatrix},$$\n则 $\\boldsymbol P$ 可逆（$\\det\\boldsymbol P=-12\\neq 0$），且\n$$\\boldsymbol P^{-1}\\boldsymbol A\\boldsymbol P=\\boldsymbol\\Lambda=\\begin{pmatrix}-2&0&0\\\\0&-1&0\\\\0&0&2\\end{pmatrix}.$$\n（验算：直接计算 $\\boldsymbol A\\boldsymbol P$ 各列分别等于 $-2\\boldsymbol\\xi_1,\\,-\\boldsymbol\\xi_2,\\,2\\boldsymbol\\xi_3$，即 $\\boldsymbol A\\boldsymbol P=\\boldsymbol P\\boldsymbol\\Lambda$，成立。）\n\n注：$\\boldsymbol P$ 的取法不唯一，特征向量可乘任意非零常数、各列也可重排，只要 $\\boldsymbol\\Lambda$ 的对角元顺序与之对应即可。",
+      "keyPoint": "像的系数按行写出 A；互异特征值各取一个特征向量按列拼成 P，对应特征值排成 Λ。",
+      "pitfalls": [
+        "由变换写 A 时容易把系数按列填入，正确做法是\"每个输出分量的系数作为 A 的对应行\"。",
+        "特征向量与对角阵的排列顺序必须一一对应，第二列特征值 -1 对应的向量是 (-1,0,2)，验算时应满足 Aξ=λξ。",
+        "三个特征值互异即保证可对角化，无需再验线性无关，但 P 必须确认可逆。"
+      ],
+      "wrongOptions": {}
+    }
+  ]
+}

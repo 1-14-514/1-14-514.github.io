@@ -1,0 +1,574 @@
+{
+  "paperId": "B3",
+  "title": "线性代数期末模拟试卷（B3）",
+  "shortTitle": "期末模拟 B3",
+  "subtitle": "填空与解答题 · 15 题 · 逐步解析（答案由本站逐题推导并核验）",
+  "source": "根据上传的《线性代数期末模拟试卷（B3）》重新录入整理；原卷未附答案，解析由本站推导并核验",
+  "order": 5,
+  "questions": [
+    {
+      "no": "1",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 3,
+      "chapter": "ch1",
+      "sectionRef": "det-4",
+      "difficulty": 2,
+      "tags": [
+        "范德蒙德行列式",
+        "线性无关",
+        "向量组"
+      ],
+      "stem": "已知向量组 $\\boldsymbol{\\alpha}_1=(1,a,a^2)^{\\mathrm{T}}$，$\\boldsymbol{\\alpha}_2=(1,b,b^2)^{\\mathrm{T}}$，$\\boldsymbol{\\alpha}_3=(1,c,c^2)^{\\mathrm{T}}$，$a,b,c$ 互不相等，则行列式 $|(\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3)|=$ ______，向量组 $\\boldsymbol{\\beta}_1=(1,a,a^2,1)^{\\mathrm{T}}$，$\\boldsymbol{\\beta}_2=(1,b,b^2,1)^{\\mathrm{T}}$，$\\boldsymbol{\\beta}_3=(1,c,c^2,1)^{\\mathrm{T}}$ 必线性 ______（填“相关”或“无关”）。",
+      "options": {},
+      "answer": "$(b-a)(c-a)(c-b)$；无关。",
+      "keyPoint": "前三行/列构成范德蒙德行列式；判断 $\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3$ 的相关性时，只需看前三个分量组成的齐次方程组，其系数行列式非零即只有零解。",
+      "steps": [
+        {
+          "title": "计算第一个行列式",
+          "html": "$(\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3)=\\begin{pmatrix}1&1&1\\\\a&b&c\\\\a^2&b^2&c^2\\end{pmatrix}$ 是范德蒙德行列式（以 $a,b,c$ 为节点），<br>$|(\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3)|=(b-a)(c-a)(c-b)$。<br>因为 $a,b,c$ 互不相等，所以该行列式不为 0。"
+        },
+        {
+          "title": "判断 $\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3$ 的线性相关性",
+          "html": "设 $k_1\\boldsymbol{\\beta}_1+k_2\\boldsymbol{\\beta}_2+k_3\\boldsymbol{\\beta}_3=\\boldsymbol{0}$。只看前三个分量，得到<br>$\\begin{cases}k_1+k_2+k_3=0,\\\\ ak_1+bk_2+ck_3=0,\\\\ a^2k_1+b^2k_2+c^2k_3=0.\\end{cases}$<br>其系数行列式正是 $(b-a)(c-a)(c-b)\\ne0$，所以只有零解 $k_1=k_2=k_3=0$。第 4 个分量无需使用。"
+        },
+        {
+          "title": "结论",
+          "html": "因此 $\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3$ 线性无关。"
+        }
+      ],
+      "pitfalls": [
+        "范德蒙德行列式的符号写成 $(a-b)(a-c)(b-c)$；标准型（第 2 行是节点）的结果是“后减前”：$(b-a)(c-a)(c-b)$。",
+        "看到是 4 维向量就认为 3 个向量一定相关；$m$ 个向量是否相关与维数 $n$ 的关系是“$m>n$ 必相关”，这里 $m=3<n=4$，可以无关。"
+      ]
+    },
+    {
+      "no": "2",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 3,
+      "chapter": "ch2",
+      "sectionRef": "mat-2",
+      "difficulty": 2,
+      "tags": [
+        "伴随矩阵",
+        "数乘",
+        "代数余子式"
+      ],
+      "stem": "设 $A$ 为 $n$ 阶方阵，$A^*$ 是 $A$ 的伴随矩阵，则 $(kA)^*=$ ______。",
+      "options": {},
+      "answer": "$k^{n-1}A^*$（$n\\ge2$）。",
+      "keyPoint": "伴随矩阵的元素是 $n-1$ 阶代数余子式；$kA$ 的每个 $n-1$ 阶子式都带有 $k^{n-1}$ 因子。",
+      "steps": [
+        {
+          "title": "从代数余子式的定义看",
+          "html": "$kA$ 的每个元素都是 $k a_{ij}$。它的任意一个 $n-1$ 阶子式，等于 $A$ 对应子式的每个元素乘 $k$，共有 $n-1$ 行，所以提出 $k^{n-1}$：<br>$M'_{ij}=k^{n-1}M_{ij}$，从而代数余子式 $A'_{ij}=k^{n-1}A_{ij}$。"
+        },
+        {
+          "title": "写成矩阵形式",
+          "html": "伴随矩阵由这些代数余子式转置排列而成，所以每个元素都乘 $k^{n-1}$：<br>$(kA)^*=k^{n-1}A^*$。<br>（也可用 $A$ 可逆时 $(kA)^*=|kA|(kA)^{-1}=k^n|A|\\cdot\\dfrac1kA^{-1}=k^{n-1}|A|A^{-1}=k^{n-1}A^*$，再对一般情形由连续性或直接定义理解；$n=1$ 是特殊约定，通常 $n\\ge2$。）"
+        }
+      ],
+      "pitfalls": [
+        "把 $(kA)^*$ 写成 $kA^*$ 或 $k^nA^*$；正确指数是 $n-1$。"
+      ]
+    },
+    {
+      "no": "3",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 3,
+      "chapter": "ch1",
+      "sectionRef": "det-3",
+      "difficulty": 3,
+      "tags": [
+        "余子式",
+        "代数余子式",
+        "行列式"
+      ],
+      "stem": "设行列式 $D=\\begin{vmatrix}3&0&4&0\\\\2&2&2&2\\\\0&-7&0&0\\\\5&3&-2&2\\end{vmatrix}$，则 $D$ 的第 4 行元素的余子式之和的值为 ______。",
+      "options": {},
+      "answer": "$-28$。",
+      "keyPoint": "注意题目问的是“余子式之和”$M_{41}+M_{42}+M_{43}+M_{44}$，不是“代数余子式之和”；逐项算余子式即可。",
+      "steps": [
+        {
+          "title": "明确余子式的定义",
+          "html": "第 4 行元素的余子式 $M_{4j}$ 是划去第 4 行和第 $j$ 列后的 3 阶行列式，不带符号。题目求 $M_{41}+M_{42}+M_{43}+M_{44}$。"
+        },
+        {
+          "title": "计算 $M_{41}$",
+          "html": "$M_{41}=\\begin{vmatrix}0&4&0\\\\2&2&2\\\\-7&0&0\\end{vmatrix}$。按第 3 行展开：$(-7)\\cdot(-1)^{3+1}\\begin{vmatrix}4&0\\\\2&2\\end{vmatrix}=-7\\times(8-0)=-56$。"
+        },
+        {
+          "title": "计算 $M_{42}$ 与 $M_{43}$",
+          "html": "$M_{42}=\\begin{vmatrix}3&4&0\\\\2&2&2\\\\0&0&0\\end{vmatrix}=0$（第 3 行全为 0）。<br>$M_{43}=\\begin{vmatrix}3&0&0\\\\2&2&2\\\\0&-7&0\\end{vmatrix}=3\\cdot\\begin{vmatrix}2&2\\\\-7&0\\end{vmatrix}=3\\times(0+14)=42$。"
+        },
+        {
+          "title": "计算 $M_{44}$ 并求和",
+          "html": "$M_{44}=\\begin{vmatrix}3&0&4\\\\2&2&2\\\\0&-7&0\\end{vmatrix}$。按第 3 列展开：$4\\cdot(-1)^{1+3}\\begin{vmatrix}2&2\\\\0&-7\\end{vmatrix}+2\\cdot(-1)^{2+3}\\begin{vmatrix}3&0\\\\0&-7\\end{vmatrix}=4\\times(-14)-2\\times(-21)=-56+42=-14$。<br>所以 $M_{41}+M_{42}+M_{43}+M_{44}=-56+0+42-14=-28$。"
+        }
+      ],
+      "pitfalls": [
+        "把题目看成代数余子式之和 $A_{41}+A_{42}+A_{43}+A_{44}$；那等于把第 4 行换成 $(1,1,1,1)$ 的行列式，结果是 $0$，与本题答案 $-28$ 不同。",
+        "把余子式与代数余子式的符号关系记反；$M_{ij}=(-1)^{i+j}A_{ij}$，第 4 行符号依次为 $-,+,-,+$。"
+      ]
+    },
+    {
+      "no": "4",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 3,
+      "chapter": "ch2",
+      "sectionRef": "mat-2",
+      "difficulty": 2,
+      "tags": [
+        "行列式性质",
+        "逆矩阵",
+        "因式分解"
+      ],
+      "stem": "设 $A,B$ 为 3 阶矩阵，且 $|A|=3$，$|B|=2$，$|A^{-1}+B|=2$，则 $|A+B^{-1}|=$ ______。",
+      "options": {},
+      "answer": "$3$。",
+      "keyPoint": "$A+B^{-1}=(E+AB)B^{-1}$；而 $A^{-1}+B=A^{-1}(E+AB)$，用已知行列式先求 $|E+AB|$。",
+      "steps": [
+        {
+          "title": "从已知条件求 $|E+AB|$",
+          "html": "$A^{-1}+B=A^{-1}(E+AB)$，所以<br>$|A^{-1}+B|=|A^{-1}|\\cdot|E+AB|=\\dfrac1{|A|}|E+AB|=2$。<br>由 $|A|=3$ 得 $|E+AB|=2\\times3=6$。"
+        },
+        {
+          "title": "化简要计算的式子",
+          "html": "$A+B^{-1}=AB B^{-1}+B^{-1}=(AB+E)B^{-1}=(E+AB)B^{-1}$。<br>所以 $|A+B^{-1}|=|E+AB|\\cdot|B^{-1}|=|E+AB|\\cdot\\dfrac1{|B|}$。"
+        },
+        {
+          "title": "代入数值",
+          "html": "$|A+B^{-1}|=6\\times\\dfrac12=3$。"
+        }
+      ],
+      "pitfalls": [
+        "把 $|A^{-1}+B|$ 直接按 $|A^{-1}|+|B|$ 拆开；行列式对加法不能拆，应提取公因子 $A^{-1}$。"
+      ]
+    },
+    {
+      "no": "5",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 3,
+      "chapter": "ch3",
+      "sectionRef": "eq-3",
+      "difficulty": 3,
+      "tags": [
+        "范德蒙德矩阵",
+        "方程组",
+        "拉格朗日插值",
+        "逆矩阵"
+      ],
+      "stem": "设 $A=\\begin{pmatrix}1&1&\\cdots&1\\\\a_1&a_2&\\cdots&a_n\\\\a_1^2&a_2^2&\\cdots&a_n^2\\\\\\vdots&\\vdots&&\\vdots\\\\a_1^{n-1}&a_2^{n-1}&\\cdots&a_n^{n-1}\\end{pmatrix}$，$\\boldsymbol{x}=\\begin{pmatrix}x_1\\\\x_2\\\\\\vdots\\\\x_n\\end{pmatrix}$，$\\boldsymbol{b}=\\begin{pmatrix}1\\\\1\\\\\\vdots\\\\1\\end{pmatrix}$，其中 $a_i$ 各不相同，且 $A^{\\mathrm{T}}\\boldsymbol{x}=\\boldsymbol{b}$，则 $\\boldsymbol{x}=$ ______。",
+      "options": {},
+      "answer": "$x_i=\\displaystyle\\prod_{j\\ne i}\\frac{1-a_j}{a_i-a_j}=\\prod_{j\\ne i}\\frac{a_j-1}{a_j-a_i}\\quad(i=1,2,\\ldots,n)$。",
+      "keyPoint": "$A^{\\mathrm{T}}\\boldsymbol{x}=\\boldsymbol{b}$ 的第 $k$ 行是 $\\sum x_i a_i^k=1$（$k=0,1,\\ldots,n-1$）；构造拉格朗日插值基函数 $\\ell_i(t)=\\prod_{j\\ne i}\\frac{t-a_j}{a_i-a_j}$，取 $x_i=\\ell_i(1)$。",
+      "steps": [
+        {
+          "title": "把方程组写成分量形式",
+          "html": "$A^{\\mathrm{T}}$ 的第 $k+1$ 行为 $(a_1^k,a_2^k,\\ldots,a_n^k)$（$k=0,1,\\ldots,n-1$），所以 $A^{\\mathrm{T}}\\boldsymbol{x}=\\boldsymbol{b}$ 等价于<br>$\\displaystyle\\sum_{i=1}^n x_i a_i^k=1,\\qquad k=0,1,\\ldots,n-1$。"
+        },
+        {
+          "title": "用拉格朗日插值构造解",
+          "html": "对节点 $a_1,\\ldots,a_n$ 定义拉格朗日基函数<br>$\\ell_i(t)=\\displaystyle\\prod_{j\\ne i}\\frac{t-a_j}{a_i-a_j}$，$i=1,\\ldots,n$。<br>它们满足 $\\ell_i(a_j)=\\delta_{ij}$，且任何次数 $\\le n-1$ 的多项式 $f(t)$ 都可写成 $f(t)=\\sum_{i=1}^n f(a_i)\\ell_i(t)$。"
+        },
+        {
+          "title": "取 $f(t)=t^k$",
+          "html": "对 $k=0,1,\\ldots,n-1$，$f(t)=t^k$ 的次数不超过 $n-1$，代入 $t=1$：<br>$1=1^k=\\displaystyle\\sum_{i=1}^n a_i^k\\ell_i(1)$。<br>所以取 $x_i=\\ell_i(1)=\\displaystyle\\prod_{j\\ne i}\\frac{1-a_j}{a_i-a_j}$ 即满足全部方程。"
+        },
+        {
+          "title": "说明解唯一",
+          "html": "$A$ 是范德蒙德矩阵，$|A|=\\prod_{j>i}(a_j-a_i)\\ne0$（$a_i$ 互不相同），所以 $A^{\\mathrm{T}}$ 可逆，方程组有唯一解。因此上述 $\\boldsymbol{x}$ 就是所求。<br>也可写成 $x_i=\\prod_{j\\ne i}\\frac{a_j-1}{a_j-a_i}$（分子分母同时变号，结果相同）。"
+        }
+      ],
+      "pitfalls": [
+        "把 $A^{\\mathrm{T}}\\boldsymbol{x}=\\boldsymbol{b}$ 写成 $\\sum x_i a_i^k=a_k$ 之类的错误右端；$\\boldsymbol{b}$ 的分量全是 1，所以每个 $k$ 次幂的和都等于 1。",
+        "忘记验证唯一性；需要指出 $a_i$ 互异使范德蒙德行非零。"
+      ]
+    },
+    {
+      "no": "6",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 3,
+      "chapter": "ch3",
+      "sectionRef": "eq-3",
+      "difficulty": 2,
+      "tags": [
+        "解的结构",
+        "基础解系",
+        "非齐次方程组",
+        "列向量"
+      ],
+      "stem": "设 $\\boldsymbol{v}_1,\\boldsymbol{v}_2,\\ldots,\\boldsymbol{v}_t$ 是 $A\\boldsymbol{X}=\\boldsymbol{0}$ 的基础解系，$\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\ldots,\\boldsymbol{\\alpha}_n$ 为 $A$ 的 $n$ 个列向量，若 $\\boldsymbol{\\beta}=\\boldsymbol{\\alpha}_1+\\boldsymbol{\\alpha}_2+\\cdots+\\boldsymbol{\\alpha}_n$，则方程组 $A\\boldsymbol{X}=\\boldsymbol{\\beta}$ 的通解为 ______。",
+      "options": {},
+      "answer": "$\\boldsymbol{X}=(1,1,\\ldots,1)^{\\mathrm{T}}+k_1\\boldsymbol{v}_1+k_2\\boldsymbol{v}_2+\\cdots+k_t\\boldsymbol{v}_t$，$k_1,\\ldots,k_t\\in\\mathbb{R}$。",
+      "keyPoint": "$\\boldsymbol{\\beta}$ 等于 $A$ 的全部列向量之和 $\\iff\\boldsymbol{\\beta}=A(1,1,\\ldots,1)^{\\mathrm{T}}$，所以 $(1,\\ldots,1)^{\\mathrm{T}}$ 是一个特解；再加上齐次通解。",
+      "steps": [
+        {
+          "title": "找特解",
+          "html": "$A$ 的列向量为 $\\boldsymbol{\\alpha}_1,\\ldots,\\boldsymbol{\\alpha}_n$，所以<br>$A(1,1,\\ldots,1)^{\\mathrm{T}}=1\\cdot\\boldsymbol{\\alpha}_1+1\\cdot\\boldsymbol{\\alpha}_2+\\cdots+1\\cdot\\boldsymbol{\\alpha}_n=\\boldsymbol{\\beta}$。<br>因此 $\\boldsymbol{\\eta}^*=(1,1,\\ldots,1)^{\\mathrm{T}}$ 是 $A\\boldsymbol{X}=\\boldsymbol{\\beta}$ 的一个特解。"
+        },
+        {
+          "title": "加上齐次通解",
+          "html": "对应齐次方程组 $A\\boldsymbol{X}=\\boldsymbol{0}$ 的通解为 $k_1\\boldsymbol{v}_1+\\cdots+k_t\\boldsymbol{v}_t$，$k_i\\in\\mathbb{R}$。<br>由非齐次方程组解的结构，通解为 $\\boldsymbol{X}=\\boldsymbol{\\eta}^*+k_1\\boldsymbol{v}_1+\\cdots+k_t\\boldsymbol{v}_t$，即<br>$\\boldsymbol{X}=(1,1,\\ldots,1)^{\\mathrm{T}}+k_1\\boldsymbol{v}_1+\\cdots+k_t\\boldsymbol{v}_t$，$k_1,\\ldots,k_t\\in\\mathbb{R}$。"
+        }
+      ],
+      "pitfalls": [
+        "把特解写成 $(\\alpha_1,\\ldots,\\alpha_n)$ 或误以为特解是 $\\boldsymbol{\\beta}$；特解是系数向量 $(1,\\ldots,1)^{\\mathrm{T}}$。"
+      ]
+    },
+    {
+      "no": "7",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 3,
+      "chapter": "ch6",
+      "sectionRef": "quad-4",
+      "difficulty": 2,
+      "tags": [
+        "负定二次型",
+        "顺序主子式",
+        "正定性"
+      ],
+      "stem": "二次型 $f=-5x^2-6y^2-4z^2+4xy+4xz$ 是 ______ 定的。（填“正”或“负”）",
+      "options": {},
+      "answer": "负。",
+      "keyPoint": "写出矩阵 $A$，检查 $-A$ 的顺序主子式全正（或 $A$ 的顺序主子式奇数阶负、偶数阶正）。",
+      "steps": [
+        {
+          "title": "写出二次型矩阵",
+          "html": "平方项系数放对角，交叉项 $4xy$ 对半分得 $a_{12}=a_{21}=2$，$4xz$ 对半分得 $a_{13}=a_{31}=2$，$yz$ 项为 0：<br>$A=\\begin{pmatrix}-5&2&2\\\\2&-6&0\\\\2&0&-4\\end{pmatrix}$。"
+        },
+        {
+          "title": "判断 $-A$ 的正定性",
+          "html": "$-A=\\begin{pmatrix}5&-2&-2\\\\-2&6&0\\\\-2&0&4\\end{pmatrix}$。顺序主子式：<br>$\\Delta_1=5>0$；<br>$\\Delta_2=\\begin{vmatrix}5&-2\\\\-2&6\\end{vmatrix}=30-4=26>0$；<br>$\\Delta_3=5\\cdot(6\\cdot4-0)-(-2)\\cdot((-2)\\cdot4-0)+(-2)\\cdot(0-6\\cdot(-2))=120-16-24=80>0$。"
+        },
+        {
+          "title": "得出结论",
+          "html": "$-A$ 的各阶顺序主子式全大于 0，所以 $-A$ 正定，$A$ 负定，二次型是负定的。"
+        }
+      ],
+      "pitfalls": [
+        "把“负定”与“半负定”混淆；本题所有顺序主子式严格符号交替（$-5<0,26>0,-80<0$），是严格负定。"
+      ]
+    },
+    {
+      "no": "8",
+      "section": "一、填空题",
+      "type": "填空",
+      "score": 3,
+      "chapter": "ch4",
+      "sectionRef": "vec-4",
+      "difficulty": 3,
+      "tags": [
+        "基",
+        "坐标",
+        "过渡矩阵"
+      ],
+      "stem": "在 $\\mathbb{R}^3$ 中，$\\boldsymbol{v}=\\begin{pmatrix}5\\\\0\\\\7\\end{pmatrix}$ 在基 $\\boldsymbol{\\alpha}_1=\\begin{pmatrix}1\\\\-1\\\\0\\end{pmatrix}$，$\\boldsymbol{\\alpha}_2=\\begin{pmatrix}2\\\\1\\\\3\\end{pmatrix}$，$\\boldsymbol{\\alpha}_3=\\begin{pmatrix}3\\\\1\\\\2\\end{pmatrix}$ 下的坐标为 ______；若 $\\mathbb{R}^3$ 的另外一组基为 $\\boldsymbol{\\beta}_1=\\begin{pmatrix}1\\\\2\\\\1\\end{pmatrix}$，$\\boldsymbol{\\beta}_2=\\begin{pmatrix}2\\\\3\\\\4\\end{pmatrix}$，$\\boldsymbol{\\beta}_3=\\begin{pmatrix}3\\\\4\\\\3\\end{pmatrix}$，则由 $\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3$ 到 $\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3$ 的过渡矩阵为 ______。",
+      "options": {},
+      "answer": "坐标为 $(2,3,-1)^{\\mathrm{T}}$；过渡矩阵（按 $(\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3)=(\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3)P$ 定义）为 $P=\\begin{pmatrix}-\\frac43&-\\frac32&-\\frac73\\\\-\\frac13&1&-\\frac13\\\\1&\\frac12&2\\end{pmatrix}$。",
+      "keyPoint": "求坐标解 $A\\boldsymbol{x}=\\boldsymbol{v}$；过渡矩阵 $P=A^{-1}B$，其中 $A=(\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3)$，$B=(\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3)$。",
+      "steps": [
+        {
+          "title": "写出两组基的矩阵",
+          "html": "$A=(\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3)=\\begin{pmatrix}1&2&3\\\\-1&1&1\\\\0&3&2\\end{pmatrix}$，$B=(\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3)=\\begin{pmatrix}1&2&3\\\\2&3&4\\\\1&4&3\\end{pmatrix}$。<br>$|A|=-6\\ne0$，$|B|=4\\ne0$，两组都是基。"
+        },
+        {
+          "title": "求 $\\boldsymbol{v}$ 在基 $A$ 下的坐标",
+          "html": "设 $\\boldsymbol{v}=A\\boldsymbol{x}$，解 $A\\boldsymbol{x}=\\boldsymbol{v}$：<br>$\\begin{cases}x_1+2x_2+3x_3=5,\\\\ -x_1+x_2+x_3=0,\\\\ 3x_2+2x_3=7.\\end{cases}$<br>由第 2 式 $x_1=x_2+x_3$；代入第 1 式 $3x_2+4x_3=5$；与第 3 式 $3x_2+2x_3=7$ 相减得 $2x_3=-2\\Rightarrow x_3=-1$；则 $3x_2-2=7\\Rightarrow x_2=3$；$x_1=3-1=2$。<br>坐标 $(2,3,-1)^{\\mathrm{T}}$。验证：$2(1,-1,0)+3(2,1,3)-(3,1,2)=(5,0,7)$ ✓。"
+        },
+        {
+          "title": "求 $A^{-1}$ 与过渡矩阵",
+          "html": "计算得 $A^{-1}=\\begin{pmatrix}\\frac16&-\\frac56&\\frac16\\\\-\\frac13&-\\frac13&\\frac23\\\\\\frac12&\\frac12&-\\frac12\\end{pmatrix}$。<br>由 $B=AP$ 得 $P=A^{-1}B$。逐列计算：<br>$A^{-1}\\boldsymbol{\\beta}_1=\\left(-\\dfrac43,-\\dfrac13,1\\right)^{\\mathrm{T}}$，$A^{-1}\\boldsymbol{\\beta}_2=\\left(-\\dfrac32,1,\\dfrac12\\right)^{\\mathrm{T}}$，$A^{-1}\\boldsymbol{\\beta}_3=\\left(-\\dfrac73,-\\dfrac13,2\\right)^{\\mathrm{T}}$。<br>所以 $P=\\begin{pmatrix}-\\frac43&-\\frac32&-\\frac73\\\\-\\frac13&1&-\\frac13\\\\1&\\frac12&2\\end{pmatrix}$。验算：$AP$ 的第 1 列为 $-\\frac43(1,-1,0)-\\frac13(2,1,3)+(1)(3,1,2)=(1,2,1)=\\boldsymbol{\\beta}_1$ ✓；其余两列同理。"
+        }
+      ],
+      "pitfalls": [
+        "过渡矩阵方向弄反：题目是“由 $\\boldsymbol{\\alpha}$ 到 $\\boldsymbol{\\beta}$”，应满足 $(\\boldsymbol{\\beta})=( \\boldsymbol{\\alpha})P$，即 $P=A^{-1}B$。",
+        "求坐标时把 $A$ 按行拼而不是按列拼；基向量必须按列拼成矩阵。"
+      ]
+    },
+    {
+      "no": "二",
+      "section": "二、计算题",
+      "type": "解答",
+      "score": 10,
+      "chapter": "ch1",
+      "sectionRef": "det-4",
+      "difficulty": 3,
+      "tags": [
+        "范德蒙德行列式",
+        "导数零点",
+        "罗尔定理"
+      ],
+      "stem": "设 $f(x)=\\begin{vmatrix}1&1&1&1\\\\1&2&3&x\\\\1&4&9&x^2\\\\1&8&27&x^3\\end{vmatrix}$，求导函数 $f'(x)$ 的零点个数。",
+      "options": {},
+      "answer": "$2$ 个。",
+      "keyPoint": "$f(x)$ 是节点为 $1,2,3,x$ 的范德蒙德行列式，等于 $2(x-1)(x-2)(x-3)$；$f(x)$ 有三个不同实根，$f'(x)$ 是二次多项式，由罗尔定理恰有两个实零点。",
+      "steps": [
+        {
+          "title": "识别范德蒙德行列式",
+          "html": "观察行列式：第 1 行全是 1（零次幂），第 2 行是 $1,2,3,x$（一次幂），第 3 行是 $1,4,9,x^2$（二次幂），第 4 行是 $1,8,27,x^3$（三次幂）。这是节点为 $x_1=1,x_2=2,x_3=3,x_4=x$ 的范德蒙德行列式。"
+        },
+        {
+          "title": "写出 $f(x)$ 的因式分解",
+          "html": "$f(x)=\\prod_{1\\le j<i\\le4}(x_i-x_j)$<br>$=(2-1)(3-1)(x-1)(3-2)(x-2)(x-3)$<br>$=2(x-1)(x-2)(x-3)$。"
+        },
+        {
+          "title": "用罗尔定理判断 $f'(x)$ 零点个数",
+          "html": "$f(x)$ 是三次多项式，有三个互不相同的实根 $1,2,3$。由罗尔定理，在 $(1,2)$ 与 $(2,3)$ 内各至少有一个 $f'(x)$ 的零点。<br>又 $f'(x)$ 是二次多项式，最多有 2 个实零点（重根按个数计也不超过 2），所以 $f'(x)$ 恰有 2 个零点。<br>（直接求导验证：$f'(x)=2(3x^2-12x+11)$，判别式 $144-132=12>0$，有两个不同实根。）"
+        }
+      ],
+      "pitfalls": [
+        "把 $f(x)$ 展开后硬求导，容易算错；用范德蒙德行列式直接因式分解最稳。",
+        "把“零点个数”与“极值点个数”混淆；三次函数的导数是二次函数，有两个不同实零点。"
+      ]
+    },
+    {
+      "no": "三",
+      "section": "三、解答题",
+      "type": "解答",
+      "score": 6,
+      "chapter": "ch2",
+      "sectionRef": "mat-2",
+      "difficulty": 2,
+      "tags": [
+        "逆矩阵",
+        "矩阵恒等变形",
+        "提取公因子"
+      ],
+      "stem": "设矩阵 $A,B$ 和 $A+B$ 都可逆，求 $(A^{-1}+B^{-1})^{-1}$。",
+      "options": {},
+      "answer": "$B(A+B)^{-1}A$（也等于 $A(A+B)^{-1}B$）。",
+      "keyPoint": "提取公因子：$A^{-1}+B^{-1}=A^{-1}(A+B)B^{-1}$，再取逆并利用 $(XYZ)^{-1}=Z^{-1}Y^{-1}X^{-1}$。",
+      "steps": [
+        {
+          "title": "因式分解 $A^{-1}+B^{-1}$",
+          "html": "$A^{-1}(A+B)B^{-1}=A^{-1}AB^{-1}+A^{-1}BB^{-1}=B^{-1}+A^{-1}$。<br>所以 $A^{-1}+B^{-1}=A^{-1}(A+B)B^{-1}$。"
+        },
+        {
+          "title": "取逆",
+          "html": "因为 $A,B,A+B$ 都可逆，所以 $A^{-1},B^{-1},(A+B)^{-1}$ 都存在且可逆。<br>$(A^{-1}+B^{-1})^{-1}=[A^{-1}(A+B)B^{-1}]^{-1}=(B^{-1})^{-1}(A+B)^{-1}(A^{-1})^{-1}=B(A+B)^{-1}A$。"
+        },
+        {
+          "title": "另一形式",
+          "html": "同理 $A^{-1}+B^{-1}=B^{-1}(A+B)A^{-1}$，取逆得 $A(A+B)^{-1}B$，两者相等。"
+        }
+      ],
+      "pitfalls": [
+        "把 $(XYZ)^{-1}$ 写成 $X^{-1}Y^{-1}Z^{-1}$ 而不反序；顺序应为 $Z^{-1}Y^{-1}X^{-1}$。"
+      ]
+    },
+    {
+      "no": "四",
+      "section": "四、解答题",
+      "type": "解答",
+      "score": 12,
+      "chapter": "ch4",
+      "sectionRef": "vec-2",
+      "difficulty": 3,
+      "tags": [
+        "线性表示",
+        "向量组",
+        "秩",
+        "参数",
+        "分类讨论"
+      ],
+      "stem": "确定 $a$，使 $\\boldsymbol{\\alpha}_1=\\begin{pmatrix}1\\\\1\\\\a\\end{pmatrix}$，$\\boldsymbol{\\alpha}_2=\\begin{pmatrix}1\\\\a\\\\1\\end{pmatrix}$，$\\boldsymbol{\\alpha}_3=\\begin{pmatrix}a\\\\1\\\\1\\end{pmatrix}$ 可由 $\\boldsymbol{\\beta}_1=\\begin{pmatrix}1\\\\1\\\\a\\end{pmatrix}$，$\\boldsymbol{\\beta}_2=\\begin{pmatrix}-2\\\\a\\\\4\\end{pmatrix}$，$\\boldsymbol{\\beta}_3=\\begin{pmatrix}-2\\\\a\\\\a\\end{pmatrix}$ 线性表示，但向量组 $\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3$ 不能由 $\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3$ 线性表示。",
+      "options": {},
+      "answer": "$a=1$。",
+      "keyPoint": "设 $A=(\\boldsymbol{\\alpha}_1,\\boldsymbol{\\alpha}_2,\\boldsymbol{\\alpha}_3)$，$B=(\\boldsymbol{\\beta}_1,\\boldsymbol{\\beta}_2,\\boldsymbol{\\beta}_3)$。条件等价于 $\\operatorname{Col}(A)\\subsetneqq\\operatorname{Col}(B)$，从而 $R(A)<R(B)$；用行列式找分界点并逐一验证。",
+      "steps": [
+        {
+          "title": "把条件翻译成秩与列空间",
+          "html": "“$\\boldsymbol{\\alpha}$ 组可由 $\\boldsymbol{\\beta}$ 组线性表示”$\\iff\\operatorname{Col}(A)\\subseteq\\operatorname{Col}(B)$；“$\\boldsymbol{\\beta}$ 组不能由 $\\boldsymbol{\\alpha}$ 组表示”$\\iff\\operatorname{Col}(B)\\not\\subseteq\\operatorname{Col}(A)$。<br>两者合起来就是 $\\operatorname{Col}(A)\\subsetneqq\\operatorname{Col}(B)$，所以必须有 $R(A)<R(B)$。"
+        },
+        {
+          "title": "计算两个行列式，找分界点",
+          "html": "$|A|=\\begin{vmatrix}1&1&a\\\\1&a&1\\\\a&1&1\\end{vmatrix}=-(a-1)^2(a+2)$，所以 $|A|=0\\iff a=1$ 或 $a=-2$。<br>$|B|=\\begin{vmatrix}1&-2&-2\\\\1&a&a\\\\a&4&a\\end{vmatrix}=(a-4)(a+2)$，所以 $|B|=0\\iff a=4$ 或 $a=-2$。<br>分界点为 $a=-2,1,4$；在其外 $R(A)=R(B)=3$，两空间都是 $\\mathbb{R}^3$，不能是“真包含”，排除。"
+        },
+        {
+          "title": "逐一讨论分界点",
+          "html": "· $a=4$：$R(B)=2<R(A)=3$，列空间方向反了，排除。<br>· $a=-2$：$R(A)=R(B)=2$。此时 $\\boldsymbol{\\beta}_1=(1,1,-2)^{\\mathrm{T}}$，$\\boldsymbol{\\beta}_2=(-2,-2,4)^{\\mathrm{T}}=-2\\boldsymbol{\\beta}_1$，$\\boldsymbol{\\beta}_3=(-2,-2,-2)^{\\mathrm{T}}$，<br>所以 $\\operatorname{Col}(B)=\\operatorname{span}\\{(1,1,-2)^{\\mathrm{T}},(1,1,1)^{\\mathrm{T}}\\}$。<br>而 $\\boldsymbol{\\alpha}_2=(1,-2,1)^{\\mathrm{T}}$，若它在 $\\operatorname{Col}(B)$ 中，应存在 $c_1,c_2$ 使 $c_1(1,1,-2)+c_2(1,1,1)=(1,-2,1)$；前两个分量给出 $c_1+c_2=1$ 且 $c_1+c_2=-2$，矛盾。所以 $\\operatorname{Col}(A)\\not\\subseteq\\operatorname{Col}(B)$，排除。<br>· $a=1$：$\\boldsymbol{\\alpha}_1=\\boldsymbol{\\alpha}_2=\\boldsymbol{\\alpha}_3=(1,1,1)^{\\mathrm{T}}$，$R(A)=1$；<br>$B=\\begin{pmatrix}1&-2&-2\\\\1&1&1\\\\1&4&1\\end{pmatrix}$，$|B|=(1-4)(1+2)=-9\\ne0$，$R(B)=3$，$\\operatorname{Col}(B)=\\mathbb{R}^3$。<br>所以 $\\operatorname{Col}(A)\\subseteq\\operatorname{Col}(B)$，且 $\\operatorname{Col}(B)=\\mathbb{R}^3\\not\\subseteq\\operatorname{Col}(A)$（$\\operatorname{Col}(A)$ 只是一条直线），满足条件。"
+        },
+        {
+          "title": "结论",
+          "html": "唯一满足条件的值为 $a=1$。"
+        }
+      ],
+      "pitfalls": [
+        "只由 $R(A)<R(B)$ 就选定参数，忘记验证列空间确实有包含关系；$a=-2$ 时虽然秩相等，但列空间互不包含。",
+        "把 $a=1$ 时 $\\boldsymbol{\\alpha}$ 组所有向量都相同、秩为 1 的情况漏掉。"
+      ]
+    },
+    {
+      "no": "五",
+      "section": "五、解答题",
+      "type": "解答",
+      "score": 12,
+      "chapter": "ch2",
+      "sectionRef": "mat-2",
+      "difficulty": 3,
+      "tags": [
+        "分块矩阵",
+        "伴随矩阵",
+        "可逆性",
+        "行列式"
+      ],
+      "stem": "设 $A$ 为 $n$ 阶非奇异矩阵，$\\boldsymbol{\\alpha}$ 为 $n$ 维列向量，$b$ 为常数，记分块矩阵 $P=\\begin{pmatrix}E&O\\\\-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^*&|A|\\end{pmatrix}$，$Q=\\begin{pmatrix}A&\\boldsymbol{\\alpha}\\\\\\boldsymbol{\\alpha}^{\\mathrm{T}}&b\\end{pmatrix}$，其中 $A^*$ 是矩阵 $A$ 的伴随矩阵，$E$ 为 $n$ 阶单位矩阵。<br>(1) 计算并化简 $PQ$；<br>(2) 证明 $Q$ 可逆的充分必要条件是 $\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha}\\ne b$。",
+      "options": {},
+      "answer": "(1) $PQ=\\begin{pmatrix}A&\\boldsymbol{\\alpha}\\\\O&|A|(b-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha})\\end{pmatrix}$；(2) 证明见解析。",
+      "keyPoint": "分块乘法按“块元素”展开；用 $A^*A=|A|E$ 与 $A^*=|A|A^{-1}$ 化简；$P$ 可逆且 $|PQ|=|A|^2(b-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha})$。",
+      "steps": [
+        {
+          "title": "分块计算 $PQ$",
+          "html": "$PQ=\\begin{pmatrix}E&O\\\\-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^*&|A|\\end{pmatrix}\\begin{pmatrix}A&\\boldsymbol{\\alpha}\\\\\\boldsymbol{\\alpha}^{\\mathrm{T}}&b\\end{pmatrix}$。<br>左上：$EA+O\\boldsymbol{\\alpha}^{\\mathrm{T}}=A$；<br>右上：$E\\boldsymbol{\\alpha}+O b=\\boldsymbol{\\alpha}$；<br>左下：$-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^*A+|A|\\boldsymbol{\\alpha}^{\\mathrm{T}}$；<br>右下：$-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^*\\boldsymbol{\\alpha}+|A|b$。"
+        },
+        {
+          "title": "化简左下与右下",
+          "html": "由 $A^*A=|A|E$，左下 $=-\\boldsymbol{\\alpha}^{\\mathrm{T}}(|A|E)+|A|\\boldsymbol{\\alpha}^{\\mathrm{T}}=\\boldsymbol{0}$（$1\\times n$ 零行）。<br>因为 $A$ 可逆，$A^*=|A|A^{-1}$，右下 $=-|A|\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha}+|A|b=|A|(b-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha})$。<br>所以 $PQ=\\begin{pmatrix}A&\\boldsymbol{\\alpha}\\\\\\boldsymbol{0}&|A|(b-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha})\\end{pmatrix}$。"
+        },
+        {
+          "title": "计算 $P$ 与 $PQ$ 的行列式",
+          "html": "$P$ 是分块下三角矩阵，$|P|=|E|\\cdot|A|=|A|\\ne0$（$A$ 非奇异），所以 $P$ 可逆。<br>$PQ$ 是分块上三角矩阵，$|PQ|=|A|\\cdot|A|(b-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha})=|A|^2(b-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha})$。"
+        },
+        {
+          "title": "证明充要条件",
+          "html": "$Q$ 可逆 $\\iff|Q|\\ne0$。<br>由 $|P||Q|=|PQ|$ 及 $|P|=|A|\\ne0$，得 $Q$ 可逆 $\\iff|PQ|\\ne0$。<br>又 $|A|^2\\ne0$，所以 $|PQ|\\ne0\\iff b-\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha}\\ne0\\iff\\boldsymbol{\\alpha}^{\\mathrm{T}}A^{-1}\\boldsymbol{\\alpha}\\ne b$。<br>证毕。"
+        }
+      ],
+      "pitfalls": [
+        "分块矩阵乘法时把 $\\boldsymbol{\\alpha}$ 的维度弄错；$\\boldsymbol{\\alpha}^{\\mathrm{T}}A^*$ 是 $1\\times n$ 行，$|A|$ 是 $1\\times1$ 块。",
+        "忘记 $|A|\\ne0$ 是 $P$ 可逆、$A^*=|A|A^{-1}$ 的前提。"
+      ]
+    },
+    {
+      "no": "六",
+      "section": "六、解答题",
+      "type": "解答",
+      "score": 12,
+      "chapter": "ch3",
+      "sectionRef": "eq-4",
+      "difficulty": 3,
+      "tags": [
+        "矩阵方程",
+        "带参数讨论",
+        "秩",
+        "无解",
+        "唯一解"
+      ],
+      "stem": "设矩阵 $A=\\begin{pmatrix}1&-1&-1\\\\2&a&1\\\\1&1&a\\end{pmatrix}$，$B=\\begin{pmatrix}2&2\\\\1&a\\\\-a-1&-2\\end{pmatrix}$，当 $a$ 为何值时，方程 $AX=B$ 无解、有唯一解、有无穷多解？在有无穷多解时，求解方程。",
+      "options": {},
+      "answer": "当 $a\\ne1$ 且 $a\\ne-4$ 时，$AX=B$ 有唯一解 $X=A^{-1}B$；当 $a=1$ 或 $a=-4$ 时，$AX=B$ 无解；对任意 $a$，$AX=B$ 都不会有无穷多解。",
+      "keyPoint": "$A$ 是方阵，先算 $|A|=(a-1)(a+4)$：非零则 $A$ 可逆，$AX=B$ 对任意 $B$ 有唯一解 $X=A^{-1}B$；$a=1,-4$ 时把 $A,B$ 拼成 $(A\\mid B)$，比较 $R(A)$ 与 $R(A\\mid B)$。",
+      "steps": [
+        {
+          "title": "算 $|A|$，得唯一解的条件",
+          "html": "$|A|=\\begin{vmatrix}1&-1&-1\\\\2&a&1\\\\1&1&a\\end{vmatrix}$。$r_2-2r_1,\\ r_3-r_1$：$\\begin{vmatrix}1&-1&-1\\\\0&a+2&3\\\\0&2&a+1\\end{vmatrix}=(a+2)(a+1)-6=a^2+3a-4=(a-1)(a+4)$。<br>当 $a\\ne1$ 且 $a\\ne-4$ 时，$|A|\\ne0$，$A$ 可逆。对任意 $3\\times2$ 矩阵 $B$，$X=A^{-1}B$ 是唯一解（因为 $AX=B\\iff X=A^{-1}B$）。"
+        },
+        {
+          "title": "讨论 $a=1$",
+          "html": "把 $a=1$ 代入并拼成 $(A\\mid B)$：<br>$\\left(\\begin{array}{ccc|cc}1&-1&-1&2&2\\\\2&1&1&1&1\\\\1&1&1&-2&-2\\end{array}\\right)$。<br>作行变换：$r_2-2r_1,\\ r_3-r_1$ 得 $(0,3,3\\mid -3,-3)$ 与 $(0,2,2\\mid -4,-4)$；化简后得到行 $(0,0,0\\mid 1,1)$（即 $0=1$ 与 $0=1$）。<br>所以 $R(A)=2<R(A\\mid B)=3$，方程 $AX=B$ 无解。"
+        },
+        {
+          "title": "讨论 $a=-4$",
+          "html": "把 $a=-4$ 代入：$A=\\begin{pmatrix}1&-1&-1\\\\2&-4&1\\\\1&1&-4\\end{pmatrix}$，$B=\\begin{pmatrix}2&2\\\\1&-4\\\\3&-2\\end{pmatrix}$。<br>对 $(A\\mid B)$ 作初等行变换，化为<br>$\\left(\\begin{array}{ccc|cc}1&0&-\\frac52&0&-15\\\\0&1&-\\frac32&0&-5\\\\0&0&0&1&6\\end{array}\\right)$。<br>最后一行对应 $0=1$（以及 $0=6$），矛盾；$R(A)=2<R(A\\mid B)=3$，所以 $AX=B$ 无解。"
+        },
+        {
+          "title": "结论",
+          "html": "当 $a\\ne1,-4$ 时，有唯一解 $X=A^{-1}B$；当 $a=1$ 或 $a=-4$ 时，无解；不存在使 $AX=B$ 有无穷多解的 $a$。"
+        }
+      ],
+      "pitfalls": [
+        "以为 $|A|=0$ 就一定是无穷多解；矩阵方程 $AX=B$ 还必须看 $B$ 的列是否在 $A$ 的列空间中，本题两个特殊值都无解。",
+        "只检验 $B$ 的一列就下结论；$AX=B$ 要求 $B$ 的所有列同时可解，秩条件为 $R(A)=R(A\\mid B)$。"
+      ]
+    },
+    {
+      "no": "七",
+      "section": "七、解答题",
+      "type": "解答",
+      "score": 12,
+      "chapter": "ch5",
+      "sectionRef": "eig-2",
+      "difficulty": 3,
+      "tags": [
+        "相似矩阵",
+        "特征值",
+        "特征向量",
+        "矩阵方程 AP=PB"
+      ],
+      "stem": "已知矩阵 $A=\\begin{pmatrix}-2&-2&1\\\\2&x&-2\\\\0&0&-2\\end{pmatrix}$ 与 $B=\\begin{pmatrix}2&1&0\\\\0&-1&0\\\\0&0&y\\end{pmatrix}$ 相似。<br>(1) 求 $x,y$；<br>(2) 求可逆矩阵 $P$，使得 $P^{-1}AP=B$。",
+      "options": {},
+      "answer": "(1) $x=3,\\ y=-2$；(2) $P=\\begin{pmatrix}-1&1&1\\\\2&0&-2\\\\0&0&-4\\end{pmatrix}$（答案不唯一）。",
+      "keyPoint": "相似矩阵特征值相同；$A$ 是分块上三角，特征值为 $-2$ 与左上 $2\\times2$ 块的特征值；求 $P$ 时把 $AP=PB$ 按列拆成特征向量与线性方程组。",
+      "steps": [
+        {
+          "title": "比较特征值求 $x,y$",
+          "html": "$A$ 是分块上三角矩阵，$B$ 也是上三角矩阵，特征值分别是主对角线元素。<br>$A$ 有一个特征值 $-2$（来自右下角），所以 $B$ 的特征值 $2,-1,y$ 中必有 $-2$，得 $y=-2$。<br>$A$ 的另外两个特征值等于 $M=\\begin{pmatrix}-2&-2\\\\2&x\\end{pmatrix}$ 的特征值，应为 $2,-1$。<br>由迹：$x-2=2+(-1)=1\\Rightarrow x=3$。检验行列式：$|M|=-2x+4=-2=2\\times(-1)$ ✓。所以 $x=3,y=-2$。"
+        },
+        {
+          "title": "把 $AP=PB$ 按列拆开",
+          "html": "设 $P=(\\boldsymbol{p}_1,\\boldsymbol{p}_2,\\boldsymbol{p}_3)$。由 $AP=PB$ 且 $B=\\begin{pmatrix}2&1&0\\\\0&-1&0\\\\0&0&-2\\end{pmatrix}$：<br>$B$ 的第 1 列为 $(2,0,0)^{\\mathrm{T}}$，第 2 列为 $(1,-1,0)^{\\mathrm{T}}$，第 3 列为 $(0,0,-2)^{\\mathrm{T}}$。<br>所以 $A\\boldsymbol{p}_1=2\\boldsymbol{p}_1$，$A\\boldsymbol{p}_2=\\boldsymbol{p}_1-\\boldsymbol{p}_2$（即 $(A+E)\\boldsymbol{p}_2=\\boldsymbol{p}_1$），$A\\boldsymbol{p}_3=-2\\boldsymbol{p}_3$。"
+        },
+        {
+          "title": "求特征向量 $\\boldsymbol{p}_1,\\boldsymbol{p}_3$",
+          "html": "$\\lambda=2$：$A-2E=\\begin{pmatrix}-4&-2&1\\\\2&1&-2\\\\0&0&-4\\end{pmatrix}\\to x_3=0,\\ 2x_1+x_2=0$，取 $\\boldsymbol{p}_1=(-1,2,0)^{\\mathrm{T}}$。<br>$\\lambda=-2$：$A+2E=\\begin{pmatrix}0&-2&1\\\\2&5&-2\\\\0&0&0\\end{pmatrix}\\to z=2y,\\ 2x+5y-2z=0\\Rightarrow 2x=-y$，取 $y=-2,x=1,z=-4$，得 $\\boldsymbol{p}_3=(1,-2,-4)^{\\mathrm{T}}$。"
+        },
+        {
+          "title": "解出 $\\boldsymbol{p}_2$ 并拼成 $P$",
+          "html": "$(A+E)\\boldsymbol{p}_2=\\boldsymbol{p}_1=(-1,2,0)^{\\mathrm{T}}$，且 $A+E=\\begin{pmatrix}-1&-2&1\\\\2&4&-2\\\\0&0&-1\\end{pmatrix}$。<br>方程化为 $z=0$，$-x-2y=-1$（即 $x+2y=1$）。取 $y=0,x=1$，得 $\\boldsymbol{p}_2=(1,0,0)^{\\mathrm{T}}$。<br>所以 $P=(\\boldsymbol{p}_1,\\boldsymbol{p}_2,\\boldsymbol{p}_3)=\\begin{pmatrix}-1&1&1\\\\2&0&-2\\\\0&0&-4\\end{pmatrix}$，$|P|=8\\ne0$，可逆。验算 $AP=PB$：$A\\boldsymbol{p}_1=2\\boldsymbol{p}_1$，$A\\boldsymbol{p}_2=( -2,2,0)^{\\mathrm{T}}=\\boldsymbol{p}_1-\\boldsymbol{p}_2$，$A\\boldsymbol{p}_3=-2\\boldsymbol{p}_3$，均成立。因此 $P^{-1}AP=B$。"
+        }
+      ],
+      "pitfalls": [
+        "解 $AP=PB$ 时把 $B$ 的非对角元 $b_{12}=1$ 忽略；它导致 $(A+E)\\boldsymbol{p}_2=\\boldsymbol{p}_1$，而不是 $A\\boldsymbol{p}_2=-\\boldsymbol{p}_2$。",
+        "直接令 $P$ 的列全是 $A$ 的特征向量；因为 $B$ 不是对角阵，$P$ 的列不能只由特征向量组成，还要解一个线性方程。"
+      ]
+    },
+    {
+      "no": "八",
+      "section": "八、证明题",
+      "type": "解答",
+      "score": 8,
+      "chapter": "ch3",
+      "sectionRef": "eq-3",
+      "difficulty": 3,
+      "tags": [
+        "行列式",
+        "三线共点",
+        "必要条件",
+        "轮换行列式"
+      ],
+      "stem": "已知平面上三条不同直线的方程分别为 $l_1: ax+2by+3c=0$，$l_2: bx+2cy+3a=0$，$l_3: cx+2ay+3b=0$。试证：这三条直线交于一点的必要条件为 $a+b+c=0$。",
+      "options": {},
+      "answer": "证明见解析。",
+      "keyPoint": "三线共点 $(x_0,y_0)$ 说明关于 $(x_0,y_0,1)^{\\mathrm{T}}$ 的齐次线性方程组有非零解，系数行列式为 0；分解行列式并利用“三条不同直线”排除 $a=b=c$。",
+      "steps": [
+        {
+          "title": "把共点写成齐次方程组有非零解",
+          "html": "设三条直线交于一点 $(x_0,y_0)$，则 $(x_0,y_0)$ 同时满足三个方程，即<br>$\\begin{pmatrix}a&2b&3c\\\\b&2c&3a\\\\c&2a&3b\\end{pmatrix}\\begin{pmatrix}x_0\\\\y_0\\\\1\\end{pmatrix}=\\begin{pmatrix}0\\\\0\\\\0\\end{pmatrix}$。<br>因为 $(x_0,y_0,1)^{\\mathrm{T}}\\ne\\boldsymbol{0}$，系数矩阵 $M$ 有非零解，所以 $|M|=0$。"
+        },
+        {
+          "title": "计算系数行列式",
+          "html": "第 2 列提出 2、第 3 列提出 3：<br>$|M|=6\\begin{vmatrix}a&b&c\\\\b&c&a\\\\c&a&b\\end{vmatrix}$。<br>展开轮换行列式：<br>$\\begin{vmatrix}a&b&c\\\\b&c&a\\\\c&a&b\\end{vmatrix}=a(cb-a^2)-b(b^2-ac)+c(ba-c^2)=3abc-a^3-b^3-c^3$。<br>利用恒等式 $a^3+b^3+c^3-3abc=(a+b+c)(a^2+b^2+c^2-ab-bc-ca)$，得<br>$|M|=-6(a+b+c)(a^2+b^2+c^2-ab-bc-ca)$。"
+        },
+        {
+          "title": "排除第二个因子为 0",
+          "html": "$a^2+b^2+c^2-ab-bc-ca=\\dfrac12[(a-b)^2+(b-c)^2+(c-a)^2]\\ge0$，等号成立当且仅当 $a=b=c$。<br>若 $a=b=c$，则三条直线方程左边完全相同（若 $a=b=c\\ne0$，三线重合；若全为 0，则不是直线），与“三条不同直线”矛盾。<br>所以第二个因子严格大于 0。"
+        },
+        {
+          "title": "得出结论",
+          "html": "由 $|M|=0$ 且 $a^2+b^2+c^2-ab-bc-ca>0$，得 $a+b+c=0$。<br>因此三条不同直线交于一点的必要条件是 $a+b+c=0$。证毕。"
+        }
+      ],
+      "pitfalls": [
+        "忘记说明 $(x_0,y_0,1)^{\\mathrm{T}}$ 是非零向量，从而系数行列式必须为 0。",
+        "没有排除 $a=b=c$；若不排除，只能得到 $(a+b+c)(a^2+b^2+c^2-ab-bc-ca)=0$，不能直接推出 $a+b+c=0$。"
+      ]
+    }
+  ]
+}

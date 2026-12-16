@@ -1,0 +1,40 @@
+{
+  "paperId": "math2-2022",
+  "title": "2022 年数学二 · 线性代数真题（专项练习）",
+  "shortTitle": "2022 数学二",
+  "year": 2022,
+  "subject": "数学二",
+  "order": -2022,
+  "source": "轲说专项练习卷（原始 JSON 导入）",
+  "questions": [
+    {
+      "no": "8",
+      "index": 8,
+      "type": "选择题",
+      "chapter": "特征值与特征向量",
+      "knowledgePoint": "相似对角化与相似矩阵",
+      "sectionRef": "eig-2",
+      "difficulty": 2,
+      "stem": "设 $\\boldsymbol{A}$ 为 3 阶矩阵， $\\boldsymbol{\\Lambda}=\\left(\\begin{array}{ccc}1 & 0 & 0 \\\\ 0 & -1 & 0 \\\\ 0 & 0 & 0\\end{array}\\right)$, 则 $\\boldsymbol{A}$ 的特征值为 $1,-1,0$ 的充分必要条件是 $(\\quad)$",
+      "options": {
+        "A": "存在可逆矩阵 $\\boldsymbol{P}, \\boldsymbol{Q}$, 使得 $\\boldsymbol{A}=\\boldsymbol{P} \\boldsymbol{\\Lambda} \\boldsymbol{Q}$",
+        "B": "存在可逆矩阵 $\\boldsymbol{P}$, 使得 $\\boldsymbol{A}=\\boldsymbol{P} \\boldsymbol{\\Lambda} \\boldsymbol{P}^{-1}$",
+        "C": "存在正交矩阵 $Q$, 使得 $\\boldsymbol{A}=\\boldsymbol{Q} \\boldsymbol{\\Lambda} \\boldsymbol{Q}^{-1}$",
+        "D": "存在可逆矩阵 $\\boldsymbol{P}$, 使得 $\\boldsymbol{A}=\\boldsymbol{P} \\boldsymbol{\\Lambda} \\boldsymbol{P}^{\\mathrm{T}}$"
+      },
+      "answer": "B",
+      "analysis": "【分析】\n\n记 $\\boldsymbol{\\Lambda}=\\operatorname{diag}(1,-1,0)$。本题要找\"$\\boldsymbol{A}$ 的特征值为 $1,-1,0$\"的充要条件，核心是辨析四种矩阵关系各自\"保持\"什么不变量：\n\n- **等价**（$\\boldsymbol{A}=\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{Q}$，$\\boldsymbol{P},\\boldsymbol{Q}$ 可逆）只保持**秩**，不保持特征值；\n- **相似**（$\\boldsymbol{A}=\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{P}^{-1}$）保持**特征值（特征多项式）**，且与\"特征值为 $1,-1,0$\"互为充要；\n- **正交相似**（$\\boldsymbol{A}=\\boldsymbol{Q}\\boldsymbol{\\Lambda}\\boldsymbol{Q}^{-1}$，$\\boldsymbol{Q}$ 正交）保持特征值，但额外要求 $\\boldsymbol{A}$ 对称，条件过强（只充分不必要）；\n- **合同**（$\\boldsymbol{A}=\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{P}^{\\mathrm{T}}$）只对**对称矩阵**保持正负惯性指数，不保持特征值。\n\n由此判定相似关系才是充要的。\n\n【解答】\n\n设 $\\boldsymbol{\\Lambda}=\\operatorname{diag}(1,-1,0)$，它的特征值恰为 $1,-1,0$。\n\n**B 是充要条件。** $\\boldsymbol{A}$ 与 $\\boldsymbol{\\Lambda}$ 相似 $\\iff \\boldsymbol{A}=\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{P}^{-1}$（$\\boldsymbol{P}$ 可逆）。相似矩阵有相同的特征多项式，从而特征值相同。\n\n- 充分性：若 $\\boldsymbol{A}=\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{P}^{-1}$，则 $\\boldsymbol{A}\\sim\\boldsymbol{\\Lambda}$，故 $\\boldsymbol{A}$ 的特征值与 $\\boldsymbol{\\Lambda}$ 相同，即 $1,-1,0$。\n- 必要性：若 $\\boldsymbol{A}$（3 阶）的特征值为 $1,-1,0$，三个特征值互异，故 $\\boldsymbol{A}$ 可对角化，且可对角化为 $\\operatorname{diag}(1,-1,0)=\\boldsymbol{\\Lambda}$，即存在可逆 $\\boldsymbol{P}$ 使 $\\boldsymbol{A}=\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{P}^{-1}$。\n\n两向均成立，故 B 为充要条件，选 **B**。\n\n**为什么其余三项不行：**\n\n- **A（等价 $\\boldsymbol{A}=\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{Q}$）**：等价仅要求与 $\\boldsymbol{\\Lambda}$ 同秩（秩 $=2$）。例如 $\\boldsymbol{A}=\\operatorname{diag}(2,3,0)$ 与 $\\boldsymbol{\\Lambda}$ 等价，但其特征值为 $2,3,0\\neq 1,-1,0$。故只必要不充分。\n- **C（正交相似 $\\boldsymbol{A}=\\boldsymbol{Q}\\boldsymbol{\\Lambda}\\boldsymbol{Q}^{-1}$，$\\boldsymbol{Q}$ 正交）**：此时 $\\boldsymbol{A}^{\\mathrm{T}}=(\\boldsymbol{Q}\\boldsymbol{\\Lambda}\\boldsymbol{Q}^{\\mathrm{T}})^{\\mathrm{T}}=\\boldsymbol{Q}\\boldsymbol{\\Lambda}\\boldsymbol{Q}^{\\mathrm{T}}=\\boldsymbol{A}$，强制 $\\boldsymbol{A}$ 对称。但特征值为 $1,-1,0$ 的矩阵未必对称（如上三角的 $\\begin{pmatrix}1&1&0\\\\0&-1&0\\\\0&0&0\\end{pmatrix}$），故只充分不必要。\n- **D（合同 $\\boldsymbol{A}=\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{P}^{\\mathrm{T}}$）**：合同保持的是（对称阵的）正负惯性指数，不保持特征值。如取 $\\boldsymbol{P}=\\operatorname{diag}(2,1,1)$，得 $\\boldsymbol{A}=\\operatorname{diag}(4,-1,0)$，惯性指数仍 $(1,1)$ 但特征值为 $4,-1,0\\neq 1,-1,0$。故既不充分也不必要。",
+      "keyPoint": "特征值由\"相似\"唯一决定；等价管秩、合同管惯性指数、正交相似还要对称，三者都不是充要。",
+      "pitfalls": [
+        "牢记四种关系的不变量：等价→秩，合同→惯性指数，相似→特征值，正交相似→特征值且对称。",
+        "正交相似 $\\boldsymbol{Q}\\boldsymbol{\\Lambda}\\boldsymbol{Q}^{-1}=\\boldsymbol{Q}\\boldsymbol{\\Lambda}\\boldsymbol{Q}^{\\mathrm{T}}$ 隐含 $\\boldsymbol{A}$ 对称，这是它\"只充分不必要\"的根源。",
+        "必要性用到三特征值互异 $\\Rightarrow$ 必可对角化为 $\\boldsymbol{\\Lambda}$，从而 $\\boldsymbol{A}\\sim\\boldsymbol{\\Lambda}$。"
+      ],
+      "wrongOptions": {
+        "A": "等价（$\\boldsymbol{P}\\boldsymbol{\\Lambda}\\boldsymbol{Q}$）只保持秩，不保持特征值。如 $\\operatorname{diag}(2,3,0)$ 与 $\\boldsymbol{\\Lambda}$ 等价但特征值不是 $1,-1,0$，故只必要不充分。",
+        "C": "正交相似要求 $\\boldsymbol{Q}\\boldsymbol{\\Lambda}\\boldsymbol{Q}^{\\mathrm{T}}$ 对称，从而强制 $\\boldsymbol{A}$ 对称；而特征值为 $1,-1,0$ 的矩阵未必对称，故只充分不必要。",
+        "D": "合同保持的是惯性指数而非特征值。如 $\\operatorname{diag}(4,-1,0)$ 与 $\\boldsymbol{\\Lambda}$ 合同但特征值不同，故既不充分也不必要。"
+      }
+    }
+  ]
+}

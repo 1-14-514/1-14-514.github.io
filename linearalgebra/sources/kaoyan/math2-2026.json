@@ -1,0 +1,80 @@
+{
+  "paperId": "math2-2026",
+  "title": "2026 年数学二 · 线性代数真题（专项练习）",
+  "shortTitle": "2026 数学二",
+  "year": 2026,
+  "subject": "数学二",
+  "order": -2026,
+  "source": "轲说专项练习卷（原始 JSON 导入）",
+  "questions": [
+    {
+      "no": "9",
+      "index": 9,
+      "type": "选择题",
+      "chapter": "矩阵",
+      "knowledgePoint": "矩阵的秩",
+      "sectionRef": "mat-3",
+      "difficulty": 2,
+      "stem": "设矩阵 $A = \\begin{pmatrix} 1 & 0 & 1 \\\\ 0 & 0 & 1 \\\\ 1 & 1 & 3 \\\\ 1 & 1 & 1 \\end{pmatrix}$ , $C = \\begin{pmatrix} 2 & 0 \\\\ 1 & 1 \\\\ 1 & 1 \\\\ a & b \\end{pmatrix}$ . 若存在矩阵 $B$ 满足 $AB = C$ , 则( )",
+      "options": {
+        "A": "$a = -1, b = -1$",
+        "B": "a=2, b=2",
+        "C": "a = -1, b = 2",
+        "D": "a=2, b=-1"
+      },
+      "answer": "A",
+      "analysis": "【分析】\n\n矩阵方程 $AB=C$ 中 $A$ 是 $4\\times3$、$C$ 是 $4\\times2$，故 $B$ 为 $3\\times2$。按列分块：设 $C$ 的两列为 $c_1,c_2$，$B$ 的两列为 $\\beta_1,\\beta_2$，则 $AB=C$ 等价于两个非齐次线性方程组 $A\\beta_1=c_1$、$A\\beta_2=c_2$ 同时有解。由相容性定理，$A\\beta=c$ 有解当且仅当 $r(A)=r(A\\mid c)$。对增广矩阵作初等行变换，让其相容即可定出 $a,b$。\n\n【解答】\n\n第一步，对 $A$ 作行变换看其结构。$A=\\begin{pmatrix}1&0&1\\\\0&0&1\\\\1&1&3\\\\1&1&1\\end{pmatrix}$，$r(A)=3$。直接解方程更快：设 $\\beta=(x_1,x_2,x_3)^T$，$A\\beta=c$ 给出四个方程\n$$x_1+x_3=c^{(1)},\\quad x_3=c^{(2)},\\quad x_1+x_2+3x_3=c^{(3)},\\quad x_1+x_2+x_3=c^{(4)}.$$\n前三个方程（系数矩阵为前 3 行）非奇异，可唯一解出 $x_1,x_2,x_3$；第四个方程则给出 $c^{(4)}$ 必须满足的相容条件。\n\n第二步，对第一列 $c_1=(2,1,1,a)^T$。\n由第 2 式 $x_3=1$；第 1 式 $x_1=2-x_3=1$；第 3 式 $x_2=1-x_1-3x_3=1-1-3=-3$。代入第 4 式：\n$$x_1+x_2+x_3=1+(-3)+1=-1,$$\n故相容要求 $a=-1$。\n\n第三步，对第二列 $c_2=(0,1,1,b)^T$。\n由第 2 式 $x_3=1$；第 1 式 $x_1=0-1=-1$；第 3 式 $x_2=1-x_1-3x_3=1+1-3=-1$。代入第 4 式：\n$$x_1+x_2+x_3=-1+(-1)+1=-1,$$\n故相容要求 $b=-1$。\n\n第四步，结论。要使 $AB=C$ 有解，必须 $a=-1$ 且 $b=-1$，选 A。\n\n（可直接代回核验：$\\beta_1=(1,-3,1)^T$ 满足 $A\\beta_1=(2,1,1,-1)^T$；$\\beta_2=(-1,-1,1)^T$ 满足 $A\\beta_2=(0,1,1,-1)^T$，与 $C$ 完全吻合。）",
+      "keyPoint": "矩阵方程按列分解为 $A\\beta_j=c_j$，用 $r(A)=r(A\\mid c_j)$ 的相容性逐列定参——先解前三行唯一确定解，再代入第四行得参数约束。",
+      "pitfalls": [
+        "$AB=C$ 要按列拆成多个方程组 $A\\beta_j=c_j$，每一列都要单独满足相容性。",
+        "相容条件来自“多出来的那行”（这里第 4 行），不要漏掉对第 4 个分量的约束。",
+        "$a,b$ 分属不同列，需各自计算，二者恰好都等于 $-1$ 纯属本题数据，别想当然。"
+      ],
+      "wrongOptions": {
+        "B": "$a=2,b=2$ 不满足相容条件 $a=-1,b=-1$，此时 $r(A\\mid c_1)=4>r(A)=3$，方程 $A\\beta_1=c_1$ 无解。",
+        "C": "$a=-1$ 对，但 $b=2\\ne-1$，$A\\beta_2=c_2$ 不相容，无解。",
+        "D": "$b=-1$ 对，但 $a=2\\ne-1$，$A\\beta_1=c_1$ 不相容，无解。"
+      }
+    },
+    {
+      "no": "16",
+      "index": 16,
+      "type": "填空题",
+      "chapter": "二次型",
+      "knowledgePoint": "二次型的标准形与规范形",
+      "sectionRef": "quad-3",
+      "difficulty": 3,
+      "stem": "设矩阵 $A=\\begin{pmatrix}1 & b & -1 \\\\ a+2 & 3 & -3a\\end{pmatrix}$ ，若二次型 $x^{T}(AA^{T})x$ 的规范形为 $y_{1}^{2}$ ，则 $a+b=$ \\_\\_\\_\\_.",
+      "options": {},
+      "answer": "2",
+      "analysis": "【分析】\n\n$A$ 是 $2\\times3$ 矩阵，则 $AA^T$ 是 $2\\times2$ 实对称矩阵，对应二次型 $x^T(AA^T)x$。规范形为 $y_1^2$ 说明：正惯性指数为 $1$、负惯性指数为 $0$，即 $AA^T$ 半正定且秩为 $1$。而实矩阵恒有 $r(AA^T)=r(A)$，故只需 $r(A)=1$，即 $A$ 的两行成比例（且非零）。由此定出 $a,b$。\n\n【解答】\n\n$AA^T$ 为实对称矩阵，二次型 $x^T(AA^T)x$ 半正定（因 $x^T A A^T x=\\|A^Tx\\|^2\\ge0$）。规范形 $y_1^2$ 表明正惯性指数 $=1$、秩 $=1$，即\n\n$$r(AA^T)=r(A)=1.$$\n\n所以 $A=\\begin{pmatrix}1 & b & -1\\\\ a+2 & 3 & -3a\\end{pmatrix}$ 的两行成比例。第一行 $(1,b,-1)$ 非零，设第二行 $=k\\,(1,b,-1)$，逐分量比较：\n\n$$a+2=k,\\qquad 3=kb,\\qquad -3a=-k.$$\n\n由第一式与第三式：$k=a+2$ 且 $k=3a$，故 $a+2=3a\\Rightarrow a=1$，从而 $k=3$。代入第二式 $3=kb=3b\\Rightarrow b=1$。\n\n验证：$a=1,b=1$ 时 $A=\\begin{pmatrix}1&1&-1\\\\3&3&-3\\end{pmatrix}$，第二行 $=3\\times$第一行，故 $r(A)=1$，$r(AA^T)=1$，$AA^T$ 半正定，规范形恰为 $y_1^2$，符合题意。\n\n所以 $a+b=1+1=2$。",
+      "keyPoint": "$r(AA^T)=r(A)$ 且 $AA^T$ 半正定，规范形 $y_1^2$ 即 $r(A)=1$，逼出两行成比例。",
+      "pitfalls": [
+        "$AA^T$ 必半正定，故规范形只可能含 $+$ 号项；$y_1^2$ 直接给出秩 $1$、正惯性指数 $1$，不必再考虑负项。",
+        "关键等式 $r(AA^T)=r(A)$ 把矩阵秩问题化为 $A$ 两行成比例，比直接算 $AA^T$ 各元素再求秩快得多。",
+        "成比例要三个分量同时满足同一比例 $k$，需联立求解，不能只用一个分量。"
+      ],
+      "wrongOptions": {}
+    },
+    {
+      "no": "22",
+      "index": 22,
+      "type": "解答题",
+      "chapter": "向量组与线性方程组",
+      "knowledgePoint": "向量组的线性相关性",
+      "sectionRef": "vec-3",
+      "difficulty": 3,
+      "stem": "已知向量组 $\\alpha_{1} = \\begin{pmatrix} 1 \\\\ 0 \\\\ -1 \\\\ -1 \\end{pmatrix}$ , $\\alpha_{2} = \\begin{pmatrix} 1 \\\\ -1 \\\\ 0 \\\\ -2 \\end{pmatrix}$ , $\\alpha_{3} = \\begin{pmatrix} 0 \\\\ -1 \\\\ 1 \\\\ -1 \\end{pmatrix}$ , $\\alpha_{4} = \\begin{pmatrix} 0 \\\\ 1 \\\\ -1 \\\\ 1 \\end{pmatrix}$ , 记 $A\\left(\\alpha_{1},\\alpha_{2},\\alpha_{3},\\alpha_{4}\\right)$ ,\n\n$$\nG = \\left(\\alpha_ {1}, \\alpha_ {2}\\right).\n$$\n\n(1)证明： $\\alpha_{1},\\alpha_{2}$ 是 $\\alpha_{1},\\alpha_{2},\\alpha_{3},\\alpha_{4}$ 的极大线性无关组；\n\n(2)求矩阵 H 使得 A = GH，并求 $A^{10}$ .",
+      "options": {},
+      "answer": "H=\\begin{pmatrix}1&0&-1&1\\\\0&1&1&-1\\end{pmatrix},\\quad A^{10}=\\begin{pmatrix}1&-8&-9&9\\\\0&-1&-1&1\\\\-1&9&10&-10\\\\-1&7&8&-8\\end{pmatrix}",
+      "analysis": "【分析】\n\n本题是满秩分解的典型应用。第 (1) 问要证 $\\alpha_1,\\alpha_2$ 是极大无关组，只需证两件事：$\\alpha_1,\\alpha_2$ 线性无关，且 $\\alpha_3,\\alpha_4$ 都能由 $\\alpha_1,\\alpha_2$ 线性表示（从而向量组的秩为 $2$）。\n\n第 (2) 问的关键是满秩分解 $A=GH$：$G=(\\alpha_1,\\alpha_2)$ 已是列满秩，$H$ 是把每个 $\\alpha_i$ 用 $\\alpha_1,\\alpha_2$ 表示出来的系数矩阵（$2\\times4$）。求高次幂时，直接算 $4\\times4$ 矩阵的 $10$ 次方很繁，应利用结合律把幂集中到小矩阵上：\n$$A^{10}=(GH)^{10}=G\\,(HG)^{9}\\,H,$$\n其中 $HG$ 只是 $2\\times2$ 矩阵，幂极易求。这是低秩矩阵求幂的核心技巧。\n\n【解答】\n\n**(1)** 由分量直接观察：\n$$\\alpha_2-\\alpha_1=(0,-1,1,-1)^T=\\alpha_3,\\qquad \\alpha_1-\\alpha_2=(0,1,-1,1)^T=\\alpha_4.$$\n故 $\\alpha_3=-\\alpha_1+\\alpha_2$，$\\alpha_4=\\alpha_1-\\alpha_2$，即 $\\alpha_3,\\alpha_4$ 均可由 $\\alpha_1,\\alpha_2$ 线性表示。\n\n又 $\\alpha_1,\\alpha_2$ 分量不成比例（如第 $1,2$ 分量分别为 $1,0$ 与 $1,-1$），故线性无关。\n\n因此向量组的秩为 $2$，而 $\\alpha_1,\\alpha_2$ 是其中 $2$ 个线性无关的向量，所以 $\\alpha_1,\\alpha_2$ 是 $\\alpha_1,\\alpha_2,\\alpha_3,\\alpha_4$ 的一个极大线性无关组。证毕。\n\n**(2)** 由 (1)，各列用 $\\alpha_1,\\alpha_2$ 表示的系数为：\n$$\\alpha_1=1\\cdot\\alpha_1+0\\cdot\\alpha_2,\\ \\ \\alpha_2=0\\cdot\\alpha_1+1\\cdot\\alpha_2,\\ \\ \\alpha_3=-\\alpha_1+\\alpha_2,\\ \\ \\alpha_4=\\alpha_1-\\alpha_2.$$\n于是\n$$H=\\begin{pmatrix}1&0&-1&1\\\\0&1&1&-1\\end{pmatrix},\\qquad A=GH.$$\n（验证：$G$ 的列为 $\\alpha_1,\\alpha_2$，$G\\cdot(-1,1)^T=-\\alpha_1+\\alpha_2=\\alpha_3$，$G\\cdot(1,-1)^T=\\alpha_4$，正确。）\n\n下面求 $A^{10}$。注意 $A=GH$，反复使用结合律：\n$$A^{10}=(GH)(GH)\\cdots(GH)=G\\,(HG)^{9}\\,H.$$\n先算 $2\\times2$ 矩阵 $HG=H(\\alpha_1,\\alpha_2)$。逐列计算：\n$$H\\alpha_1=\\begin{pmatrix}1\\cdot1+0+(-1)(-1)+1\\cdot(-1)\\\\0+1\\cdot0+1\\cdot(-1)+(-1)(-1)\\end{pmatrix}=\\begin{pmatrix}1\\\\0\\end{pmatrix},$$\n$$H\\alpha_2=\\begin{pmatrix}1\\cdot1+0+(-1)\\cdot0+1\\cdot(-2)\\\\0+1\\cdot(-1)+1\\cdot0+(-1)(-2)\\end{pmatrix}=\\begin{pmatrix}-1\\\\1\\end{pmatrix}.$$\n故\n$$HG=\\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}.$$\n这是 $E+N$ 型上三角，其中 $N=\\begin{pmatrix}0&-1\\\\0&0\\end{pmatrix}$，$N^2=O$。由二项式（或直接归纳）：\n$$(HG)^{9}=\\begin{pmatrix}1&-9\\\\0&1\\end{pmatrix}.$$\n再代回：\n$$(HG)^9H=\\begin{pmatrix}1&-9\\\\0&1\\end{pmatrix}\\begin{pmatrix}1&0&-1&1\\\\0&1&1&-1\\end{pmatrix}=\\begin{pmatrix}1&-9&-10&10\\\\0&1&1&-1\\end{pmatrix}.$$\n最后左乘 $G$（其列为 $\\alpha_1=(1,0,-1,-1)^T,\\ \\alpha_2=(1,-1,0,-2)^T$）：\n$$A^{10}=G\\begin{pmatrix}1&-9&-10&10\\\\0&1&1&-1\\end{pmatrix}=\\begin{pmatrix}1&-8&-9&9\\\\0&-1&-1&1\\\\-1&9&10&-10\\\\-1&7&8&-8\\end{pmatrix}.$$\n\n（验算第 $1$ 列：$1\\cdot\\alpha_1+0\\cdot\\alpha_2=(1,0,-1,-1)^T$，与结果首列一致；第 $2$ 列：$-9\\alpha_1+\\alpha_2=(-9+1,\\,0-1,\\,9+0,\\,9-2)^T=(-8,-1,9,7)^T$，一致。）\n\n所以\n$$A^{10}=\\begin{pmatrix}1&-8&-9&9\\\\0&-1&-1&1\\\\-1&9&10&-10\\\\-1&7&8&-8\\end{pmatrix}.$$",
+      "keyPoint": "满秩分解 $A=GH$ 后，用 $A^{k}=G(HG)^{k-1}H$ 把高次幂压缩到小矩阵 $HG$ 上计算。",
+      "pitfalls": [
+        "求 $A^{10}$ 时若直接对 $4\\times4$ 矩阵硬乘极易出错，应利用 $A=GH\\Rightarrow A^{10}=G(HG)^9H$ 把幂转移到 $2\\times2$ 的 $HG$ 上。",
+        "$H$ 是“用极大无关组表示各列”的系数矩阵（$2\\times4$），不要写成 $4\\times2$ 或把 $G,H$ 次序弄反。",
+        "$(HG)^9$ 中的指数是 $9$ 而非 $10$：因 $A^{10}=G(HG)^9H$，中间只剩 $9$ 个 $HG$。"
+      ],
+      "wrongOptions": {}
+    }
+  ]
+}
