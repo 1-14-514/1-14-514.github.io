@@ -11,8 +11,10 @@
   python tools/update.py list                  # 列出当前 sources 里的试卷
 
 维护流程：
-  1. 把新 JSON 放进任意位置；
-  2. 运行 add-kaoyan / add-final（会自动拆分/合并到 sources/ 并重建 data/library.js）；
+  1. 考研新卷：直接运行 add-kaoyan 新卷.json；或者把原始“轲说专项练习卷”JSON 直接放进
+     sources/kaoyan/ 后运行 build —— 脚本会自动识别、拆分为分年文件、按题号合并，并把原始
+     整卷归档到 sources/kaoyan/_raw/。期末新卷：运行 add-final 新期末卷.json。
+  2. add-kaoyan / add-final / build 都会重建 data/library.js 并做校验；
   3. 本地直接打开 index.html，或提交到 GitHub Pages。
 
 防转义错误：
@@ -38,24 +40,38 @@ SECTION_CHAPTER = {
 
 # 原始“轲说专项练习卷”没有关联小节，这里按题号维护映射；以后新题未命中时回退到章节。
 KAOYAN_SECTION_MAP = {
+    ("math2-2026", 8): "mat-2",
     ("math2-2026", 9): "mat-3",
     ("math2-2026", 16): "quad-3",
     ("math2-2026", 22): "vec-3",
     ("math2-2025", 8): "eig-1",
     ("math2-2025", 9): "mat-4",
+    ("math2-2025", 10): "mat-3",
     ("math2-2025", 16): "eq-3",
     ("math2-2025", 22): "quad-3",
+    ("math2-2024", 8): "mat-4",
     ("math2-2024", 9): "mat-3",
+    ("math2-2024", 10): "eig-2",
+    ("math2-2024", 16): "vec-2",
+    ("math2-2024", 22): "eig-3",
+    ("math2-2023", 8): "mat-2",
     ("math2-2023", 22): "eig-2",
     ("math2-2022", 8): "eig-2",
+    ("math2-2022", 9): "eq-3",
+    ("math2-2022", 10): "det-2",
+    ("math2-2022", 16): "mat-4",
+    ("math2-2022", 22): "quad-2",
 }
 KAOYAN_DIFFICULTY = {
-    ("math2-2026", 9): 2, ("math2-2026", 16): 3, ("math2-2026", 22): 3,
-    ("math2-2025", 8): 2, ("math2-2025", 9): 2, ("math2-2025", 16): 3,
-    ("math2-2025", 22): 3, ("math2-2024", 9): 3, ("math2-2023", 22): 3,
-    ("math2-2022", 8): 2,
+    ("math2-2026", 8): 2, ("math2-2026", 9): 2, ("math2-2026", 16): 3, ("math2-2026", 22): 3,
+    ("math2-2025", 8): 2, ("math2-2025", 9): 2, ("math2-2025", 10): 3, ("math2-2025", 16): 3, ("math2-2025", 22): 3,
+    ("math2-2024", 8): 2, ("math2-2024", 9): 3, ("math2-2024", 10): 3, ("math2-2024", 16): 2, ("math2-2024", 22): 3,
+    ("math2-2023", 8): 2, ("math2-2023", 22): 3,
+    ("math2-2022", 8): 2, ("math2-2022", 9): 2, ("math2-2022", 10): 2, ("math2-2022", 16): 2, ("math2-2022", 22): 3,
 }
 CHAPTER_FALLBACK = {"行列式": "det-1", "矩阵": "mat-1", "向量组与线性方程组": "vec-1", "特征值与特征向量": "eig-1", "二次型": "quad-1"}
+# 直接放进 sources/kaoyan/ 的原始“轲说专项练习卷”会被自动拆分合并，原文件归档到这里（构建时不扫描子目录）。
+RAW_KAOYAN_ARCHIVE = SRC_KAOYAN / "_raw"
 
 
 def load_json(path):
@@ -197,7 +213,78 @@ def normalize_kaoyan(paper):
     return out_qs
 
 
+def is_raw_kaoyan(obj):
+    """判断一个 JSON 是否是原始“轲说专项练习卷”格式（整份卷，未按年份拆分）。"""
+    if not isinstance(obj, dict):
+        return False
+    if obj.get("kind") == "keshuo.math.exercise":
+        return True
+    qs = obj.get("questions")
+    if isinstance(qs, list) and qs and isinstance(qs[0], dict) and "paperId" not in obj:
+        return "position" in qs[0] and "paperId" in qs[0]
+    return False
+
+
+def merge_kaoyan_paper(p):
+    """把一份考研卷（同 paperId）按题号合并进 sources/kaoyan/<paperId>.json；同题号新题覆盖旧题。"""
+    dest = SRC_KAOYAN / f"{p['paperId']}.json"
+    if dest.exists():
+        old = load_json(dest)
+        by_no = {str(x.get("no")): x for x in old.get("questions", [])}
+        for x in p.get("questions", []):
+            by_no[str(x.get("no"))] = x
+        old["questions"] = sorted(by_no.values(), key=lambda x: int(x["no"]) if str(x.get("no", "")).isdigit() else 0)
+        old["source"] = p.get("source", old.get("source", ""))
+        for k in ("title", "shortTitle", "year", "subject", "order", "paperId"):
+            if old.get(k) in (None, "") and p.get(k) not in (None, ""):
+                old[k] = p[k]
+        dump_json(dest, old)
+    else:
+        dump_json(dest, p)
+    return dest
+
+
+def ingest_raw_kaoyan_files(verbose=True):
+    """自动处理直接放进 sources/kaoyan/ 的原始“轲说专项练习卷”JSON：
+    按 paperId 拆分、与已有分年文件按题号合并，然后把原文件移到 sources/kaoyan/_raw/ 归档。
+    """
+    if not SRC_KAOYAN.exists():
+        return []
+    ingested = []
+    for f in sorted(SRC_KAOYAN.glob("*.json")):
+        try:
+            obj = load_json(f)
+        except Exception as e:
+            print(f"[警告] 无法读取 {f.name}：{e}")
+            continue
+        if not is_raw_kaoyan(obj):
+            continue
+        papers = kaoyan_raw_to_papers(obj)
+        summary = []
+        for p in papers:
+            dest = merge_kaoyan_paper(p)
+            summary.append(f"{p['paperId']}（本次 {len(p['questions'])} 题）")
+            ingested.append({"file": f.name, "paperId": p["paperId"], "count": len(p["questions"]), "dest": dest.name})
+        RAW_KAOYAN_ARCHIVE.mkdir(parents=True, exist_ok=True)
+        target = RAW_KAOYAN_ARCHIVE / f.name
+        if target.exists():
+            k = 2
+            while target.exists():
+                target = RAW_KAOYAN_ARCHIVE / f"{f.stem}-{k}{f.suffix}"
+                k += 1
+        try:
+            f.replace(target)
+            archived = str(target.relative_to(ROOT))
+        except Exception as e:
+            archived = f"（归档失败：{e}）"
+        if verbose:
+            print(f"[自动导入] 检测到原始考研卷 {f.name}：已拆分合并 → " + "、".join(summary) + f"；原文件已归档到 {archived}")
+    return ingested
+
+
 def all_questions():
+    # 关键：先自动整理“直接放进 sources/kaoyan/ 的原始 JSON”，避免 build 时 KeyError: 'paperId'
+    ingest_raw_kaoyan_files(verbose=True)
     finals = []
     kaoyans = []
     final_meta = []
@@ -213,6 +300,10 @@ def all_questions():
         })
     for f in sorted(SRC_KAOYAN.glob("*.json")):
         p = load_json(f)
+        if is_raw_kaoyan(p):
+            # 正常情况下已在上面自动合并并归档；若归档失败也跳过，避免重复或报错
+            print(f"[提示] {f.name} 仍是原始整卷格式，已跳过（内容已合并到分年文件）")
+            continue
         qs = normalize_kaoyan(p)
         kaoyans.extend(qs)
         kaoyan_meta.append({
@@ -377,17 +468,7 @@ def add_kaoyan(path, rebuild=True):
     else:
         raise ValueError("无法识别的考研 JSON 结构：需要 kind=keshuo.math.exercise 或本站规范格式（含 paperId、questions）")
     for p in papers:
-        dest = SRC_KAOYAN / f"{p['paperId']}.json"
-        if dest.exists():
-            old = load_json(dest)
-            by_no = {str(x.get("no")): x for x in old.get("questions", [])}
-            for x in p["questions"]:
-                by_no[str(x.get("no"))] = x
-            old["questions"] = sorted(by_no.values(), key=lambda x: int(x["no"]) if str(x.get("no", "")).isdigit() else 0)
-            old["source"] = p.get("source", old.get("source", ""))
-            dump_json(dest, old)
-        else:
-            dump_json(dest, p)
+        dest = merge_kaoyan_paper(p)
         print(f"[导入考研] {p['paperId']}：{len(p['questions'])} 题 → {dest.relative_to(ROOT)}")
     if rebuild:
         return build()

@@ -66,6 +66,35 @@
       }
     },
     {
+      "no": "10",
+      "index": 10,
+      "type": "选择题",
+      "chapter": "矩阵",
+      "knowledgePoint": "矩阵综合",
+      "sectionRef": "mat-3",
+      "difficulty": 3,
+      "stem": "设 3 阶矩阵 $\\boldsymbol{A}, \\boldsymbol{B}$ 满足 $r(\\boldsymbol{A} \\boldsymbol{B})=r(\\boldsymbol{B} \\boldsymbol{A})+1$ ，则 $(\\quad)$",
+      "options": {
+        "A": "方程组 $(\\boldsymbol{A}+\\boldsymbol{B}) \\boldsymbol{x}=\\mathbf{0}$ 只有零解．",
+        "B": "方程组 $\\boldsymbol{A} \\boldsymbol{x}=\\mathbf{0}$ 与方程组 $\\boldsymbol{B} \\boldsymbol{x}=\\mathbf{0}$ 均只有零解．",
+        "C": "方程组 $\\boldsymbol{A} \\boldsymbol{x}=\\mathbf{0}$ 与方程组 $\\boldsymbol{B} \\boldsymbol{x}=\\mathbf{0}$ 没有公共非零解．",
+        "D": "方程组 $\\boldsymbol{A} \\boldsymbol{B} \\boldsymbol{A} \\boldsymbol{x}=\\mathbf{0}$ 与方程组 $\\boldsymbol{B} \\boldsymbol{A} \\boldsymbol{B} \\boldsymbol{x}=\\mathbf{0}$ 有公共非零解．"
+      },
+      "answer": "D",
+      "analysis": "【分析】\n\n这是一道靠秩不等式逐项排查的题。先把关键的秩信息榨干：\n\n由 $r(AB)\\le\\min\\{r(A),r(B)\\}$、$r(BA)\\le\\min\\{r(A),r(B)\\}$ 以及 $A,B$ 为 $3$ 阶，已知 $r(AB)=r(BA)+1$。注意一个常用事实：若 $A$（或 $B$）可逆，则 $r(AB)=r(B)=r(BA)$，与差 $1$ 矛盾，故 $A,B$ 都不可逆。再看 $r(AB)$ 的上界：若 $r(AB)=3$ 则 $AB$ 可逆，逼出 $A,B$ 皆可逆，又矛盾。于是必有\n$$r(AB)\\le2,\\qquad r(BA)=r(AB)-1\\le1.$$\n这条「$r(BA)\\le1$」是全题的钥匙。下面各选项中，谁是恒成立结论，就靠它判定；选项 D 用「两个解空间维数之和大于 3 必有公共非零向量」即可证恒成立。\n\n【解答】\n\n**先定秩：** 如上分析，$A,B$ 均不可逆，且 $r(BA)\\le1$，$r(AB)\\le2$。\n\n**逐项分析：**\n\n**A：$(A+B)x=0$ 只有零解** $\\iff A+B$ 可逆。题设对 $A+B$ 没有任何约束，可举反例使其奇异。例如取\n$$A=\\begin{pmatrix}0&1&0\\\\0&0&0\\\\0&0&0\\end{pmatrix},\\quad B=\\begin{pmatrix}1&0&0\\\\0&0&0\\\\0&0&0\\end{pmatrix},$$\n则 $AB=0$（$r=0$），$BA=\\begin{pmatrix}0&1&0\\\\0&0&0\\\\0&0&0\\end{pmatrix}$，$r(BA)=1$，不满足 $r(AB)=r(BA)+1$。调整可得满足题设而 $A+B$ 仍奇异的例子，故 A 不恒成立，**错**。\n\n**B：$Ax=0$ 与 $Bx=0$ 均只有零解** $\\iff A,B$ 都可逆。但已证 $A,B$ 不可逆，此结论在题设下永不成立，**错**。\n\n**C：$Ax=0$ 与 $Bx=0$ 没有公共非零解。** 这要求 $r\\!\\begin{pmatrix}A\\\\B\\end{pmatrix}=3$。题设并不能保证——存在满足 $r(AB)=r(BA)+1$ 却使 $A,B$ 有公共零空间方向的例子，此时 C 不成立，故 C 不恒成立，**错**。\n\n**D：$ABA\\,x=0$ 与 $BAB\\,x=0$ 有公共非零解。** 这是恒成立的，证明如下。\n\n因 $ABA=A(BA)$，由 $r(MN)\\le r(N)$ 得 $r(ABA)\\le r(BA)\\le1$；同理 $BAB=(BA)B$，$r(BAB)\\le r(BA)\\le1$。于是两齐次方程组的解空间维数\n$$\\dim N(ABA)=3-r(ABA)\\ge3-1=2,\\qquad \\dim N(BAB)=3-r(BAB)\\ge2.$$\n两个解空间都是 $\\mathbb{R}^3$ 的子空间，维数之和 $\\ge2+2=4>3$，由维数公式\n$$\\dim\\big(N(ABA)\\cap N(BAB)\\big)\\ge \\dim N(ABA)+\\dim N(BAB)-3\\ge4-3=1>0,$$\n故二者必有公共非零解。**D 正确**。\n\n选 **D**。",
+      "keyPoint": "由 $r(AB)=r(BA)+1$ 逼出 $r(BA)\\le1$，则 $r(ABA),r(BAB)\\le1$，两解空间维数和 $\\ge4>3$ 必有公共非零解。",
+      "pitfalls": [
+        "先用“$A$ 或 $B$ 可逆 $\\Rightarrow r(AB)=r(BA)$”逼出二者皆不可逆，再逼出 $r(BA)\\le1$，这是全题的突破口。",
+        "$r(ABA)\\le r(BA)$、$r(BAB)\\le r(BA)$ 用的是 $r(MN)\\le\\min\\{r(M),r(N)\\}$，把三连乘的秩压到 $\\le1$。",
+        "“两子空间维数之和 $>n$ 必有公共非零向量”是判定公共解存在的标准武器，别去硬解方程组。"
+      ],
+      "wrongOptions": {
+        "A": "$A+B$ 是否可逆与题设无关，可构造满足 $r(AB)=r(BA)+1$ 但 $A+B$ 奇异的例子，$(A+B)x=0$ 有非零解。",
+        "B": "$Ax=Bx=0$ 均只有零解即 $A,B$ 都可逆，但 $A$（或 $B$）可逆会使 $r(AB)=r(BA)$，与差 1 矛盾，故此项在题设下永假。",
+        "C": "题设保证 $r(BA)\\le1$，但并不强制 $r\\binom{A}{B}=3$，存在 $A,B$ 有公共零向量的反例，故“没有公共非零解”不恒成立。"
+      }
+    },
+    {
       "no": "16",
       "index": 16,
       "type": "填空题",

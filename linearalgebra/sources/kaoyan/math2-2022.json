@@ -35,6 +35,104 @@
         "C": "正交相似要求 $\\boldsymbol{Q}\\boldsymbol{\\Lambda}\\boldsymbol{Q}^{\\mathrm{T}}$ 对称，从而强制 $\\boldsymbol{A}$ 对称；而特征值为 $1,-1,0$ 的矩阵未必对称，故只充分不必要。",
         "D": "合同保持的是惯性指数而非特征值。如 $\\operatorname{diag}(4,-1,0)$ 与 $\\boldsymbol{\\Lambda}$ 合同但特征值不同，故既不充分也不必要。"
       }
+    },
+    {
+      "no": "9",
+      "index": 9,
+      "type": "选择题",
+      "chapter": "向量组与线性方程组",
+      "knowledgePoint": "线性方程组的解结构与基础解系",
+      "sectionRef": "eq-3",
+      "difficulty": 2,
+      "stem": "设矩阵 $\\boldsymbol{A}=\\left(\\begin{array}{lll}1 & 1 & 1 \\\\ 1 & a & a^2 \\\\ 1 & b & b^2\\end{array}\\right), \\boldsymbol{b}=\\left(\\begin{array}{l}1 \\\\ 2 \\\\ 4\\end{array}\\right)$, 则线性方程组 $\\boldsymbol{A x}=\\boldsymbol{b}$ 的解的情况为 $(\\quad)$",
+      "options": {
+        "A": "无解",
+        "B": "有解",
+        "C": "有无穷多解或无解",
+        "D": "有唯一解或无解"
+      },
+      "answer": "D",
+      "analysis": "【分析】\n\n系数矩阵 $\\boldsymbol{A}$ 的行形如 $(1,x,x^2)$，分别对应 $x=1,a,b$，是范德蒙型，行列式可直接写出。解的情况由 $r(\\boldsymbol{A})$ 与 $r(\\bar{\\boldsymbol{A}})$ 的比较决定，故按 $\\det\\boldsymbol{A}$ 是否为零分类讨论：$\\det\\boldsymbol{A}\\neq0$ 时唯一解；$\\det\\boldsymbol{A}=0$ 时再看增广矩阵是否相容。关键观察：右端 $\\boldsymbol{b}=(1,2,4)^{\\mathrm{T}}$ 三个分量两两不同，而 $\\det\\boldsymbol{A}=0$ 恰意味着 $1,a,b$ 中有两个相等，于是 $\\boldsymbol{A}$ 中对应两行相同、但右端两分量却不同，必然不相容，从而无解。\n\n【解答】\n\n**第一步：计算行列式。** $\\boldsymbol{A}$ 是以 $1,a,b$ 为节点的范德蒙矩阵，\n\n$$\\det\\boldsymbol{A}=\\begin{vmatrix}1&1&1\\\\1&a&a^2\\\\1&b&b^2\\end{vmatrix}=(a-1)(b-1)(b-a).$$\n\n**第二步：$\\det\\boldsymbol{A}\\neq0$ 的情形。** 即 $a\\neq1,\\\\ b\\neq1,\\\\ a\\neq b$ 同时成立时，$r(\\boldsymbol{A})=3$，方程组**有唯一解**。\n\n**第三步：$\\det\\boldsymbol{A}=0$ 的情形。** 此时 $1,a,b$ 中至少有两个相等，分三种子情况，逐一看增广矩阵 $\\bar{\\boldsymbol{A}}=(\\boldsymbol{A}\\mid\\boldsymbol{b})$ 的相容性（右端 $\\boldsymbol{b}=(1,2,4)^{\\mathrm{T}}$）：\n\n- $a=1$：$\\boldsymbol{A}$ 第 1、2 行同为 $(1,1,1)$，而右端分别为 $1,2$，出现矛盾方程 $0=1$，**无解**；\n- $b=1$：$\\boldsymbol{A}$ 第 1、3 行同为 $(1,1,1)$，右端分别为 $1,4$，矛盾，**无解**；\n- $a=b$（$\\neq1$）：$\\boldsymbol{A}$ 第 2、3 行同为 $(1,a,a^2)$，右端分别为 $2,4$，矛盾，**无解**。\n\n可见只要 $\\det\\boldsymbol{A}=0$，必有 $r(\\boldsymbol{A})<r(\\bar{\\boldsymbol{A}})$，方程组**无解**。（注意右端三分量 $1,2,4$ 两两不同，故\"对应两行相同而右端相同\"的相容情形不会出现，不可能产生无穷多解。）\n\n**结论：** $\\det\\boldsymbol{A}\\neq0$ 时唯一解，$\\det\\boldsymbol{A}=0$ 时无解，即方程组**有唯一解或无解**，选 **D**。",
+      "keyPoint": "范德蒙行列式定唯一解；行列式为零时两行重合而右端各异恒矛盾，故只能\"唯一解或无解\"。",
+      "pitfalls": [
+        "范德蒙行列式 $\\det\\boldsymbol{A}=(a-1)(b-1)(b-a)$，三因子为零分别对应 $a=1,b=1,a=b$，须逐一讨论。",
+        "右端 $\\boldsymbol{b}=(1,2,4)^{\\mathrm{T}}$ 三分量两两不同是关键：它排除了无穷多解，使 $\\det\\boldsymbol{A}=0$ 时一律无解。",
+        "不要漏掉 $\\det\\boldsymbol{A}=0$ 时还需判定相容性，不能直接断定\"无穷多解或无解\"。"
+      ],
+      "wrongOptions": {
+        "A": "只在 $\\det\\boldsymbol{A}=0$ 时才无解；当 $a,b$ 与 $1$ 两两不同时 $\\det\\boldsymbol{A}\\neq0$，有唯一解。故\"无解\"不是唯一情形。",
+        "B": "\"有解\"过宽：当 $a=1$（或 $b=1$ 或 $a=b$）时方程组无解，并非总有解。",
+        "C": "不会出现无穷多解。$\\det\\boldsymbol{A}=0$ 时对应两行相同但右端 $1,2,4$ 各异，恒不相容，只能无解，不可能 $r(\\boldsymbol{A})=r(\\bar{\\boldsymbol{A}})<3$。"
+      }
+    },
+    {
+      "no": "10",
+      "index": 10,
+      "type": "选择题",
+      "chapter": "行列式",
+      "knowledgePoint": "行列式的计算与性质",
+      "sectionRef": "det-2",
+      "difficulty": 2,
+      "stem": "设 $\\boldsymbol{\\alpha}_{1}=(\\lambda, 1,1)^{\\mathrm{T}}, \\boldsymbol{\\alpha}_{2}=(1, \\lambda, 1)^{\\mathrm{T}}, \\boldsymbol{\\alpha}_{3}=(1,1, \\lambda)^{\\mathrm{T}}, \\boldsymbol{\\alpha}_{4}=\\left(1, \\lambda, \\lambda^{2}\\right)^{\\mathrm{T}}$, 若 $\\boldsymbol{\\alpha}_{1}, \\boldsymbol{\\alpha}_{2}, \\boldsymbol{\\alpha}_{3}$ 与 $\\boldsymbol{\\alpha}_{1}, \\boldsymbol{\\alpha}_{2}$, $\\boldsymbol{\\alpha}_{4}$ 等价，则 $\\lambda$ 的取值范围是 $(\\quad)$",
+      "options": {
+        "A": "$\\{0,1\\}$",
+        "B": "$\\{\\lambda \\mid \\lambda \\in \\mathbf{R}, \\lambda \\neq-2\\}$",
+        "C": "$\\{\\lambda \\mid \\lambda \\in \\mathbf{R}, \\lambda \\neq-1, \\lambda \\neq-2\\}$",
+        "D": "$\\{\\lambda \\mid \\lambda \\in \\mathbf{R}, \\lambda \\neq-1\\}$"
+      },
+      "answer": "C",
+      "analysis": "【分析】\n\n两个向量组等价 $\\iff$ 二者可相互线性表示 $\\iff$ 它们生成同一子空间 $\\iff$ 秩相等且都等于合并向量组的秩。这里两组共用 $\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2$,等价的关键是:$\\boldsymbol\\alpha_3$ 能被 $\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_4$ 表示，且 $\\boldsymbol\\alpha_4$ 能被 $\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3$ 表示。统一的秩判据为\n$$r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3)=r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_4)=r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3,\\boldsymbol\\alpha_4).$$\n通过两个三阶行列式的因式分解定位参数 $\\lambda$。\n\n【解答】\n\n计算两组的方阵行列式。\n\n$$|\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3|=\\begin{vmatrix}\\lambda&1&1\\\\1&\\lambda&1\\\\1&1&\\lambda\\end{vmatrix}=(\\lambda+2)(\\lambda-1)^2.$$\n\n$$|\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_4|=\\begin{vmatrix}\\lambda&1&1\\\\1&\\lambda&\\lambda\\\\1&1&\\lambda^2\\end{vmatrix}=(\\lambda-1)^2(\\lambda+1)^2.$$\n\n**情形一:$(\\lambda+2)(\\lambda-1)^2\\neq0$,即 $\\lambda\\neq-2$ 且 $\\lambda\\neq1$。**\n此时 $r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3)=3$,$\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3$ 是 $\\mathbf R^3$ 的一组基，故 $\\boldsymbol\\alpha_4$ 必可由其表示。要使两组等价，还需 $\\boldsymbol\\alpha_4$ 与 $\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2$ 一起也张成 $\\mathbf R^3$,即 $r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_4)=3$,亦即 $(\\lambda-1)^2(\\lambda+1)^2\\neq0$。在 $\\lambda\\neq1$ 的前提下，这要求 $\\lambda\\neq-1$。故此情形下等价 $\\iff\\lambda\\neq-2,\\lambda\\neq-1$(且 $\\lambda\\neq1$)。\n\n**情形二:$\\lambda=1$。**\n此时 $\\boldsymbol\\alpha_1=\\boldsymbol\\alpha_2=\\boldsymbol\\alpha_3=\\boldsymbol\\alpha_4=(1,1,1)^{\\mathrm T}$,两组都退化为同一向量，秩均为 $1$ 且相等，显然等价。故 $\\lambda=1$ **可以取**。\n\n**情形三:$\\lambda=-2$。**\n$r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3)=2$,而 $r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_4)$:由 $(\\lambda-1)^2(\\lambda+1)^2$ 在 $\\lambda=-2$ 取值 $9\\cdot1=9\\neq0$,得秩为 $3$。两组秩不等($2\\neq3$),不等价。排除 $\\lambda=-2$。\n\n**情形四:$\\lambda=-1$。**\n$r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_3)$:由 $(\\lambda+2)(\\lambda-1)^2$ 在 $\\lambda=-1$ 取值 $1\\cdot4=4\\neq0$,秩为 $3$;而 $r(\\boldsymbol\\alpha_1,\\boldsymbol\\alpha_2,\\boldsymbol\\alpha_4)=0$(因 $(\\lambda-1)^2(\\lambda+1)^2=0$),实际秩为 $2$。两组秩不等($3\\neq2$),不等价。排除 $\\lambda=-1$。\n\n综合四种情形：等价当且仅当 $\\lambda\\neq-1$ 且 $\\lambda\\neq-2$($\\lambda=1$ 允许)。即取值范围为 $\\{\\lambda\\mid\\lambda\\in\\mathbf R,\\lambda\\neq-1,\\lambda\\neq-2\\}$,选 **C**。",
+      "keyPoint": "等价 $\\iff r(\\boldsymbol\\alpha_1\\boldsymbol\\alpha_2\\boldsymbol\\alpha_3)=r(\\boldsymbol\\alpha_1\\boldsymbol\\alpha_2\\boldsymbol\\alpha_4)=r$(合并);两个三阶行列式分别给出 $\\lambda\\neq-2$ 与 $\\lambda\\neq-1$。",
+      "pitfalls": [
+        "等价不是只要求一组能表示另一组，而是要相互表示，等价于三个秩相等；两个行列式都要算。",
+        "$\\lambda=1$ 时所有向量退化为同一个，两组秩都为 $1$ 仍然等价，容易误以为该排除。",
+        "$\\lambda=-1$ 与 $\\lambda=-2$ 分别让不同的一组掉秩，需各自单独验算，不能只盯一个行列式。"
+      ],
+      "wrongOptions": {
+        "A": "$\\{0,1\\}$ 只是满足条件的两个特例，远未穷尽全部取值(如 $\\lambda=2$ 同样等价),范围太窄。",
+        "B": "只排除了 $\\lambda=-2$,漏掉了 $\\lambda=-1$:当 $\\lambda=-1$ 时第二组秩为 $2$ 而第一组秩为 $3$,两组不等价，故 $\\lambda=-1$ 必须排除。",
+        "D": "只排除了 $\\lambda=-1$,漏掉了 $\\lambda=-2$:当 $\\lambda=-2$ 时第一组秩为 $2$ 而第二组秩为 $3$,两组不等价，故 $\\lambda=-2$ 也必须排除。"
+      }
+    },
+    {
+      "no": "16",
+      "index": 16,
+      "type": "填空题",
+      "chapter": "矩阵",
+      "knowledgePoint": "初等变换与分块矩阵",
+      "sectionRef": "mat-4",
+      "difficulty": 2,
+      "stem": "设 $\\boldsymbol{A}$ 为 3 阶矩阵，交换 $\\boldsymbol{A}$ 的第 2 行和第 3 行，再将第 2 列的 -1 倍加到第 1 列，得到矩阵 $\\left(\\begin{array}{ccc}-2 & 1 & -1 \\\\ 1 & -1 & 0 \\\\ -1 & 0 & 0\\end{array}\\right)$, 则 $A^{-1}$ 的迹 $\\operatorname{tr}\\left(A^{-1}\\right)=\\rule{0.5cm}{0.2mm}$",
+      "options": {},
+      "answer": "-1",
+      "analysis": "【分析】\n\n关键是把行变换、列变换翻译成初等矩阵的左乘、右乘。「交换第 2、3 行」相当于左乘行交换初等矩阵 $P$；「把第 2 列的 $-1$ 倍加到第 1 列」相当于右乘列变换初等矩阵 $Q$。于是 $PAQ=B$，其中 $B$ 为题给结果矩阵。\n\n由此 $A=P^{-1}BQ^{-1}$，从而 $A^{-1}=QB^{-1}P$。求 $\\operatorname{tr}(A^{-1})$ 可用迹的循环性质 $\\operatorname{tr}(QB^{-1}P)=\\operatorname{tr}(B^{-1}PQ)$，先算 $PQ$，再算 $B^{-1}$，最后取迹。\n\n【解答】\n\n设\n\n$$P=\\begin{pmatrix}1&0&0\\\\0&0&1\\\\0&1&0\\end{pmatrix},\\qquad Q=\\begin{pmatrix}1&0&0\\\\-1&1&0\\\\0&0&1\\end{pmatrix},$$\n\n其中 $P$ 是交换二、三行的初等矩阵；$Q$ 对应列操作「第 1 列加上第 2 列的 $-1$ 倍」（列变换右乘时，操作写在 $Q$ 的对应列上：第 1 列除主对角元 1 外，第 2 行位置为 $-1$）。则\n\n$$PAQ=B=\\begin{pmatrix}-2&1&-1\\\\1&-1&0\\\\-1&0&0\\end{pmatrix}.$$\n\n故 $A=P^{-1}BQ^{-1}$，$A^{-1}=QB^{-1}P$。\n\n先求 $B^{-1}$。$\\det B$：按第 3 行展开 $\\det B=(-1)\\cdot\\big[1\\cdot 0-(-1)\\cdot(-1)\\big]=(-1)(0-1)=1$。利用伴随矩阵可得\n\n$$B^{-1}=\\begin{pmatrix}0&0&-1\\\\0&-1&-1\\\\-1&-1&1\\end{pmatrix}.$$\n\n（验证：$BB^{-1}=I$ 成立。）\n\n再算 $PQ$：\n\n$$PQ=\\begin{pmatrix}1&0&0\\\\0&0&1\\\\0&1&0\\end{pmatrix}\\begin{pmatrix}1&0&0\\\\-1&1&0\\\\0&0&1\\end{pmatrix}=\\begin{pmatrix}1&0&0\\\\0&0&1\\\\-1&1&0\\end{pmatrix}.$$\n\n由迹的循环性质 $\\operatorname{tr}(A^{-1})=\\operatorname{tr}(QB^{-1}P)=\\operatorname{tr}(B^{-1}PQ)$。计算 $B^{-1}(PQ)$ 的对角元之和：\n\n第 1 行第 1 列：$(0,0,-1)\\cdot(1,0,-1)^{\\mathsf T}=0+0+1=1$。\n\n第 2 行第 2 列：$(0,-1,-1)\\cdot(0,0,1)^{\\mathsf T}=0+0-1=-1$。\n\n第 3 行第 3 列：$(-1,-1,1)\\cdot(0,1,0)^{\\mathsf T}=0-1+0=-1$。\n\n故\n\n$$\\operatorname{tr}(A^{-1})=1+(-1)+(-1)=-1.$$\n\n（亦可直接回代得 $A=\\begin{pmatrix}-1&1&-1\\\\-1&0&0\\\\0&-1&0\\end{pmatrix}$，$A^{-1}=\\begin{pmatrix}0&-1&0\\\\0&0&-1\\\\-1&1&-1\\end{pmatrix}$，对角元 $0+0+(-1)=-1$，结论一致。）",
+      "keyPoint": "行变换左乘、列变换右乘转成初等矩阵，$A^{-1}=QB^{-1}P$，再用迹的循环性快速求迹。",
+      "pitfalls": [
+        "行变换左乘、列变换右乘不要弄反；列「第 2 列的 -1 倍加到第 1 列」对应的初等矩阵在第 1 列、第 2 行位置填 -1。",
+        "由 $PAQ=B$ 解 $A^{-1}$ 时，$A^{-1}=QB^{-1}P$ 的顺序不能写反（$A^{-1}=(P^{-1}BQ^{-1})^{-1}=QB^{-1}P$）。",
+        "用迹的循环性 $\\operatorname{tr}(QB^{-1}P)=\\operatorname{tr}(B^{-1}PQ)$ 可避免显式求 $A$，但循环移位只能整体平移、不能任意交换次序。"
+      ],
+      "wrongOptions": {}
+    },
+    {
+      "no": "22",
+      "index": 22,
+      "type": "解答题",
+      "chapter": "二次型",
+      "knowledgePoint": "二次型的标准形与规范形",
+      "sectionRef": "quad-2",
+      "difficulty": 3,
+      "stem": "已知二次型 $f\\left(x_1, x_2, x_3\\right)=3 x_1^2+4 x_2^2+3 x_3^2+2 x_1 x_3$\n\n(1) 求正交矩阵 $\\boldsymbol{Q}$,使正交变换 $\\boldsymbol{x}=\\boldsymbol{Q y}$ 将二次型 $f\\left(x_1, x_2, x_3\\right)$ 化为标准形;\n\n(2) 证明 $\\displaystyle \\min _{\\boldsymbol{x} \\neq 0} \\frac{f(\\boldsymbol{x})}{\\boldsymbol{x}^{\\mathrm{T}} \\boldsymbol{x}}=2$",
+      "options": {},
+      "answer": "Q=[[-1/√2,0,1/√2],[0,1,0],[1/√2,0,1/√2]]，标准形 f=2y_1^2+4y_2^2+4y_3^2；min f(x)/(x^T x)=2 成立",
+      "analysis": "【分析】\n\n二次型 $f=3x_1^2+4x_2^2+3x_3^2+2x_1x_3$ 的矩阵为对称矩阵 $A$。第 (1) 问是标准的实对称矩阵正交对角化：求特征值、特征向量，对重根对应的特征向量做施密特正交化再单位化，拼成正交矩阵 $Q$。第 (2) 问是瑞利商（Rayleigh 商）下界结论：实对称矩阵的瑞利商 $\\dfrac{x^TAx}{x^Tx}$ 的最小值恰为最小特征值，证明思路是用正交变换把分子化为特征值加权平方和，分母因正交变换保范数不变，从而做放缩并指出等号可取到。\n\n【解答】\n\n二次型矩阵\n$$A=\\begin{pmatrix}3&0&1\\\\0&4&0\\\\1&0&3\\end{pmatrix}.$$\n\n**(1) 求特征值。** \n$$|A-\\lambda E|=\\begin{vmatrix}3-\\lambda&0&1\\\\0&4-\\lambda&0\\\\1&0&3-\\lambda\\end{vmatrix}=(4-\\lambda)\\big[(3-\\lambda)^2-1\\big]=(4-\\lambda)(\\lambda-2)(\\lambda-4).$$\n故特征值 $\\lambda_1=2,\\ \\lambda_2=\\lambda_3=4$。\n\n**特征向量。** \n$\\lambda=2$：解 $(A-2E)x=0$，即 $\\begin{pmatrix}1&0&1\\\\0&2&0\\\\1&0&1\\end{pmatrix}x=0$，得 $x_2=0,\\ x_1=-x_3$，取 $\\xi_1=(-1,0,1)^T$。\n\n$\\lambda=4$：解 $(A-4E)x=0$，即 $\\begin{pmatrix}-1&0&1\\\\0&0&0\\\\1&0&-1\\end{pmatrix}x=0$，得 $x_1=x_3$，$x_2$ 自由，取 $\\xi_2=(0,1,0)^T,\\ \\xi_3=(1,0,1)^T$。\n\n这三个向量两两正交（不同特征值对应向量自动正交，$\\xi_2,\\xi_3$ 内积为 $0$），故只需单位化：\n$$\\eta_1=\\frac{1}{\\sqrt2}(-1,0,1)^T,\\quad \\eta_2=(0,1,0)^T,\\quad \\eta_3=\\frac{1}{\\sqrt2}(1,0,1)^T.$$\n\n取\n$$Q=(\\eta_1,\\eta_2,\\eta_3)=\\begin{pmatrix}-\\dfrac{1}{\\sqrt2}&0&\\dfrac{1}{\\sqrt2}\\\\[1mm]0&1&0\\\\[1mm]\\dfrac{1}{\\sqrt2}&0&\\dfrac{1}{\\sqrt2}\\end{pmatrix},$$\n则 $Q$ 为正交矩阵，正交变换 $x=Qy$ 将二次型化为标准形\n$$f=2y_1^2+4y_2^2+4y_3^2.$$\n\n**(2) 证明** $\\displaystyle\\min_{x\\neq0}\\frac{f(x)}{x^Tx}=2$。\n\n作正交变换 $x=Qy$。由 (1)，$f(x)=x^TAx=2y_1^2+4y_2^2+4y_3^2$。又因 $Q$ 正交，$Q^TQ=E$，故\n$$x^Tx=(Qy)^T(Qy)=y^TQ^TQy=y^Ty=y_1^2+y_2^2+y_3^2.$$\n\n注意 $x\\neq0$ 当且仅当 $y\\neq0$。于是对任意 $x\\neq0$：\n$$f(x)=2y_1^2+4y_2^2+4y_3^2\\ge 2y_1^2+2y_2^2+2y_3^2=2(y_1^2+y_2^2+y_3^2)=2\\,x^Tx>0,$$\n即\n$$\\frac{f(x)}{x^Tx}\\ge 2.$$\n\n另一方面，取 $y=(1,0,0)^T$，对应 $x=Q y=\\eta_1=\\dfrac{1}{\\sqrt2}(-1,0,1)^T\\neq0$，此时\n$$f(x)=2\\cdot1^2+4\\cdot0+4\\cdot0=2,\\qquad x^Tx=1,$$\n故 $\\dfrac{f(x)}{x^Tx}=2$，下界 $2$ 可达到。\n\n综上，$\\displaystyle\\min_{x\\neq0}\\frac{f(x)}{x^Tx}=2$。证毕。",
+      "keyPoint": "实对称矩阵正交对角化得标准形；正交变换保范数，故瑞利商被夹在最小与最大特征值之间，最小值即最小特征值且在对应特征向量处取到。",
+      "pitfalls": [
+        "二次型矩阵的非对角元是交叉项系数的一半：2x_1x_3 对应 a_(13)=a_(31)=1，不要写成 2。",
+        "重特征值 λ=4 的两个特征向量恰好已正交，但一般情形需施密特正交化后再单位化。",
+        "证瑞利商下界时，分母 x^T x = y^T y 依赖 Q 的正交性（保范数），这是放缩成立的关键，不能省。"
+      ],
+      "wrongOptions": {}
     }
   ]
 }

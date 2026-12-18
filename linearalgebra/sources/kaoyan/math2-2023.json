@@ -8,6 +8,35 @@
   "source": "轲说专项练习卷（原始 JSON 导入）",
   "questions": [
     {
+      "no": "8",
+      "index": 8,
+      "type": "选择题",
+      "chapter": "矩阵",
+      "knowledgePoint": "逆矩阵与伴随矩阵",
+      "sectionRef": "mat-2",
+      "difficulty": 2,
+      "stem": "设 $\\boldsymbol A, \\boldsymbol B$ 为 $n$ 阶可逆矩阵， $\\boldsymbol E$ 为 $n$ 阶单位矩阵， $\\boldsymbol M^*$ 为矩阵 $\\boldsymbol M$ 的伴随矩阵，则 $\\left(\\begin{array}{ll}\\boldsymbol A & \\boldsymbol E \\\\ \\boldsymbol O & \\boldsymbol B\\end{array}\\right)^*= (\\quad)$",
+      "options": {
+        "A": "$\\left(\\begin{array}{cc}|\\boldsymbol A| \\boldsymbol B^* & -\\boldsymbol B^* \\boldsymbol A^* \\\\ \\boldsymbol O & |\\boldsymbol B| \\boldsymbol A^*\\end{array}\\right)$",
+        "B": "$\\left(\\begin{array}{cc}|\\boldsymbol A| \\boldsymbol B^* & -\\boldsymbol A^* \\boldsymbol B^* \\\\ \\boldsymbol O & |\\boldsymbol B| \\boldsymbol A^*\\end{array}\\right)$",
+        "C": "$\\left(\\begin{array}{cc}|\\boldsymbol B| \\boldsymbol A^* & -\\boldsymbol B^* \\boldsymbol A^* \\\\ \\boldsymbol O & |\\boldsymbol A| \\boldsymbol B^*\\end{array}\\right)$",
+        "D": "$\\left(\\begin{array}{cc}|\\boldsymbol B| \\boldsymbol A^* & -\\boldsymbol A^* \\boldsymbol B^* \\\\ \\boldsymbol O & |\\boldsymbol A| \\boldsymbol B^*\\end{array}\\right)$"
+      },
+      "answer": "D",
+      "analysis": "【分析】\n\n本题考查分块上三角矩阵的伴随矩阵。核心公式是：对可逆矩阵 $M$，有 $M^*=|M|\\,M^{-1}$。因此先求分块矩阵 $M=\\begin{pmatrix}A&E\\\\O&B\\end{pmatrix}$ 的行列式与逆，再相乘，最后用 $A^*=|A|A^{-1}$、$B^*=|B|B^{-1}$ 把结果换成伴随矩阵的形式。\n\n【解答】\n\n记 $M=\\begin{pmatrix}A&E\\\\O&B\\end{pmatrix}$。\n\n**行列式。** 分块上三角，$|M|=|A|\\,|B|\\ne0$，故 $M$ 可逆。\n\n**求逆。** 设 $M^{-1}=\\begin{pmatrix}X&Y\\\\Z&W\\end{pmatrix}$，由 $MM^{-1}=E$ 比较分块得 $X=A^{-1}$，$Z=O$，$W=B^{-1}$，且 $AY+B^{-1}=O$ 给出 $Y=-A^{-1}B^{-1}$。于是\n\n$$M^{-1}=\\begin{pmatrix}A^{-1}&-A^{-1}B^{-1}\\\\O&B^{-1}\\end{pmatrix}.$$\n\n**求伴随。** 由 $M^*=|M|\\,M^{-1}=|A|\\,|B|\\,M^{-1}$：\n\n$$M^*=|A||B|\\begin{pmatrix}A^{-1}&-A^{-1}B^{-1}\\\\O&B^{-1}\\end{pmatrix}=\\begin{pmatrix}|B|\\big(|A|A^{-1}\\big)&-\\big(|A|A^{-1}\\big)\\big(|B|B^{-1}\\big)\\\\O&|A|\\big(|B|B^{-1}\\big)\\end{pmatrix}.$$\n\n代入 $|A|A^{-1}=A^*$、$|B|B^{-1}=B^*$，得\n\n$$M^*=\\begin{pmatrix}|B|A^*&-A^*B^*\\\\O&|A|B^*\\end{pmatrix}.$$\n\n对照选项，选 **D**。",
+      "keyPoint": "分块矩阵伴随用 $M^*=|M|M^{-1}$：先求 $|M|=|A||B|$ 与分块逆，再用 $|A|A^{-1}=A^*$ 还原，注意乘积顺序与系数交叉。",
+      "pitfalls": [
+        "用 $M^*=|M|M^{-1}$ 时，$|M|=|A||B|$ 要乘进每一块，注意各块对应的标量是 $|B|A^*$ 与 $|A|B^*$（系数与块“交叉”）。",
+        "右上块由 $-A^{-1}B^{-1}$ 化为 $-A^*B^*$，乘法顺序不可交换，不能写成 $-B^*A^*$。",
+        "化简用 $|A|A^{-1}=A^*$、$|B|B^{-1}=B^*$，把多余的行列式因子恰好分配到两个伴随上。"
+      ],
+      "wrongOptions": {
+        "A": "左上、右下两块的标量系数写反，写成 $|A|B^*$、$|B|A^*$，且右上块顺序错为 $-B^*A^*$。",
+        "B": "左上、右下系数同样写反成 $|A|B^*$ 与 $|B|A^*$（虽右上块 $-A^*B^*$ 顺序正确），整体不符。",
+        "C": "右上块乘积顺序写反成 $-B^*A^*$。由 $-A^{-1}B^{-1}$ 化来应为 $-A^*B^*$，矩阵乘法不可交换，顺序不能颠倒。"
+      }
+    },
+    {
       "no": "22",
       "index": 22,
       "type": "解答题",
