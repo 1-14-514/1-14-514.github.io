@@ -1,0 +1,36 @@
+:root{
+  --study-font:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  --study-bg:#f4f7f5;--study-surface:#fff;--study-ink:#183735;--study-green:#10655c;
+  --study-line:#dce6e2;--study-dim:#546b69;--study-radius:16px;--study-gap:20px;
+}
+:root.dark{--study-bg:#111825;--study-surface:#1a2435;--study-ink:#edf3ff;--study-green:#77dfc8;--study-line:#34475d;--study-dim:#adc2d8}
+[data-study-top]{display:block;position:relative;z-index:60;min-height:73px}
+[data-study-foot]{display:block}
+[data-study-foot][hidden]{display:none}
+@media(max-width:840px){[data-study-top]{min-height:97px}}
+@media(min-width:981px){
+  [data-study-top="la"]{position:relative;margin-left:var(--sidebar-w)}
+  [data-study-foot="la"]{margin-left:var(--sidebar-w)}
+}
+/* 原有科目配色、数学排版和实验控件保留，只统一阅读组件。 */
+body:has(>[data-study-top]:not([data-study-top="demo"])) {font-family:var(--study-font)}
+[data-study-top]:not([data-study-top="demo"]) ~ * main :is(.card,.chapter-card,.example-card,.chcard,.labcard,.side-card,.route-card){border-radius:var(--study-radius);box-shadow:0 3px 12px #18373506}
+main :is(.btn,button.soft,button.minor,.study-button){border-radius:9px;font-family:var(--study-font)}
+main :is(.callout,.warn,.case,.demo-tip,.study-tip){border-radius:12px;line-height:1.75}
+main :is(.prose,.study-content,.notes,.table-wrap) table:not(.mat table){border-collapse:collapse;width:100%}
+main :is(.prose,.study-content,.notes,.table-wrap) :is(th,td):not(.mat *){padding:9px 12px;border-bottom:1px solid var(--study-line);text-align:left}
+main pre,main code{font-family:Consolas,'SFMono-Regular',monospace;line-height:1.65}
+main pre{padding:16px;overflow:auto;border-radius:12px;background:#163335;color:#ecfaf7}
+main .study-content,main.study-content{max-width:980px;width:92%;margin:35px auto;line-height:1.8}
+.study-page{margin:0;background:var(--study-bg);color:var(--study-ink)}
+.study-page .card{padding:var(--study-gap);margin:var(--study-gap) 0;border:1px solid var(--study-line);background:var(--study-surface);border-radius:var(--study-radius)}
+.study-page .study-button{background:var(--study-green);color:#fff;padding:10px 18px;text-decoration:none;border:0;cursor:pointer}
+.study-page .study-tip{background:#e9f4f1;padding:14px 18px;border-left:4px solid var(--study-green)}
+[data-study-top][hidden]{display:none}
+body:is(.drawer,.nav-open,.open) > [data-study-top]{z-index:0}
+[data-study-top="demo"],[data-study-foot="demo"]{position:fixed;inset:0 0 auto;min-height:0;z-index:1001}
+[data-study-top="demo"]:not([data-open]){pointer-events:none}
+[data-study-top="demo"][data-open]{background:var(--study-surface)}
+[data-study-foot="demo"]{top:100px;max-height:calc(100dvh - 100px);overflow:auto;z-index:1000}
+@media(max-width:840px){[data-study-foot="demo"]{top:125px;max-height:calc(100dvh - 125px)}}
+@media print{[data-study-top],[data-study-foot]{display:none!important}}

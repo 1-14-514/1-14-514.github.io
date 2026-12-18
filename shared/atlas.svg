@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" fill="none">
+  <defs>
+    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M0 38V0H38" stroke="#94d6be" stroke-opacity=".16"/>
+    </pattern>
+    <linearGradient id="fade"><stop stop-color="#113e3d"/><stop offset="1" stop-color="#113e3d" stop-opacity="0"/></linearGradient>
+    <path id="ring" d="M241 35C274 16 270-22 314-31S412-35 451 13 568 44 537 106 502 136 446 148 412 214 319 214 220 157 172 138 149 73 241 35Z"/>
+  </defs>
+  <path fill="url(#grid)" d="M0 0H600V220H0Z"/>
+  <g stroke="#72b8a6" stroke-opacity=".55">
+    <use href="#ring" transform="translate(-226 -60) scale(1.7)"/>
+    <use href="#ring" transform="translate(-178 -48) scale(1.55)"/>
+    <use href="#ring" transform="translate(-122 -36) scale(1.39)"/>
+    <use href="#ring" transform="translate(-70 -23) scale(1.24)"/>
+    <use href="#ring" transform="translate(-32 -10) scale(1.11)"/>
+    <use href="#ring"/><use href="#ring" transform="translate(40 10) scale(.89)"/>
+    <use href="#ring" transform="translate(83 20) scale(.78)"/>
+    <use href="#ring" transform="translate(132 32) scale(.65)"/>
+    <use href="#ring" transform="translate(185 44) scale(.5)"/>
+    <use href="#ring" transform="translate(240 56) scale(.35)"/>
+    <use href="#ring" transform="translate(293 69) scale(.2)"/>
+  </g>
+  <path d="M15 177 192 122 288 152 359 88 435 117 541 42 603 58" stroke="#ffcf86" stroke-width="2" stroke-dasharray="5 5"/>
+  <g fill="#113e3d" stroke="#ffd594" stroke-width="2.5"><circle cx="192" cy="122" r="5"/><circle cx="288" cy="152" r="5"/><circle cx="435" cy="117" r="5"/><circle cx="541" cy="42" r="5"/></g>
+  <circle cx="359" cy="88" r="16" fill="#ffcc78" fill-opacity=".3"/><circle cx="359" cy="88" r="7" fill="#ffcc78"/>
+  <path d="M0 0H208V220H0Z" fill="url(#fade)"/>
+</svg>

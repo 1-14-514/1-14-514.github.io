@@ -22,8 +22,11 @@ main{min-width:0;padding:29px clamp(22px,3.1vw,50px) 60px}.hero{isolation:isolat
 @media(max-width:760px){.lessonPair,.graphs{grid-template-columns:minmax(0,1fr)}.lessonPair{gap:14px}.sliders{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 15px}.sliders label:last-child:nth-child(odd){grid-column:1/-1}.distLab .pick{padding:5px 8px}.sliders label{font-size:13px}.distLab .stats{line-height:1.9}.distLab .row h3{font-size:15px}.lessonPair .lab{padding:12px}.graph svg.chart{max-height:188px}.zones{font-size:13px}.zones button.pick{padding-inline:7px}}
 @media(max-width:530px){.distSheet{grid-template-columns:1fr}.distSheet>div:first-child{display:flex}.distSheet .chart{width:50%}.distSheet .chart+.chart{margin-left:4px}.lessonPair .lab{margin-inline:-5px;width:calc(100% + 10px)}}
 mjx-container.MathJax[jax="SVG"]{display:inline-block;vertical-align:middle;max-width:100%}mjx-container.MathJax[jax="SVG"]>svg{display:block}mjx-container mjx-assistive-mml{left:0!important;max-width:100%!important}
-</style></head>
+</style><link rel="stylesheet" href="shared/site.css">
+<script defer src="shared/site.js"></script>
+</head>
 <body>
+<div data-study-top="prob"></div>
 <header><div class="wrap row"><div class="flex"><button class="menu" aria-label="打开目录" onclick="drawer(true)" data-i="menu"></button><div class="brand flex"><svg class="logo" viewBox="0 0 40 42" aria-hidden="true"><path d="M3 9 18 3q2-1 4 0l15 6v25l-17 6-17-6Z" fill="#386ef5"/><path d="M20 15 37 9v25l-17 6Z" fill="#2055d9"/><path d="m3 9 17 6 17-6-17-7Z" fill="#7ba6ff"/><path d="m9 15 7 2m-7 3 7 2m-7 3 5 1.5m11 3v-4m4 3v-7m4 6V16" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"/></svg>概率自习室</div><span class="subtitle">概率论与数理统计 · 期末复习</span></div><div class="tools flex"><button aria-label="公式速查" title="公式速查" onclick="sheet()" data-i="fx"><span>公式速查</span></button><button aria-label="我的收藏" title="我的收藏" onclick="favorites()" data-i="star"><span>我的收藏</span><b id="favNum">0</b></button><button class="theme" id="theme" aria-label="切换明暗主题" title="切换明暗主题" onclick="toggleTheme()"></button></div></div></header>
 <div class="layout wrap"><div id="veil" onclick="drawer(false)"></div><aside><div class="mobileOnly"><button aria-label="收起目录" data-i="close" onclick="drawer(false)"></button></div><div class="progress"><div class="row"><strong>复习进度</strong><b id="percent"></b></div><div class="track"><div id="bar"></div></div><small id="progressLabel"></small></div><div class="part">章节目录</div><nav id="nav" aria-label="章节目录"></nav><div class="quizWrap"><button onclick="quiz()" data-i="quiz">闭卷自测<span style="flex:1"></span><span data-i="right"></span></button><button class="sources" style="border:0;font-weight:400;font-size:13px" onclick="guide()" data-i="info">使用说明与题目来源</button></div></aside>
 <main><div class="hero"><div id="art"></div><div class="eyebrow" id="chapter"></div><h1 id="title"></h1><div class="meta flex" id="meta"></div></div><div id="tabs"></div><div id="lesson"></div></main></div>
@@ -549,4 +552,5 @@ function experiment(key){
 }
 toggleTheme(false);
 MathJax.startup.promise.then(()=>go(state.current));
-</script></body></html>
+</script><div data-study-foot="prob"></div>
+</body></html>

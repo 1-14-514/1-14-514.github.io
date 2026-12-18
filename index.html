@@ -1,16 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <title>课程资料站（建设中）</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>复习自习室 · 科目复习地图</title>
+  <meta name="description" content="线性代数、概率论与数理统计、遥感数字图像处理和摄影测量学的复习入口，按知识点查找章节、公式、例题与交互实验。">
+  <link rel="icon" href="shared/mark.svg">
+  <link rel="stylesheet" href="shared/site.css">
+  <link rel="stylesheet" href="shared/home.css">
+  <script defer src="shared/site.js"></script>
 </head>
-<body>
-  <h1>课程资料站（建设中）</h1>
-  <ul>
-    <li><a href="probability-review.html">概率论复习</a></li>
-    <li><a href="photogrammetry/index.html">摄影测量复习</a></li>
-    <li><a href="RS/index.html">遥感数字图像处理复习</a></li>
-    <li><a href="linearalgebra/index.html">线性代数复习</a></li>
-  </ul>
+<body class="study-page">
+  <div data-study-top="home"></div>
+  <main>
+    <section class="atlas">
+      <div class="atlas-label">STUDY ATLAS</div>
+      <h1>科目复习地图</h1>
+      <p>从章节梳理概念，用例题和交互实验检验理解。</p>
+    </section>
+    <h2>全部科目</h2>
+    <div class="subjects">
+      <article class="algebra">
+        <a class="subject" href="linearalgebra/index.html">
+          <small>数学基础　/　7 章</small>
+          <h3>线性代数</h3>
+          <p>行列式、矩阵、线性方程组与二次型</p>
+          <svg viewBox="0 0 140 100" aria-hidden="true">
+            <path d="M7 78H134M38 97V5M3 90 117 8" opacity=".35"/>
+            <path d="M38 78 58 22 120 38 100 94Z" fill="currentColor" fill-opacity=".15"/>
+            <path d="M48 50 110 66M69 86 89 30" stroke-dasharray="4 3"/>
+            <path d="M38 78 58 22m-8 6 8-6 2 10M38 78 100 94m-7-7 7 7-10 3" stroke-width="3"/>
+            <circle cx="120" cy="38" r="4" fill="currentColor"/>
+          </svg>
+        </a>
+        <div class="shortcuts"><a href="linearalgebra/index.html#/recite">概念卡片</a><a href="linearalgebra/index.html#/exams?tab=final">期末题库</a><a href="linearalgebra/index.html#/exams?tab=kaoyan">考研真题</a></div>
+      </article>
+      <article class="probability">
+        <a class="subject" href="probability-review.html">
+          <small>数学基础　/　8 章</small>
+          <h3>概率论与数理统计</h3>
+          <p>随机变量、数字特征、参数估计与假设检验</p>
+          <svg viewBox="0 0 140 100" aria-hidden="true">
+            <path d="M5 82H136M70 8V94" opacity=".4"/>
+            <path d="M42 82V58Q55 16 70 16T98 58V82Z" stroke="none" fill="currentColor" fill-opacity=".16"/>
+            <path d="M42 82V58M98 82V58M70 16V82" stroke-dasharray="4 3"/>
+            <path d="M5 81C52 81 44 16 70 16S88 81 135 81" stroke-width="3"/>
+            <circle cx="70" cy="16" r="4" fill="currentColor"/>
+          </svg>
+        </a>
+        <div class="shortcuts"><a href="probability-review.html?review=3">贝叶斯公式</a><a href="probability-review.html?review=7">正态分布</a><a href="probability-review.html?review=12">抽奖与期望</a></div>
+      </article>
+      <article class="remote">
+        <a class="subject" href="RS_data_process/index.html">
+          <small>遥感科学　/　11 个实验</small>
+          <h3>遥感数字图像处理</h3>
+          <p>图像增强、几何校正、空间滤波与卷积网络</p>
+          <svg viewBox="0 0 140 100" aria-hidden="true">
+            <path d="m9 63 61 30 61-30M9 48l61 30 61-30" stroke-width="2.5"/>
+            <path d="M9 33 70 3l61 30-61 30Z" fill="currentColor" fill-opacity=".12" stroke-width="2.5"/>
+            <path d="M29 23 90 53M49 13l61 30M29 43l61-30M49 53l61-30"/>
+            <path d="m49 33 21-10 20 10-20 10Z" fill="currentColor"/>
+            <path d="M9 33V63M131 33V63M70 63V93" stroke-dasharray="3 3" opacity=".6"/>
+          </svg>
+        </a>
+        <div class="shortcuts"><a href="RS_data_process/index.html#formulas">公式速查</a><a href="RS_data_process/index.html#lab/convslide">卷积动画</a><a href="RS_data_process/index.html#quiz">随堂自测</a></div>
+      </article>
+      <article class="photo">
+        <a class="subject" href="photogrammetry/index.html">
+          <small>测绘科学　/　17 讲</small>
+          <h3>摄影测量学</h3>
+          <p>共线条件方程、立体像对与空中三角测量</p>
+          <svg viewBox="0 0 140 100" aria-hidden="true">
+            <path d="m10 75 41-19 80 15-42 21Z" fill="currentColor" fill-opacity=".16"/>
+            <path d="M10 75 59 9l30 83M51 56 59 9l72 62" opacity=".68"/>
+            <path d="M34 37 51 29l36 7-18 9Z" fill="currentColor" fill-opacity=".2" stroke-width="2"/>
+            <path d="M59 9 70 74M30 66l80 16M49 84l42-20" stroke-dasharray="3 4"/>
+            <circle cx="59" cy="9" r="4" fill="currentColor"/><circle cx="70" cy="74" r="3" fill="currentColor"/>
+          </svg>
+        </a>
+        <div class="shortcuts"><a href="photogrammetry/index.html#math">公式速查</a><a href="photogrammetry/index.html#demo">三维演示</a><a href="photogrammetry/index.html#quiz">随堂自测</a></div>
+      </article>
+    </div>
+  </main>
+  <div data-study-foot></div>
 </body>
 </html>
